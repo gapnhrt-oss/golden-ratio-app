@@ -3,6 +3,7 @@
    كانفس 1080×1920 (طولي للتيك توك/الريلز/سناب) · مجلس مردوف وسبيچه بصور «3D متحرك» (h3)
    VG.week(d) = سكربت تقرير الأسبوع · VG.tp(d) = مقطع 15 ثانية للهدف
    VG.draw(t) يرسم أي لحظة (للتصدير فريم فريم) · VG.audio() يطلع الموسيقى والمؤثرات WAV · VG.record() يسجل لايف (MediaRecorder)
+   v13.95: VG.ep(d) = مقطع حلقة من استوديو مردوف وسبيچه (الغلاف · الحوار · السؤال + عد · الكشف · القفلة · الدرس) — الكلام يمر على eSafe (بدون «خط/ترند» ولا أسعار)
    القواعد: بدون أسعار دخول/وقف/أهداف · بدون «خط/ترند» · «النتائج السابقة ما تضمن المستقبل» · الشخصيات ذكاء اصطناعي (ما يدّعون إنهم بشر) */
 (() => {
   const W = 1080, H = 1920, FPS = 30;
@@ -61,6 +62,22 @@
       { who: "s", say: "والنتائج السابقة ما تضمن المستقبل ☝️", p: "out", d: 2.6 }];
     return build(segs, "tp", d);
   }
+  //--- 📺 v13.95 مقطع حلقة الاستوديو (جاسم «طبق الكل» 18:38)
+  const EW = { "خط": "رسمة", "خطوط": "رسومات", "ترند": "اتجاه" };
+  const eSafe = t => String(t || "").replace(/(^|[^؀-ۿ])((?:[وفبك]?ال)|لل|[وفبلك])?(خطوط|خطّ?|ترند)(ي|ه|ك|نا|كم|ها)?(?=[^؀-ۿ]|$)/g, (m, a, p, w, sf) => { w = w.replace("ّ", ""); return a + (p || "") + (sf && w === "خط" ? "رسمت" + sf : EW[w] + (sf || "")); })
+    .replace(/(^|[^؀-ۿ])طالع(?=[^؀-ۿ]|$)/g, "$1صاعد").replace(/(^|[^؀-ۿ])الجاي(ة?)(?=[^؀-ۿ]|$)/g, "$1القادم$2").replace(/(^|[^؀-ۿ])البوت(?=[^؀-ۿ]|$)/g, "$1إحنا").replace(/(^|\D)(?!(?:19|20)\d\d(?!\d))\d{4}(?!\d)/g, "$1هالمستوى");
+  function ep(d) { const B = d || {}, wk = B.fx === "wick" || (B.lines || []).some(x => /^الفتيل/.test(String(x.act || "")));
+    const segs = [{ who: "s", say: "📺 استوديو مردوف وسبيچه… حلقة اليوم: «" + eSafe(B.title || "") + "»", p: "epCover", fx: "ok", d: 3.6 }];
+    (B.lines || []).slice(0, 16).forEach(x => { const a = String(x.act || ""), who = x.who === "s" ? "s" : "m", say = eSafe(x.text).trim(); if (!say) return;
+      const p = /^افتتاحية/.test(a) ? "epT" : /^الفتيل/.test(a) ? "epW" : /^تجميد|إجابة الجمهور/.test(a) ? "epQ" : /^كشف/.test(a) ? "epA" : /^القفلة/.test(a) ? "epE" : wk ? "epW" : "epC", o = { who, say, p };
+      if (p === "epW" && /^الفتيل/.test(a)) { o.grow = 1; o.fx = "whoosh"; o.force = 1; }
+      if (p === "epQ") { o.d = Math.max(2.6, Math.min(7, 1.3 + say.length * .058)) + 4; o.fx = "news"; o.rx = who === "m" ? "s_think" : "m_think"; }
+      if (p === "epA") { o.fx = "ok"; o.rx = who === "m" ? "s_smirk" : "m_shock"; }
+      if (p === "epE") { o.fx = "clap"; o.rx = who === "m" ? "s_cheer" : "m_laugh"; }
+      segs.push(o); });
+    if (B.lesson) segs.push({ who: "s", say: "📚 الدرس: " + eSafe(B.lesson), p: "epL", fx: "ok", d: 4.4 });
+    segs.push({ who: "m", say: "تابعونا… ونشوفكم بالحلقة القادمة 👋", p: "epL", d: 2.8 });
+    const r = build(segs, "ep", B); r.wick = wk; r.gi = r.segs.findIndex(x => x.grow); r.ai = r.segs.findIndex(x => x.p === "epA"); return r; }
   //--- الخلفية + المجلس
   function bg(g, t) { const gr = g.createRadialGradient(W / 2, H * .38, 80, W / 2, H * .45, H * .8); gr.addColorStop(0, "#1d2470"); gr.addColorStop(.55, "#0e1240"); gr.addColorStop(1, "#05061a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.save(); g.globalAlpha = .07; if (IMG.logo) { const s = 900; g.drawImage(IMG.logo, W / 2 - s / 2, H * .42 - s / 2, s, s); } g.restore();
@@ -68,7 +85,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 250, SX = 830, SC = 1.32;
@@ -131,10 +148,38 @@
       if (d.side) txt(g, (d.side === "sell" ? "🔴 بيع" : "🟢 شراء") + " · الذهب", W / 2, Y + 300, { sz: 46, w: 700, c: d.side === "sell" ? "#FF9AA2" : "#7CF0B0" });
       if (d.v > 0) { txt(g, "+" + Math.round(d.v) + "$", W / 2, Y + 450, { sz: 150, lat: 1, ltr: 1, w: 900, c: "#7CF0B0" }); txt(g, "لكل 0.01 لوت", W / 2, Y + 560, { sz: 40, w: 600, c: "#AEB3E0" }); }
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
+    if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
       txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 620, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); }
     g.restore(); }
+  //--- 📺 لوحات الحلقة
+  function epPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, ab = d.ab && d.ab.a && d.ab.b ? d.ab : null;
+    const para = (s, y, sz, c, mx, w) => { const L = wrap(g, s, PW - 120, sz, w || 700).slice(0, mx || 5); L.forEach((l, i) => txt(g, l, W / 2, y + i * sz * 1.38, { sz, w: w || 700, c: c || "#fff" })); return y + L.length * sz * 1.38; };
+    const zone = (y, x0, x1) => { g.save(); g.setLineDash([22, 16]); g.strokeStyle = "#E8D9A8"; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.restore(); txt(g, "المقاومة", x1 - 110, y - 36, { sz: 34, c: "#E8D9A8" }); };
+    const wickC = (y0, h0, gp, cl, sc) => { sc = sc || 1; const cx = W / 2 - 40 * sc, base = y0 + h0 - 60 * sc, top = base - 250 * sc, zy = top - 80 * sc, tip0 = top - 40 * sc, tip1 = zy - 110 * sc, tip = tip0 + (tip1 - tip0) * ease(gp);
+      zone(zy, X + 60, X + PW - 60); g.save(); g.strokeStyle = "#2ED47A"; g.lineWidth = 12 * sc; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, tip); g.stroke(); g.fillStyle = "#2ED47A"; g.shadowColor = "#2ED47A"; g.shadowBlur = 30; rr(g, cx - 62 * sc, top, 124 * sc, base - top, 16 * sc); g.fill(); g.restore();
+      if (gp > 0 && gp < 1) txt(g, "🤏", cx + 52 * sc, tip + 14, { sz: 70 * sc, sh: false });
+      if (cl) { g.save(); g.strokeStyle = "#7dd3fc"; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + 70 * sc, top); g.lineTo(cx + 230 * sc, top); g.stroke(); g.fillStyle = "#7dd3fc"; g.beginPath(); g.arc(cx + 70 * sc, top, 8, 0, 7); g.fill(); g.restore(); txt(g, "الإغلاق", cx + 330 * sc, top, { sz: 40 * sc, c: "#7dd3fc" }); } };
+    const chartC = (y0, h0, gp) => { const x0 = X + 110, cw = (PW - 220) / 6, base = y0 + h0 - 70, H0 = h0 - 210, zy = y0 + 140, zf = (base - zy) / H0;
+      zone(zy, X + 50, X + PW - 50); const C = [[.18, .42, 1], [.3, .5, 0], [.32, .6, 1], [.45, .7, 1], [.55, zf - .05, 1], [.62, zf + .12, 1, zf - .06]];
+      C.forEach(([lo, hi, up, cl], i) => { const p = ease((gp - i * .1) * 2); if (p <= 0) return; const x = x0 + i * cw + cw / 2, yl = base - lo * H0, yh = base - hi * H0, o = yl + (yh - yl) * .22, c = cl != null ? base - cl * H0 : yl + (yh - yl) * .78, col = up ? "#2ED47A" : "#FF4D4D";
+        g.save(); g.globalAlpha = p; g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(x, yh); g.lineTo(x, yl); g.stroke(); g.fillStyle = col; rr(g, x - 26, Math.min(o, c), 52, Math.max(6, Math.abs(c - o)), 8); g.fill(); g.restore(); });
+      txt(g, "🎓 شارت تدريبي — بدون أسعار", W / 2, y0 + h0 - 26, { sz: 30, w: 600, c: "#AEB3E0", sh: false }); };
+    if (seg.p === "epCover") { card(g, X, Y + 20, PW, 700, a, "rgba(255,213,74,.35)"); txt(g, "📺 حلقة اليوم", W / 2, Y + 120, { sz: 48, c: "#FFF3C4", w: 700 }); const y = para(eSafe(d.title || ""), Y + 260, 90, "#FFD54A", 2, 800);
+      if (d.topic) txt(g, "📚 " + eSafe(d.topic), W / 2, Math.max(y + 40, Y + 500), { sz: 42, w: 700, c: "#AEB3E0" }); txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 660, { sz: 30, w: 600, c: "#8a8fb8", sh: false }); }
+    if (seg.p === "epT") { card(g, X, Y + 40, PW, 560, a); txt(g, "🎬", W / 2, Y + 160, { sz: 110 }); para(eSafe(d.title || ""), Y + 320, 72, "#FFD54A", 2, 800); if (d.topic) txt(g, "📚 " + eSafe(d.topic), W / 2, Y + 520, { sz: 40, w: 700, c: "#AEB3E0" }); }
+    if (seg.p === "epC") { card(g, X, Y, PW, 720, a); chartC(Y, 720, (t - st) / 1.6); }
+    if (seg.p === "epW") { card(g, X, Y, PW, 720, a); const gp = S.gi < 0 ? 1 : si < S.gi ? 0 : si === S.gi ? (t - seg.t0) / 1.6 : 1; wickC(Y, 720, gp, S.ai >= 0 && si >= S.ai); }
+    if (seg.p === "epQ") { card(g, X, Y, PW, 740, a, "rgba(124,108,255,.45)"); txt(g, "❓ سؤال الحلقة", W / 2, Y + 90, { sz: 52, c: "#FFD54A" }); let y = para(eSafe(d.question || seg.say), Y + 200, 50, "#fff", 4);
+      if (ab) [["🅰️", ab.a], ["🅱️", ab.b]].forEach(([k, v], i) => { const yy = Math.max(y + 30, Y + 420) + i * 100; g.save(); rr(g, X + 60, yy - 40, PW - 120, 80, 40); g.fillStyle = "rgba(255,255,255,.08)"; g.fill(); g.restore(); txt(g, k + " " + eSafe(v), W / 2, yy, { sz: 40, w: 700 }); });
+      const left = Math.ceil(seg.t1 - t); if (left <= 4 && left >= 1) { const cy = Y + 650; g.save(); g.beginPath(); g.arc(W / 2, cy, 58, 0, 7); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, String(left), W / 2, cy + 4, { sz: 70, lat: 1, ltr: 1, c: "#10131f", sh: false }); txt(g, "فكّروا… واكتبوا جوابكم 👇", W / 2, Y + 560, { sz: 34, w: 700, c: "#FFF3C4" }); } }
+    if (seg.p === "epA") { card(g, X, Y, PW, 740, a, "rgba(46,212,122,.45)"); txt(g, "✅ الجواب", W / 2, Y + 90, { sz: 56, c: "#7CF0B0" });
+      if (ab) txt(g, (ab.ok === "b" ? "🅱️ " + eSafe(ab.b) : "🅰️ " + eSafe(ab.a)), W / 2, Y + 190, { sz: 44, w: 800, c: "#FFD54A" });
+      const sents = eSafe(d.answer || seg.say).match(/[^.!؟]+[.!؟]?/g) || [""]; para(sents.slice(0, 2).join(" ").trim(), Y + (ab ? 290 : 210), 46, "#fff", 4); if (S.wick) wickC(Y + 360, 380, 1, 1, .7); }
+    if (seg.p === "epE") { card(g, X, Y + 60, PW, 560, a, "rgba(255,213,74,.4)"); txt(g, "😂", W / 2, Y + 200, { sz: 120 }); para("«" + eSafe(d.punchline || seg.say).replace(/^«|»$/g, "") + "»", Y + 360, 56, "#FFD54A", 3, 800); }
+    if (seg.p === "epL") { card(g, X, Y + 40, PW, 640, a); txt(g, "📚 الدرس", W / 2, Y + 140, { sz: 64, c: "#FFD54A", st: 5 }); para(eSafe(d.lesson || ""), Y + 270, 50, "#fff", 4);
+      txt(g, "👋 تابعونا — حلقات جديدة مع مردوف وسبيچه", W / 2, Y + 560, { sz: 36, w: 700, c: "#FFF3C4" }); txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي مو توصية", W / 2, Y + 630, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); } }
   function coins(g, tt, cx, cy) { if (tt < 0 || tt > 3) return; for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2 + i, sp = 260 + (i % 5) * 70, x = cx + Math.cos(an) * sp * tt, y = cy + Math.sin(an) * sp * tt * .7 + 520 * tt * tt, a = Math.max(0, 1 - tt / 3); g.save(); g.globalAlpha = a; txt(g, i % 3 ? "🪙" : "✨", x, y, { sz: 54, sh: false }); g.restore(); } }
   //--- رسم لحظة
   let CV = null, G = null;
@@ -150,7 +195,7 @@
     const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
-  function draw(t) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); majlis(g, t, seg); rxB(g, t, seg); } subtitle(g, t, seg);
+  function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); majlis(g, t, seg); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
@@ -164,7 +209,7 @@
       else if (k === "news") { [880, 1175, 1760].forEach((f, i) => note(f, t0 + i * .13, .2, "sine", .26, m)); }
       else if (k === "clap") { for (let i = 0; i < 8; i++) noise(t0 + i * .13 + Math.random() * .03, .08, .35, 1500); }
       else noise(t0, .35, .18, 900); };
-    S.segs.forEach((s, i) => { if (s.fx && (i === 0 || S.segs[i - 1].p !== s.p || s.fx === "clap")) fx(s.fx, s.t0); });
+    S.segs.forEach((s, i) => { if (s.fx && (i === 0 || S.segs[i - 1].p !== s.p || s.fx === "clap" || s.force)) fx(s.fx, s.t0); });
     m.gain.setValueAtTime(.32, Math.max(0, dur - 1.2)); m.gain.linearRampToValueAtTime(0, dur); }
   async function render() { const sr = 44100, n = Math.ceil(S.dur * sr), ac = new OfflineAudioContext(2, n, sr); sched(ac, ac.destination, S.dur); return ac.startRendering(); }
   async function audio() { const buf = await render(), sr = buf.sampleRate, n = buf.length;
@@ -181,5 +226,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
