@@ -17,6 +17,8 @@
   const load = () => ready || (ready = (async () => {
     await Promise.all(["m_sittalk", "s_sittalk", "s_point", "s_clap", "m_cheer", "p_table", "p_ipad", "p_chair", "p_coins", "p_trophy"].map(ld));
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
+    const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
+    await Promise.all([li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
     try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
   })());
   //--- أدوات رسم
@@ -33,19 +35,20 @@
   const nSf = n => n === 1 ? "صفقة وحدة" : n === 2 ? "صفقتين" : n <= 10 ? n + " صفقات" : n + " صفقة";
   //--- السكربت (المقاطع): { who, say, p (اللوحة), d (المدة), fx }
   let S = null;
-  function build(segs, kind, data) { let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
+  function build(segs, kind, data) { let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
   function week(d) {
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
-      { who: "m", say: "هلا والله! 👋 معاكم مردوف وسبيچه… وهذا تقرير الأسبوع من GOLDEN RATIO", p: "intro", fx: "ok" },
+      { who: "s", say: "📩 وصل تقرير الأسبوع… خلونا نفتحه!", p: "cover", fx: "ok", d: 3.4 },
+      { who: "m", say: "هلا والله! 👋 معاكم مردوف وسبيچه… وهذا تقرير الأسبوع من GOLDEN RATIO", p: "intro", fx: "ok", rx: "m_explain" },
       { who: "s", say: "خلونا نشوف شنو صار بالذهب هالأسبوع 👀", p: "intro" },
-      { who: "m", say: "الذهب سكّر الأسبوع " + (up ? "صاعد ⬆️" : "نازل ⬇️") + " بحوالي " + Math.abs(Math.round(d.chg || 0)) + " دولار" + (pct ? "، يعني " + pct : ""), p: "candle", fx: "whoosh" },
-      { who: "m", say: "وصفقاتنا هالأسبوع: " + nSf(d.n || 0) + (d.W ? "، منها " + d.W + " رابحة" : "") + (d.net > 0 ? " — والربح " + Math.round(d.net) + " دولار لكل 0.01 لوت… الحمدلله 🤲" : d.net < 0 ? " — وخسارة " + Math.abs(Math.round(d.net)) + " دولار لكل 0.01 لوت… والوقف حمانا 🛡️" : ""), p: "res", fx: d.net > 0 ? "cash" : "whoosh" },
-      { who: "s", say: "والنتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة ☝️", p: "res" }];
+      { who: "m", say: "الذهب سكّر الأسبوع " + (up ? "صاعد ⬆️" : "نازل ⬇️") + " بحوالي " + Math.abs(Math.round(d.chg || 0)) + " دولار" + (pct ? "، يعني " + pct : ""), p: "candle", fx: "whoosh", rx: up ? "m_laugh" : "m_shock" },
+      { who: "m", say: "وصفقاتنا هالأسبوع: " + nSf(d.n || 0) + (d.W ? "، منها " + d.W + " رابحة" : "") + (d.net > 0 ? " — والربح " + Math.round(d.net) + " دولار لكل 0.01 لوت… الحمدلله 🤲" : d.net < 0 ? " — وخسارة " + Math.abs(Math.round(d.net)) + " دولار لكل 0.01 لوت… والوقف حمانا 🛡️" : ""), p: "res", fx: d.net > 0 ? "cash" : "whoosh", rx: d.net > 0 ? "m_laugh" : "m_shy" },
+      { who: "s", say: "والنتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة ☝️", p: "res", rx: "s_smirk" }];
     if (best && (d.ses || []).length > 1) segs.push({ who: "s", say: "👑 أفضل جلسة لصفقاتنا كانت " + best.nm + (best.net > 0 ? " بربح " + Math.round(best.net) + " دولار لكل 0.01 لوت" : ""), p: "ses", pose: "point", fx: "whoosh" });
-    if ((d.news || []).length) segs.push({ who: "m", say: "والأسبوع القادم انتبهوا لهالأخبار القوية ⚠️ الحركة وقتها تكون سريعة", p: "news", fx: "news" });
-    if (d.vote && d.vote.n) segs.push({ who: "s", say: "🗳️ وبتصويت الأسبوع " + P(d.vote.pu) + " قالوا صاعد" + (d.vote.res ? (d.vote.res === "up" ? " — وفعلاً سكّر صاعد ✅" : " — بس سكّر نازل 😅") : ""), p: "vote", fx: "whoosh" });
-    if (d.champ && d.champ.n) segs.push({ who: "m", say: "🏆 وبطل الأسبوع باللايف: " + d.champ.n + " بـ" + d.champ.p + " نقطة… مبروك يا بطل 👑", p: "champ", fx: "cash" });
+    if ((d.news || []).length) segs.push({ who: "m", say: "والأسبوع القادم انتبهوا لهالأخبار القوية ⚠️ الحركة وقتها تكون سريعة", p: "news", fx: "news", rx: "m_think" });
+    if (d.vote && d.vote.n) segs.push({ who: "s", say: "🗳️ وبتصويت الأسبوع " + P(d.vote.pu) + " قالوا صاعد" + (d.vote.res ? (d.vote.res === "up" ? " — وفعلاً سكّر صاعد ✅" : " — بس سكّر نازل 😅") : ""), p: "vote", fx: "whoosh", rx: d.vote.res === "up" ? "s_cheer" : "s_doubt" });
+    if (d.champ && d.champ.n) segs.push({ who: "m", say: "🏆 وبطل الأسبوع باللايف: " + d.champ.n + " بـ" + d.champ.p + " نقطة… مبروك يا بطل 👑", p: "champ", fx: "cash", rx: "s_cheer" });
     segs.push({ who: "s", say: "💎 التوصيات الكاملة توصل المشتركين لايف… الرابط بالبايو", p: "out", pose: "clap", fx: "clap" });
     segs.push({ who: "m", say: "تابعونا… ونشوفكم الأسبوع القادم إن شاء الله 👋", p: "out" });
     return build(segs, "week", Object.assign({ up }, d));
@@ -131,7 +134,17 @@
   let CV = null, G = null;
   function canvas() { if (!CV) { CV = document.getElementById("vgc") || Object.assign(document.createElement("canvas"), { id: "vgc" }); CV.width = W; CV.height = H; G = CV.getContext("2d"); } return CV; }
   function segAt(t) { let i = S.segs.findIndex(s => t >= s.t0 && t <= s.t1 + .25); if (i < 0) { i = S.segs.findIndex(s => t < s.t0); i = i < 0 ? S.segs.length - 1 : Math.max(0, i - 1); } return i; }
-  function draw(t) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); panel(g, t, seg, i); majlis(g, t, seg); subtitle(g, t, seg);
+  //--- 📩 v13.79 الغلاف (من صورة جاسم: الدلة والظرف وسبيچه) — زووم بطيء + عنوان
+  function cover(g, t, seg) { const im = IMG.cover, ph = t - seg.t0, a = ease(ph / .4); if (!im) return; const B0 = 1.42, z = 1 + .06 * Math.min(1, ph / seg.d0()), w = W * B0 * z, h = im.height * W * B0 / im.width * z, y = 430;
+    g.save(); g.globalAlpha = a; rr(g, 30, y - 20, W - 60, h / z + 40, 44); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0; rr(g, 42, y - 8, W - 84, h / z + 16, 36); g.clip();   /* الصورة عريضة ← نكبّرها ونقص الأطراف (الكراسي) علشان تملى الطول */
+    g.drawImage(im, (W - w) / 2, y - (h - h / z) / 2, w, h); g.restore();
+    txt(g, "📩 تقرير الأسبوع", W / 2, 335, { sz: 92, c: "#FFD54A", st: 6 }); if (S.data.range) txt(g, S.data.range, W / 2, y + h / z + 90, { sz: 54, w: 700, c: "#FFF3C4" }); }
+  //--- 😲 v13.79 وجه ردّة الفعل جنب اللي يتكلم (أول ثانيتين من المقطع)
+  function rxB(g, t, seg) { if (!seg || !seg.rx || !IMG[seg.rx]) return; const ph = t - seg.t0; if (ph < 0 || ph > 2.4) return; const k = back(ph / .45), out = ph > 2 ? 1 - ease((ph - 2) / .4) : 1, R = 105 * k * out; if (R < 4) return;
+    const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
+    const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
+  function draw(t) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); majlis(g, t, seg); rxB(g, t, seg); } subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
