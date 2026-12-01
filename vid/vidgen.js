@@ -1,0 +1,166 @@
+/* 🎬 GOLDEN RATIO — مولّد الفيديو (v13.78)
+   جاسم 1 ديسمبر 2026: «تقدر تسوي بروحك تقرير يوم الأحد مع مردوف وسبيچه فيديو» ← «طبق · الأحد من 8 لي 9»
+   كانفس 1080×1920 (طولي للتيك توك/الريلز/سناب) · مجلس مردوف وسبيچه بصور «3D متحرك» (h3)
+   VG.week(d) = سكربت تقرير الأسبوع · VG.tp(d) = مقطع 15 ثانية للهدف
+   VG.draw(t) يرسم أي لحظة (للتصدير فريم فريم) · VG.audio() يطلع الموسيقى والمؤثرات WAV · VG.record() يسجل لايف (MediaRecorder)
+   القواعد: بدون أسعار دخول/وقف/أهداف · بدون «خط/ترند» · «النتائج السابقة ما تضمن المستقبل» · الشخصيات ذكاء اصطناعي (ما يدّعون إنهم بشر) */
+(() => {
+  const W = 1080, H = 1920, FPS = 30;
+  const SRC = (document.currentScript && document.currentScript.src) || location.href;
+  const BASE = SRC.replace(/vid\/[^/]*$/, "");
+  const META = { m_sittalk: [6, 269, 366, 8], s_sittalk: [6, 221, 341, 8], s_point: [6, 281, 382, 7], s_clap: [6, 200, 383, 7], m_cheer: [6, 274, 417, 7] };
+  const VER = { s_point: "?v=3", s_clap: "?v=3" };
+  const IMG = {};
+  const FONT = "Vazirmatn, Tajawal, 'Readex Pro', sans-serif", LAT = "Montserrat, 'DejaVu Sans', sans-serif";
+  const ld = n => new Promise(r => { const i = new Image(); i.onload = () => { IMG[n] = i; r(i); }; i.onerror = () => r(null); i.src = BASE + "h3/" + n + ".webp" + (VER[n] || ""); });
+  let ready = null;
+  const load = () => ready || (ready = (async () => {
+    await Promise.all(["m_sittalk", "s_sittalk", "s_point", "s_clap", "m_cheer", "p_table", "p_ipad", "p_chair", "p_coins", "p_trophy"].map(ld));
+    const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
+    try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
+  })());
+  //--- أدوات رسم
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3), back = t => { t = Math.max(0, Math.min(1, t)); const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  function txt(g, s, x, y, o) { o = o || {}; g.save(); g.font = (o.w || 800) + " " + (o.sz || 48) + "px " + (o.lat ? LAT : FONT); g.textAlign = o.al || "center"; g.direction = o.ltr ? "ltr" : "rtl"; g.textBaseline = "middle";
+    if (o.sh !== false) { g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 10; g.shadowOffsetY = 3; } if (o.st) { g.lineWidth = o.st; g.strokeStyle = o.sc || "#10131f"; g.lineJoin = "round"; g.strokeText(s, x, y); }
+    g.fillStyle = o.c || "#fff"; g.fillText(s, x, y); g.restore(); }
+  function wrap(g, s, maxW, sz, w) { g.font = (w || 700) + " " + sz + "px " + FONT; const out = []; let line = ""; for (const wd of String(s).split(/\s+/)) { const t = line ? line + " " + wd : wd; if (g.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; } if (line) out.push(line); return out; }
+  function spr(g, a, f, cx, gy, sc, flip, alpha) { const im = IMG[a], M = META[a]; if (!im || !M) return; const [nf, w, h] = M; f = Math.max(0, Math.min(nf - 1, f | 0)); g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.translate(cx, gy); if (flip) g.scale(-1, 1); g.drawImage(im, f * w, 0, w, h, -w * sc / 2, -h * sc, w * sc, h * sc); g.restore(); }
+  function pimg(g, n, cx, by, w, rot, alpha) { const im = IMG[n]; if (!im) return; const h = w * im.height / im.width; g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.translate(cx, by); if (rot) g.rotate(rot); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+  const fmt$ = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-US") + "$";
+  const P = v => "\u2066" + v + "%\u2069"; /* نسبة مئوية معزولة LTR (عشان ما تطلع %35) */
+  const nSf = n => n === 1 ? "صفقة وحدة" : n === 2 ? "صفقتين" : n <= 10 ? n + " صفقات" : n + " صفقة";
+  //--- السكربت (المقاطع): { who, say, p (اللوحة), d (المدة), fx }
+  let S = null;
+  function build(segs, kind, data) { let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
+  function week(d) {
+    const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
+    const segs = [
+      { who: "m", say: "هلا والله! 👋 معاكم مردوف وسبيچه… وهذا تقرير الأسبوع من GOLDEN RATIO", p: "intro", fx: "ok" },
+      { who: "s", say: "خلونا نشوف شنو صار بالذهب هالأسبوع 👀", p: "intro" },
+      { who: "m", say: "الذهب سكّر الأسبوع " + (up ? "صاعد ⬆️" : "نازل ⬇️") + " بحوالي " + Math.abs(Math.round(d.chg || 0)) + " دولار" + (pct ? "، يعني " + pct : ""), p: "candle", fx: "whoosh" },
+      { who: "m", say: "وصفقاتنا هالأسبوع: " + nSf(d.n || 0) + (d.W ? "، منها " + d.W + " رابحة" : "") + (d.net > 0 ? " — والربح " + Math.round(d.net) + " دولار لكل 0.01 لوت… الحمدلله 🤲" : d.net < 0 ? " — وخسارة " + Math.abs(Math.round(d.net)) + " دولار لكل 0.01 لوت… والوقف حمانا 🛡️" : ""), p: "res", fx: d.net > 0 ? "cash" : "whoosh" },
+      { who: "s", say: "والنتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة ☝️", p: "res" }];
+    if (best && (d.ses || []).length > 1) segs.push({ who: "s", say: "👑 أفضل جلسة لصفقاتنا كانت " + best.nm + (best.net > 0 ? " بربح " + Math.round(best.net) + " دولار لكل 0.01 لوت" : ""), p: "ses", pose: "point", fx: "whoosh" });
+    if ((d.news || []).length) segs.push({ who: "m", say: "والأسبوع القادم انتبهوا لهالأخبار القوية ⚠️ الحركة وقتها تكون سريعة", p: "news", fx: "news" });
+    if (d.vote && d.vote.n) segs.push({ who: "s", say: "🗳️ وبتصويت الأسبوع " + P(d.vote.pu) + " قالوا صاعد" + (d.vote.res ? (d.vote.res === "up" ? " — وفعلاً سكّر صاعد ✅" : " — بس سكّر نازل 😅") : ""), p: "vote", fx: "whoosh" });
+    if (d.champ && d.champ.n) segs.push({ who: "m", say: "🏆 وبطل الأسبوع باللايف: " + d.champ.n + " بـ" + d.champ.p + " نقطة… مبروك يا بطل 👑", p: "champ", fx: "cash" });
+    segs.push({ who: "s", say: "💎 التوصيات الكاملة توصل المشتركين لايف… الرابط بالبايو", p: "out", pose: "clap", fx: "clap" });
+    segs.push({ who: "m", say: "تابعونا… ونشوفكم الأسبوع القادم إن شاء الله 👋", p: "out" });
+    return build(segs, "week", Object.assign({ up }, d));
+  }
+  function tp(d) {
+    const segs = [{ who: "m", say: (d.all ? "🏆 كل الأهداف تحققت!" : "🎯 الهدف " + (d.n || "") + " تحقق!") + " الحمدلله ربحنا مع GOLDEN RATIO 🤲", p: "tp", fx: "cash", d: 5.2 },
+      { who: "s", say: (d.v > 0 ? "الربح " + Math.round(d.v) + " دولار لكل 0.01 لوت 💰 " : "") + "والتوصيات الكاملة للمشتركين — الرابط بالبايو 💎", p: "tp", pose: "clap", d: 5.4 },
+      { who: "s", say: "والنتائج السابقة ما تضمن المستقبل ☝️", p: "out", d: 2.6 }];
+    return build(segs, "tp", d);
+  }
+  //--- الخلفية + المجلس
+  function bg(g, t) { const gr = g.createRadialGradient(W / 2, H * .38, 80, W / 2, H * .45, H * .8); gr.addColorStop(0, "#1d2470"); gr.addColorStop(.55, "#0e1240"); gr.addColorStop(1, "#05061a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = .07; if (IMG.logo) { const s = 900; g.drawImage(IMG.logo, W / 2 - s / 2, H * .42 - s / 2, s, s); } g.restore();
+    for (let i = 0; i < 36; i++) { const x = (i * 197.3) % W, y = (H - ((t * (18 + (i % 7) * 6) + i * 211) % H)), r = 1.5 + (i % 3); g.fillStyle = "rgba(255,213,74," + (.18 + .12 * Math.sin(t * 2 + i)) + ")"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
+  function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
+    txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
+    const sub = S.kind === "tp" ? "🎯 لحظة الهدف" : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
+    txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
+  const GY = 1640, MX = 250, SX = 830, SC = 1.32;
+  function majlis(g, t, seg) { const sp = seg && seg.who, ph = seg ? t - seg.t0 : 9;
+    const talkF = (k, tt) => { if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1) return [0, 1, 2, 1, 0, 2][Math.floor(tt * 8) % 6]; return (Math.floor(tt * 10) % 38 === (k === "m" ? 3 : 21)) ? 4 : 2; };
+    pimg(g, "p_table", W / 2, GY + 6, 250);
+    //--- مردوف (قاعد أو يحتفل)
+    if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m") { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
+    else spr(g, "m_sittalk", talkF("m", t), MX, GY, SC, false);
+    //--- سبيچه (قاعدة · أو واقفة بالعصا · أو تصفق)
+    const pose = seg && seg.pose;
+    if (pose === "point" || pose === "clap") { pimg(g, "p_chair", SX + 10, GY + 4, 270); const a = pose === "point" ? "s_point" : "s_clap", f = pose === "point" ? Math.min(5, Math.floor(ph * 7)) : Math.floor(t * 7) % 6; spr(g, a, f, SX - 60, GY, SC * 1.02, true); }
+    else spr(g, "s_sittalk", talkF("s", t), SX, GY, SC, true);
+    //--- اسم فوق اللي يتكلم
+    [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; rr(g, x - w / 2, GY - 560, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, GY - 535, { sz: 30, sh: false }); g.restore(); }); }
+  function subtitle(g, t, seg) { if (!seg || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
+    const nm = seg.who === "m" ? "مردوف" : "سبيچه", L = wrap(g, seg.say, W - 170, 42, 700), h = 70 + L.length * 56; const y = H - h - 50; g.save(); g.globalAlpha = a;
+    rr(g, 40, y, W - 80, h, 30); g.fillStyle = "rgba(10,12,40,.9)"; g.fill(); g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.stroke();
+    txt(g, nm + ":", W - 80, y + 44, { sz: 36, al: "right", c: seg.who === "m" ? "#FFD54A" : "#FF8FB8" });
+    L.forEach((l, i) => txt(g, l, W - 80, y + 98 + i * 56, { sz: 42, w: 700, al: "right", sh: false })); g.restore(); }
+  //--- اللوحات
+  function card(g, x, y, w, h, a, glow) { g.save(); g.globalAlpha = a; rr(g, x, y, w, h, 40); const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "rgba(34,40,110,.96)"); gr.addColorStop(1, "rgba(14,16,52,.96)"); g.fillStyle = gr; g.shadowColor = glow || "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0; g.strokeStyle = "rgba(255,213,74,.75)"; g.lineWidth = 4; g.stroke(); g.restore(); }
+  function ipadCard(g, x, y, w, h, a) { g.save(); g.globalAlpha = a; rr(g, x - 18, y - 18, w + 36, h + 36, 56); const gb = g.createLinearGradient(x, y, x + w, y + h); gb.addColorStop(0, "#FFE38A"); gb.addColorStop(.5, "#C8901A"); gb.addColorStop(1, "#FFD54A"); g.fillStyle = gb; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0;
+    rr(g, x, y, w, h, 40); const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "#1b2060"); gr.addColorStop(1, "#090a24"); g.fillStyle = gr; g.fill(); g.restore(); }
+  function panel(g, t, seg, segIdx) { if (!seg) return; let i0 = segIdx; while (i0 > 0 && S.segs[i0 - 1].p === seg.p) i0--; const st = S.segs[i0].t0, k = back((t - st) / .5), a = ease((t - st) / .35), d = S.data;
+    g.save(); g.translate(W / 2, 720); g.scale(.85 + .15 * k, .85 + .15 * k); g.translate(-W / 2, -720);
+    const X = 90, Y = 330, PW = W - 180;
+    if (seg.p === "intro") { card(g, X, Y + 40, PW, 600, a); txt(g, "🗓️", W / 2, Y + 170, { sz: 120 }); txt(g, "تقرير الأسبوع", W / 2, Y + 330, { sz: 96, c: "#FFD54A", st: 6 }); if (d.range) txt(g, d.range, W / 2, Y + 450, { sz: 50, w: 700, c: "#FFF3C4" }); txt(g, "الذهب · نتايجنا · الأخبار القادمة", W / 2, Y + 545, { sz: 36, w: 600, c: "#AEB3E0" }); }
+    if (seg.p === "candle") { card(g, X, Y, PW, 730, a); const up = d.up, c = up ? "#2ED47A" : "#FF4D4D", gp = ease((t - st - .3) / 1.4);
+      txt(g, "🕯️ شمعة الأسبوع", W / 2, Y + 80, { sz: 52, c: "#FFD54A" });
+      const cx = W / 2 - 160, top = Y + 160, bot = Y + 650, mid = (top + bot) / 2, bh = (bot - top) * .62 * gp, by0 = up ? mid + (bot - top) * .31 : mid - (bot - top) * .31;
+      g.save(); g.strokeStyle = c; g.lineWidth = 10; g.beginPath(); g.moveTo(cx, top + (1 - gp) * 200); g.lineTo(cx, bot - (1 - gp) * 200); g.stroke(); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 30; const y1 = up ? by0 - bh : by0; rr(g, cx - 75, y1, 150, Math.max(8, bh), 14); g.fill(); g.restore();
+      txt(g, (up ? "صاعد ⬆️" : "نازل ⬇️"), W / 2 + 170, Y + 300, { sz: 68, c, st: 5 }); txt(g, fmt$(d.chg || 0), W / 2 + 170, Y + 420, { sz: 96, lat: 1, ltr: 1, c, w: 900 }); if (d.pct != null) txt(g, (d.pct >= 0 ? "+" : "−") + Math.abs(d.pct).toFixed(1) + "%", W / 2 + 170, Y + 520, { sz: 56, lat: 1, ltr: 1, c: "#FFF3C4" }); }
+    if (seg.p === "res") { const x = X + 30, w = PW - 60; ipadCard(g, x, Y + 20, w, 700, a);
+      txt(g, "📱 نتايج صفقاتنا", W / 2, Y + 110, { sz: 50, c: "#FFD54A" });
+      const rows = [["📊 الصفقات", String(d.n || 0)], ["✅ رابحة", String(d.W || 0)], ["❌ خسرانة", String(d.L || 0)], ["🎯 نسبة النجاح", P(d.wr != null ? d.wr : 0)]];
+      rows.forEach(([l, v], i) => { const yy = Y + 200 + i * 84, ap = ease((t - st - .25 - i * .18) / .35); g.save(); g.globalAlpha = a * ap; txt(g, l, x + w - 60, yy, { sz: 42, al: "right", w: 700 }); txt(g, v, x + 80, yy, { sz: 48, al: "left", lat: 1, ltr: 1, c: "#FFF3C4" }); g.restore(); });
+      const ap = ease((t - st - 1.1) / .4); g.save(); g.globalAlpha = a * ap; rr(g, x + 50, Y + 530, w - 100, 112, 30); g.fillStyle = (d.net || 0) >= 0 ? "rgba(46,212,122,.18)" : "rgba(255,77,77,.18)"; g.fill();
+      txt(g, fmt$(d.net || 0), x + w / 2 + 120, Y + 586, { sz: 74, lat: 1, ltr: 1, w: 900, c: (d.net || 0) >= 0 ? "#7CF0B0" : "#FF9AA2" }); txt(g, "لكل 0.01 لوت", x + w / 2 - 170, Y + 591, { sz: 36, w: 600, c: "#AEB3E0" }); g.restore();
+      txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 682, { sz: 28, w: 500, c: "#8a8fb8", sh: false });
+      if ((d.net || 0) > 0) coins(g, t - st - 1.2, W / 2, Y + 560); }
+    if (seg.p === "ses") { card(g, X, Y, PW, 730, a); txt(g, "👑 صفقاتنا حسب الجلسة", W / 2, Y + 85, { sz: 50, c: "#FFD54A" }); const L = (d.ses || []).slice(0, 3), mx = Math.max(1, ...L.map(s => Math.abs(s.net || 0))), best = L.slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
+      const FL = { "آسيا": "🌏", "لندن": "🇬🇧", "نيويورك": "🇺🇸" };
+      L.forEach((s, i) => { const yy = Y + 215 + i * 165, ap = ease((t - st - .2 - i * .25) / .5), bw = (PW - 420) * Math.abs(s.net || 0) / mx * ap, pos = (s.net || 0) >= 0, isB = s === best;
+        txt(g, (FL[s.nm] || "") + " " + s.nm, X + PW - 40, yy, { sz: 44, al: "right", c: isB ? "#FFD54A" : "#fff" }); txt(g, nSf(s.n || 0) + " · نجاح " + P(s.wr || 0), X + PW - 40, yy + 56, { sz: 30, al: "right", w: 500, c: "#AEB3E0" });
+        g.save(); rr(g, X + 40, yy - 26, PW - 400, 52, 26); g.fillStyle = "rgba(255,255,255,.07)"; g.fill(); if (bw > 4) { rr(g, X + 40, yy - 26, bw, 52, Math.min(26, bw / 2)); g.fillStyle = pos ? "#2ED47A" : "#FF4D4D"; g.fill(); } g.restore();
+        txt(g, fmt$(s.net || 0), X + 70, yy + 56, { sz: 34, lat: 1, ltr: 1, al: "left", c: pos ? "#7CF0B0" : "#FF9AA2" }); if (isB) txt(g, "👑", X + PW - 330, yy - 4, { sz: 54 }); }); }
+    if (seg.p === "news") { card(g, X, Y, PW, 720, a); txt(g, "⚠️ أخبار الأسبوع القادم", W / 2, Y + 85, { sz: 52, c: "#FFD54A" });
+      (d.news || []).slice(0, 3).forEach((e, i) => { const yy = Y + 230 + i * 160, ap = ease((t - st - .2 - i * .3) / .4); g.save(); g.globalAlpha = a * ap; rr(g, X + 40, yy - 60, PW - 80, 130, 28); g.fillStyle = "rgba(255,255,255,.06)"; g.fill();
+        txt(g, "🇺🇸 " + e.n, X + PW - 80, yy - 12, { sz: 42, al: "right" }); txt(g, e.d, X + PW - 80, yy + 40, { sz: 32, w: 600, al: "right", c: "#FFD54A" }); g.restore(); }); }
+    if (seg.p === "vote") { const v = d.vote || {}; card(g, X, Y + 60, PW, 560, a); txt(g, "🗳️ تصويت الأسبوع", W / 2, Y + 150, { sz: 54, c: "#FFD54A" }); const ap = ease((t - st - .3) / .8);
+      [["⬆️ صاعد", v.pu || 0, "#2ED47A"], ["⬇️ نازل", 100 - (v.pu || 0), "#FF4D4D"]].forEach(([l, p, c], i) => { const yy = Y + 300 + i * 140; txt(g, l, X + PW - 50, yy, { sz: 44, al: "right" }); g.save(); rr(g, X + 50, yy - 28, PW - 360, 56, 28); g.fillStyle = "rgba(255,255,255,.08)"; g.fill(); rr(g, X + 50, yy - 28, Math.max(12, (PW - 360) * p / 100 * ap), 56, Math.min(28, Math.max(6, (PW - 360) * p / 100 * ap) / 2)); g.fillStyle = c; g.fill(); g.restore(); txt(g, Math.round(p * ap) + "%", X + 120, yy + 60, { sz: 34, lat: 1, ltr: 1, al: "left", c }); });
+      if (v.res) txt(g, v.res === "up" ? "النتيجة: سكّر صاعد ✅" : "النتيجة: سكّر نازل", W / 2, Y + 575, { sz: 40, c: "#FFF3C4" }); }
+    if (seg.p === "champ") { const c = d.champ || {}; card(g, X, Y + 40, PW, 620, a, "rgba(255,213,74,.45)"); pimg(g, "p_trophy", W / 2, Y + 330, 300); txt(g, "🏆 بطل الأسبوع باللايف", W / 2, Y + 400, { sz: 50, c: "#FFD54A" }); txt(g, c.n || "", W / 2, Y + 500, { sz: 74, st: 6 }); txt(g, (c.p || 0) + " نقطة", W / 2, Y + 595, { sz: 40, w: 600, c: "#FFF3C4" }); coins(g, t - st - .4, W / 2, Y + 300); }
+    if (seg.p === "tp") { const x = X + 30, w = PW - 60; ipadCard(g, x, Y + 60, w, 640, a, "rgba(46,212,122,.5)"); txt(g, d.all ? "🏆 كل الأهداف تحققت" : "🎯 الهدف " + (d.n || "") + " تحقق ✅", W / 2, Y + 200, { sz: 62, c: "#7CF0B0", st: 5 });
+      if (d.side) txt(g, (d.side === "sell" ? "🔴 بيع" : "🟢 شراء") + " · الذهب", W / 2, Y + 300, { sz: 46, w: 700, c: d.side === "sell" ? "#FF9AA2" : "#7CF0B0" });
+      if (d.v > 0) { txt(g, "+" + Math.round(d.v) + "$", W / 2, Y + 450, { sz: 150, lat: 1, ltr: 1, w: 900, c: "#7CF0B0" }); txt(g, "لكل 0.01 لوت", W / 2, Y + 560, { sz: 40, w: 600, c: "#AEB3E0" }); }
+      txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
+    if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
+      g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
+      txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 620, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); }
+    g.restore(); }
+  function coins(g, tt, cx, cy) { if (tt < 0 || tt > 3) return; for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2 + i, sp = 260 + (i % 5) * 70, x = cx + Math.cos(an) * sp * tt, y = cy + Math.sin(an) * sp * tt * .7 + 520 * tt * tt, a = Math.max(0, 1 - tt / 3); g.save(); g.globalAlpha = a; txt(g, i % 3 ? "🪙" : "✨", x, y, { sz: 54, sh: false }); g.restore(); } }
+  //--- رسم لحظة
+  let CV = null, G = null;
+  function canvas() { if (!CV) { CV = document.getElementById("vgc") || Object.assign(document.createElement("canvas"), { id: "vgc" }); CV.width = W; CV.height = H; G = CV.getContext("2d"); } return CV; }
+  function segAt(t) { let i = S.segs.findIndex(s => t >= s.t0 && t <= s.t1 + .25); if (i < 0) { i = S.segs.findIndex(s => t < s.t0); i = i < 0 ? S.segs.length - 1 : Math.max(0, i - 1); } return i; }
+  function draw(t) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); panel(g, t, seg, i); majlis(g, t, seg); subtitle(g, t, seg);
+    const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
+  //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
+  function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
+    const m = ac.createGain(); m.gain.value = .32; m.connect(out); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(m);
+    const note = (f, t0, d, type, v, dst) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = type; o.frequency.value = f; gg.gain.setValueAtTime(0, t0); gg.gain.linearRampToValueAtTime(v, t0 + Math.min(.06, d / 4)); gg.gain.exponentialRampToValueAtTime(.0008, t0 + d); o.connect(gg); gg.connect(dst || lp); o.start(t0); o.stop(t0 + d + .05); };
+    const noise = (t0, d, v, hp) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 3); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = b; f.type = "highpass"; f.frequency.value = hp || 6000; gg.gain.value = v; s.connect(f); f.connect(gg); gg.connect(m); s.start(t0); };
+    for (let bar = 0, t = 0; t < dur; bar++, t += beat * 4) { const C = CH[bar % 4]; C.forEach(f => note(f, t, beat * 4, "triangle", .09)); note(C[0] / 2, t, beat * 1.6, "sine", .28); note(C[0] / 2, t + beat * 2, beat * 1.6, "sine", .22);
+      for (let b = 0; b < 4; b++) { noise(t + b * beat + beat / 2, .06, .12); if (b % 2 === 0) note(70, t + b * beat, .22, "sine", .45, m); } if (bar % 2) [0, 1, 2, 3].forEach(k => note(C[(k + bar) % 3] * 2, t + k * beat, beat * .9, "sine", .05)); }
+    const fx = (k, t0) => { if (k === "ok") { note(1046.5, t0, .12, "sine", .3, m); note(1568, t0 + .09, .3, "sine", .28, m); }
+      else if (k === "cash") { [1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * .075, .25, "triangle", .26, m)); noise(t0 + .22, .35, .12, 7000); }
+      else if (k === "news") { [880, 1175, 1760].forEach((f, i) => note(f, t0 + i * .13, .2, "sine", .26, m)); }
+      else if (k === "clap") { for (let i = 0; i < 8; i++) noise(t0 + i * .13 + Math.random() * .03, .08, .35, 1500); }
+      else noise(t0, .35, .18, 900); };
+    S.segs.forEach((s, i) => { if (s.fx && (i === 0 || S.segs[i - 1].p !== s.p || s.fx === "clap")) fx(s.fx, s.t0); });
+    m.gain.setValueAtTime(.32, Math.max(0, dur - 1.2)); m.gain.linearRampToValueAtTime(0, dur); }
+  async function render() { const sr = 44100, n = Math.ceil(S.dur * sr), ac = new OfflineAudioContext(2, n, sr); sched(ac, ac.destination, S.dur); return ac.startRendering(); }
+  async function audio() { const buf = await render(), sr = buf.sampleRate, n = buf.length;
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + n * 4)), ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE"); ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); ws(36, "data"); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++, o += 4) { dv.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+    return new Blob([dv.buffer], { type: "audio/wav" }); }
+  //--- تسجيل لايف (الآيباد: مقطع الهدف) — MediaRecorder على الكانفس + الصوت المحسوب مسبقاً
+  async function record(onProg) { canvas(); const buf = await render(), ac = new (window.AudioContext || window.webkitAudioContext)(), dst = ac.createMediaStreamDestination(), src = ac.createBufferSource(); src.buffer = buf; src.connect(dst); try { if (ac.state === "suspended") await ac.resume(); } catch (_) {}
+    const vs = CV.captureStream(FPS), st = new MediaStream([...vs.getVideoTracks(), ...dst.stream.getAudioTracks()]);
+    const types = ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"], mt = types.find(x => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || "";
+    const rec = new MediaRecorder(st, mt ? { mimeType: mt, videoBitsPerSecond: 6e6 } : undefined), ch = []; rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+    const done = new Promise(r => { rec.onstop = () => r(new Blob(ch, { type: (rec.mimeType || mt || "video/webm").split(";")[0] })); });
+    draw(0); rec.start(250); src.start(); const tStart = performance.now();
+    await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
+  window.VG = { W, H, FPS, load, week, tp, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+})();
