@@ -2,7 +2,7 @@
    جاسم 1 ديسمبر 2026: «تقدر تسوي بروحك تقرير يوم الأحد مع مردوف وسبيچه فيديو» ← «طبق · الأحد من 8 لي 9»
    كانفس 1080×1920 (طولي للتيك توك/الريلز/سناب) · مجلس مردوف وسبيچه بصور «3D متحرك» (h3)
    VG.week(d) = سكربت تقرير الأسبوع · VG.tp(d) = مقطع 15 ثانية للهدف
-   VG.draw(t) يرسم أي لحظة (للتصدير فريم فريم) · VG.audio() يطلع الموسيقى والمؤثرات WAV · VG.record() يسجل لايف (MediaRecorder)
+   VG.draw(t) يرسم أي لحظة (للتصدير فريم فريم) · VG.audio() يطلع الموسيقى والمؤثرات (+ أصوات حمّود/دانا لو مرفقة) WAV · VG.record() يسجل لايف (MediaRecorder)
    v13.95: VG.ep(d) = مقطع حلقة من استوديو مردوف وسبيچه (الغلاف · الحوار · السؤال + عد · الكشف · القفلة · الدرس) — الكلام يمر على eSafe (بدون «خط/ترند» ولا أسعار)
    القواعد: بدون أسعار دخول/وقف/أهداف · بدون «خط/ترند» · «النتائج السابقة ما تضمن المستقبل» · الشخصيات ذكاء اصطناعي (ما يدّعون إنهم بشر) */
 (() => {
@@ -74,9 +74,11 @@
       if (p === "epQ") { o.d = Math.max(2.6, Math.min(7, 1.3 + say.length * .058)) + 4; o.fx = "news"; o.rx = who === "m" ? "s_think" : "m_think"; }
       if (p === "epA") { o.fx = "ok"; o.rx = who === "m" ? "s_smirk" : "m_shock"; }
       if (p === "epE") { o.fx = "clap"; o.rx = who === "m" ? "s_cheer" : "m_laugh"; }
+      if (x.vc && x.vc.duration) { o.vc = x.vc; o.d = Math.max(1.6, x.vc.duration + .45) + (p === "epQ" ? 4 : 0); }   //--- 🎙️ v14.00 صوت حمّود/دانا: الجملة على طول صوتها
       segs.push(o); });
-    if (B.lesson) segs.push({ who: "s", say: "📚 الدرس: " + eSafe(B.lesson), p: "epL", fx: "ok", d: 4.4 });
-    segs.push({ who: "m", say: "تابعونا… ونشوفكم بالحلقة القادمة 👋", p: "epL", d: 2.8 });
+    const VX = (o, b) => b && b.duration ? Object.assign(o, { vc: b, d: Math.max(o.d, b.duration + .6) }) : o;
+    if (B.lesson) segs.push(VX({ who: "s", say: "📚 الدرس: " + eSafe(B.lesson), p: "epL", fx: "ok", d: 4.4 }, B.vcLesson));
+    segs.push(VX({ who: "m", say: "تابعونا… ونشوفكم بالحلقة القادمة 👋", p: "epL", d: 2.8 }, B.vcOut));
     const r = build(segs, "ep", B); r.wick = wk; r.gi = r.segs.findIndex(x => x.grow); r.ai = r.segs.findIndex(x => x.p === "epA"); return r; }
   //--- الخلفية + المجلس
   function bg(g, t) { const gr = g.createRadialGradient(W / 2, H * .38, 80, W / 2, H * .45, H * .8); gr.addColorStop(0, "#1d2470"); gr.addColorStop(.55, "#0e1240"); gr.addColorStop(1, "#05061a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -210,6 +212,9 @@
       else if (k === "clap") { for (let i = 0; i < 8; i++) noise(t0 + i * .13 + Math.random() * .03, .08, .35, 1500); }
       else noise(t0, .35, .18, 900); };
     S.segs.forEach((s, i) => { if (s.fx && (i === 0 || S.segs[i - 1].p !== s.p || s.fx === "clap" || s.force)) fx(s.fx, s.t0); });
+    //--- 🎙️ v14.00 أصوات حمّود/دانا (ملفات Vocla المرفوعة) — الموسيقى تنخفض وقت الكلام
+    const VV = S.segs.filter(s => s.vc); if (VV.length) { const vb = ac.createGain(); vb.gain.value = 1.05; vb.connect(out);
+      VV.forEach(s => { const at = s.t0 + .12, src = ac.createBufferSource(); src.buffer = s.vc; src.connect(vb); src.start(at); m.gain.setTargetAtTime(.11, Math.max(0, at - .12), .05); m.gain.setTargetAtTime(.32, at + s.vc.duration + .05, .2); }); }
     m.gain.setValueAtTime(.32, Math.max(0, dur - 1.2)); m.gain.linearRampToValueAtTime(0, dur); }
   async function render() { const sr = 44100, n = Math.ceil(S.dur * sr), ac = new OfflineAudioContext(2, n, sr); sched(ac, ac.destination, S.dur); return ac.startRendering(); }
   async function audio() { const buf = await render(), sr = buf.sampleRate, n = buf.length;
