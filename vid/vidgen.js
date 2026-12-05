@@ -299,11 +299,11 @@
     pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
     //--- مردوف (قاعد أو يحتفل)
     if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
-    else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false);
+    else if (visReady()) visChar(g, "m", MX, SC, false, t, seg); else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false);   //--- 👄 v14.76 الوجه الجديد
     //--- سبيچه (قاعدة · أو واقفة بالعصا · أو تصفق)
     const pose = seg && seg.pose;
     if (pose === "point" || pose === "clap") { pimg(g, "p_chair", SX + 10, GY + 4, 270); const a = pose === "point" ? "s_point" : "s_clap", f = pose === "point" ? Math.min(5, Math.floor(ph * 7)) : Math.floor(t * 7) % 6; spr(g, a, f, SX - 60, GY, SC * 1.02, true); }
-    else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true);
+    else if (visReady()) visChar(g, "s", SX, SC * 1.035, true, t, seg); else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true);
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; rr(g, x - w / 2, GY - 560, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, GY - 535, { sz: 30, sh: false }); g.restore(); }); }
   function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
@@ -394,8 +394,8 @@
   //    الوجه = vid/vis/<k>_base (بدون منطقة الفم والعيون) + رقعة العيون (مفتوحة · نص رمشة · رمشة · حاجب فوق · نظرة · حاجب نص · نظرة نص) + رقعة الفم (12 وضعية)
   //    الفم من GRLIP (vid/lipsync.js): محاذاة الحروف على الصوت نفسه ← وضعية لكل فريم + دمج ناعم · الميم/الباء قفلة واضحة · بين الجمل راحة
   //    اللي يسمع: فمه راحة + رمشة / نظرة / رفع حاجب · الرأس يتحرك لحاله (تمايل خفيف) مستقل عن الفم والعيون
-  //    VIS_ON = false: الفيديوهات اليومية على القديم لين جاسم يعتمد الاختبار (lipt بس)
-  const VIS_ON = false;
+  //    VIS_ON: كل فيديوهات المجلس (ana · ep · week · tp · photo · شروحات المشتركين) على النظام الجديد
+  const VIS_ON = true;   //--- ✅ جاسم 5 ديسمبر 21:21 «شغّله في الفيديوهات اليومية، كله على النظام الجديد نعتمد»
   let VISM = {};   //--- الأبعاد من vid/vis/meta.json (tools/vid/visemes_export.py)
   const VISN = ["", "راحة", "م/ب", "ف", "آ", "إي", "و ضيقة", "و واسعة", "فتحة خفيفة", "س/ز", "ش", "ث/ذ", "ل"];
   const HEAD = { m: { s: 1.03, t: [159.4, -81.7], fade: [352, 400] }, s: { s: .98, t: [143.9, -72.6], fade: [345, 405] } };   //--- الرأس الجديد على جسم القعدة (*_sitface فريم 0): خانة اللوحة ← بكسل hq
@@ -435,17 +435,21 @@
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
     const segs = L.map((x, i) => ({ who: x.k === "s" ? "s" : "m", say: eSafe(x.t), p: "lip", vc: V[i], d: V[i] ? V[i].duration + (x.gap != null ? x.gap : .55) : 3 }));
     return build(segs, "lipt", B); }
+  //--- جسم القعدة (*_sitface فريم 0 — الفنجان على طاولته) + الرأس الجديد (الفم/العيون/التمايل) · بدون صوت ← فم تقريبي وقت جملته
+  function visChar(g, k, cx, sc, flip, t, seg) { const v = visAt(k, t);
+    if (!v.talk && seg && seg.who === k && !seg.vis && t >= seg.t0 && t <= seg.t1 - .25) { const L = [8, 4, 5, 8, 9, 4, 6, 8, 12, 1]; v.mo = { a: L[Math.floor(t * 9) % L.length], b: 0, k: 0 }; v.talk = true; }
+    const M = VISM[k], H0 = HEAD[k], F = META[k + "_sitface"]; spr(g, k + "_sitface", 0, cx, GY, sc, flip); const c = M && headL(k, v.mo, v.eye, H0.fade); if (!c) return v;
+    const w = F[1], h = F[2], X0 = -w * sc / 2 + (H0.s * M.crop[0] + H0.t[0]) / 2 * sc, Y0 = -h * sc + (H0.s * M.crop[1] + H0.t[1]) / 2 * sc, k2 = H0.s / M.z / 2 * sc, nx = X0 + c.width * k2 * .5, ny = Y0 + c.height * k2 * .82;
+    g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY); if (flip) g.scale(-1, 1); g.translate(nx, ny + v.dy * .6); g.rotate(v.rot * .7); g.drawImage(c, X0 - nx, Y0 - ny, c.width * k2, c.height * k2); g.restore();
+    return v; }
+  const visReady = () => !!(VIS_ON && VISM.m && VISM.s && IMG.v_m_base && IMG.v_s_base && IMG.v_m_mouth && IMG.v_s_mouth);
   function chip(g, s, x, y, c) { g.save(); g.font = "800 30px " + FONT; const w = g.measureText(s).width + 44; rr(g, x - w / 2, y - 24, w, 48, 24); g.fillStyle = c || "rgba(10,12,40,.85)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); txt(g, s, x, y + 1, { sz: 30, sh: false }); }
   function lipDraw(g, t, seg) { const d = S.data || {}, lay = d.layout || "close";
     if (lay === "studio") { const SV = S.segs.filter(s => s.vc), si = SV.reduce((r, s, i) => t >= s.t0 - .3 ? i : r, -1), sgn = s => s ? (s.who === "m" ? 1 : -1) : 0, zc = 1 + .06 * ease((t - .3) / 2.4),
         px = si < 0 ? 0 : 18 * (sgn(SV[si - 1]) + (sgn(SV[si]) - sgn(SV[si - 1])) * ease((t - SV[si].t0 + .3) / 1.4));   //--- كاميرا تقرّب شوي على المجلس وتميل للي يتكلم
       const cy0 = GY - 330; g.save(); g.translate(W / 2 + px * (zc - 1) / .06, cy0); g.scale(zc, zc); g.translate(-W / 2, -cy0); const cam = (x, y) => [W / 2 + px * (zc - 1) / .06 + (x - W / 2) * zc, cy0 + (y - cy0) * zc];
       bg(g, t); pimg(g, "p_tbl_dg", W / 2, GY + 2, 212); const tags = [];
-      [["m", MX, SC, false], ["s", SX, SC * 1.035, true]].forEach(([k, cx, sc, flip]) => { const v = visAt(k, t), M = VISM[k], H0 = HEAD[k], F = META[k + "_sitface"];
-        spr(g, k + "_sitface", 0, cx, GY, sc, flip); const c = headL(k, v.mo, v.eye, H0.fade); if (!c) return;
-        const w = F[1], h = F[2], X0 = -w * sc / 2 + (H0.s * M.crop[0] + H0.t[0]) / 2 * sc, Y0 = -h * sc + (H0.s * M.crop[1] + H0.t[1]) / 2 * sc, k2 = H0.s / M.z / 2 * sc, nx = X0 + c.width * k2 * .5, ny = Y0 + c.height * k2 * .82;
-        g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY); if (flip) g.scale(-1, 1); g.translate(nx, ny + v.dy * .6); g.rotate(v.rot * .7); g.drawImage(c, X0 - nx, Y0 - ny, c.width * k2, c.height * k2); g.restore();
-        tags.push([k, cx, v]); });
+      [["m", MX, SC, false], ["s", SX, SC * 1.035, true]].forEach(([k, cx, sc, flip]) => tags.push([k, cx, visChar(g, k, cx, sc, flip, t, null)]));
       g.restore(); header(g, t);
       tags.forEach(([k, cx, v]) => { const [x, y] = cam(cx, GY - 620), nm = k === "m" ? "مردوف" : "سبيچه"; chip(g, (v.talk ? "🎙️ " : "👂 ") + nm, x, y, v.talk ? "rgba(124,108,255,.92)" : "rgba(60,60,110,.85)"); if (d.chip !== false && v.nm) chip(g, "👄 " + v.nm, x, y - 62); });
       return; }
