@@ -87,10 +87,11 @@
   async function ana(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; const ab = await r.arrayBuffer(); return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(ab); } catch (_) { return null; } };
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
+    IMG.subImg = B.img ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + B.img; }) : null;   //--- 💎 v14.74 شروحات المشتركين: صورة التوصية / الهدف
     const RX = { hook: "m_explain", topic: "m_think", up: "m_laugh", down: "m_think", risk: "s_smirk", news: "s_think", week: "m_explain" }, FX = { hook: "ok", topic: "whoosh", res: "whoosh", sup: "whoosh", up: "whoosh", down: "whoosh", news: "news", risk: "ok", week: "whoosh" };
-    const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const sh = String(x.show || "chart"), o = { who: x.k === "s" ? "s" : "m", say, show: sh, p: sh === "hook" ? "anaH" : sh === "risk" ? "anaR" : sh === "week" && B.ew ? "anaW" : "anaC" };
+    const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const sh = String(x.show || "chart"), o = { who: x.k === "s" ? "s" : "m", say, show: sh, p: B.sub ? "anaI" : sh === "hook" ? "anaH" : sh === "risk" ? "anaR" : sh === "week" && B.ew ? "anaW" : "anaC" };
       if (FX[sh]) o.fx = FX[sh]; if (RX[sh]) o.rx = RX[sh]; if (sh !== "chart") o.force = 1; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } if (o.p === "anaW") o.d = Math.max(o.d || 0, segs.length && segs[segs.length - 1].p === "anaW" ? 3.5 : 6.5); segs.push(o); });   //--- 📅 الأسبوعي: وقت كافي للموجات 1-4 + 5؟
-    if (!segs.length || segs[0].p !== "anaH") segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
+    if (!B.sub && (!segs.length || segs[0].p !== "anaH")) segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
     const r = build(segs, "ana", B); r.voiced = V.filter(Boolean).length; return r; }
   function anaPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, C = d.c || [], sh = seg.show || "chart";
     //--- 💎 v14.72 (جاسم 5 ديسمبر «الموقع منطقة المشتركين وتليجرام VIP وواتس اب المجتمع»): d.nums = نسخة المشتركين بالأرقام (المقاومة/الدعم/الأهداف/فيبوناتشي/المستويات + سعر الحين) — العامة تظل بدون أسعار
@@ -103,6 +104,14 @@
       if (C.length > 5) { const x0 = X + 90, x1 = X + PW - 90, y0 = Y + 530, y1 = Y + 665, cs = C.map(c => c[4]), lo = Math.min(...cs), hi = Math.max(...cs), gp = ease((t - seg.t0 - .4) / 1.6), n = Math.max(2, Math.ceil(cs.length * gp));
         g.save(); g.lineWidth = 7; g.lineJoin = "round"; g.strokeStyle = d.up ? "#2ED47A" : "#FF4D4D"; g.shadowColor = g.strokeStyle; g.shadowBlur = 18; g.beginPath(); cs.slice(0, n).forEach((v, i) => { const x = x0 + (x1 - x0) * i / (cs.length - 1), y = y1 - (y1 - y0) * (v - lo) / Math.max(1e-9, hi - lo); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.restore(); }
       txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 705, { sz: 28, w: 600, c: "#8a8fb8", sh: false }); return; }
+    //--- 💎 v14.74 (جاسم 5 ديسمبر «طبق الكل»): شرح التوصية / تحقق الهدف الأول — صورة التوصية (sigimg) بزووم هادي + العنوان
+    if (seg.p === "anaI") { const im = IMG.subImg, KD = { sig: ["✅ شرح التوصية", "#7CF0B0"], tp: ["🎯 تحقق الهدف الأول", "#FFD54A"] }[d.kind] || ["💎 للمشتركين", "#FFD54A"];
+      card(g, X, Y, PW, 740, a, "rgba(255,213,74,.35)"); txt(g, KD[0], X + PW - 50, Y + 66, { sz: 44, al: "right", c: KD[1] });
+      if (d.side) txt(g, (d.side === "sell" ? "🔴 بيع" : "🟢 شراء") + " · الذهب", X + 60, Y + 66, { sz: 34, al: "left", w: 700, c: d.side === "sell" ? "#FF9AA2" : "#7CF0B0" });
+      const bx = X + 34, by = Y + 108, bw = PW - 68, bh = 570; g.save(); g.globalAlpha = a; rr(g, bx, by, bw, bh, 26); g.clip(); g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(bx, by, bw, bh);
+      if (im) { const sc = Math.min(bw / im.width, bh / im.height) * (1 + .06 * Math.min(1, t / Math.max(1, S.dur))), w = im.width * sc, h = im.height * sc; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
+      else txt(g, "💎", W / 2, by + bh / 2, { sz: 120 }); g.restore();
+      txt(g, "💎 خاص لمشتركين GOLDEN RATIO · 🤖 شخصيات ذكاء اصطناعي", W / 2, Y + 714, { sz: 26, w: 700, c: "rgba(255,213,74,.75)", sh: false }); return; }
     if (seg.p === "anaR") { card(g, X, Y + 40, PW, 660, a, "rgba(255,213,74,.4)"); txt(g, "☝️", W / 2, Y + 160, { sz: 100 }); txt(g, "تعليم مو توصية", W / 2, Y + 290, { sz: 76, c: "#FFD54A", st: 6 }); txt(g, "إدارة رأس المال أهم شي", W / 2, Y + 385, { sz: 48, w: 700 });
       const cta = NUM ? "💎 خاص لمشتركين GOLDEN RATIO" : "🔔 تابعونا — تحليل كل يوم";
       g.save(); g.font = "800 44px " + FONT; const bw = Math.min(PW - 40, g.measureText(cta).width + 90); rr(g, W / 2 - bw / 2, Y + 450, bw, 88, 44); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, cta, W / 2, Y + 495, { sz: 44, c: "#10131f", sh: false });
@@ -243,7 +252,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 250, SX = 830, SC = 1.32;
