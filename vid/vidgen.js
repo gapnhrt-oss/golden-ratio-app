@@ -3,6 +3,7 @@
    كانفس 1080×1920 (طولي للتيك توك/الريلز/سناب) · مجلس مردوف وسبيچه بصور «3D متحرك» (h3)
    VG.week(d) = سكربت تقرير الأسبوع · VG.tp(d) = مقطع 15 ثانية للهدف
    VG.draw(t) يرسم أي لحظة (للتصدير فريم فريم) · VG.audio() يطلع الموسيقى والمؤثرات (+ أصوات حمّود/دانا لو مرفقة) WAV · VG.record() يسجل لايف (MediaRecorder)
+   v14.71: «موضوع اليوم» d.topic (شكل · هارمونيك · فيبوناتشي · الجلسة · دايفرجنس · SMC · السيولة · المتوسطات) ينرسم فوق الشارت
    v14.70: VG.ana(d) = مقطع «تحليل الذهب اليوم» (async — يفك أصوات mp3) · شارت الساعة + المناطق + السيناريو
    v13.95: VG.ep(d) = مقطع حلقة من استوديو مردوف وسبيچه (الغلاف · الحوار · السؤال + عد · الكشف · القفلة · الدرس) — الكلام يمر على eSafe (بدون «خط/ترند» ولا أسعار)
    القواعد: بدون أسعار دخول/وقف/أهداف · بدون «خط/ترند» · «النتائج السابقة ما تضمن المستقبل» · الشخصيات ذكاء اصطناعي (ما يدّعون إنهم بشر) */
@@ -86,7 +87,7 @@
   async function ana(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; const ab = await r.arrayBuffer(); return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(ab); } catch (_) { return null; } };
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
-    const RX = { hook: "m_explain", up: "m_laugh", down: "m_think", risk: "s_smirk", news: "s_think" }, FX = { hook: "ok", res: "whoosh", sup: "whoosh", up: "whoosh", down: "whoosh", news: "news", risk: "ok" };
+    const RX = { hook: "m_explain", topic: "m_think", up: "m_laugh", down: "m_think", risk: "s_smirk", news: "s_think" }, FX = { hook: "ok", topic: "whoosh", res: "whoosh", sup: "whoosh", up: "whoosh", down: "whoosh", news: "news", risk: "ok" };
     const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const sh = String(x.show || "chart"), o = { who: x.k === "s" ? "s" : "m", say, show: sh, p: sh === "hook" ? "anaH" : sh === "risk" ? "anaR" : "anaC" };
       if (FX[sh]) o.fx = FX[sh]; if (RX[sh]) o.rx = RX[sh]; if (sh !== "chart") o.force = 1; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     if (!segs.length || segs[0].p !== "anaH") segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
@@ -94,20 +95,28 @@
   function anaPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, C = d.c || [], sh = seg.show || "chart";
     const para = (s, y, sz, c, mx, w) => { const L = wrap(g, s, PW - 120, sz, w || 800).slice(0, mx || 3); L.forEach((l, i) => txt(g, l, W / 2, y + i * sz * 1.3, { sz, w: w || 800, c: c || "#fff" })); return y + L.length * sz * 1.3; };
     const pctTxt = d.pct != null ? (d.pct >= 0 ? "+" : "−") + Math.abs(d.pct).toFixed(1) + "%" : "";
-    if (seg.p === "anaH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.35)"); txt(g, "📊 تحليل الذهب اليوم", W / 2, Y + 110, { sz: 50, c: "#FFF3C4", w: 800 }); if (d.date) txt(g, d.date, W / 2, Y + 175, { sz: 36, w: 600, c: "#AEB3E0" });
+    if (seg.p === "anaH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.35)"); txt(g, "📊 تحليل الذهب اليوم", W / 2, Y + 110, { sz: 50, c: "#FFF3C4", w: 800 }); txt(g, (d.date ? d.date + " · " : "") + "📅 متابعة يومية", W / 2, Y + 175, { sz: 36, w: 600, c: "#AEB3E0" });
       const k = back((t - seg.t0 - .2) / .5); g.save(); g.translate(W / 2, Y + 330); g.scale(k, k); g.translate(-W / 2, -(Y + 330)); para(eSafe(d.hook || ""), Y + 300, 76, "#FFD54A", 2); g.restore();
-      if (C.length > 5) { const x0 = X + 90, x1 = X + PW - 90, y0 = Y + 500, y1 = Y + 660, cs = C.map(c => c[4]), lo = Math.min(...cs), hi = Math.max(...cs), gp = ease((t - seg.t0 - .4) / 1.6), n = Math.max(2, Math.ceil(cs.length * gp));
+      const tn = d.topic && d.topic.name ? "🎯 موضوع اليوم: " + eSafe(d.topic.name) : ""; if (tn) { const ap = ease((t - seg.t0 - .5) / .4); g.save(); g.globalAlpha = ap; g.font = "800 38px " + FONT; const bw = Math.min(PW - 60, g.measureText(tn).width + 70); rr(g, W / 2 - bw / 2, Y + 438, bw, 66, 33); g.fillStyle = "rgba(242,183,5,.18)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); g.save(); g.globalAlpha = ap; txt(g, tn, W / 2, Y + 471, { sz: 38, c: "#FFE38A", sh: false }); g.restore(); }
+      if (C.length > 5) { const x0 = X + 90, x1 = X + PW - 90, y0 = Y + 530, y1 = Y + 665, cs = C.map(c => c[4]), lo = Math.min(...cs), hi = Math.max(...cs), gp = ease((t - seg.t0 - .4) / 1.6), n = Math.max(2, Math.ceil(cs.length * gp));
         g.save(); g.lineWidth = 7; g.lineJoin = "round"; g.strokeStyle = d.up ? "#2ED47A" : "#FF4D4D"; g.shadowColor = g.strokeStyle; g.shadowBlur = 18; g.beginPath(); cs.slice(0, n).forEach((v, i) => { const x = x0 + (x1 - x0) * i / (cs.length - 1), y = y1 - (y1 - y0) * (v - lo) / Math.max(1e-9, hi - lo); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.restore(); }
       txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 705, { sz: 28, w: 600, c: "#8a8fb8", sh: false }); return; }
     if (seg.p === "anaR") { card(g, X, Y + 40, PW, 660, a, "rgba(255,213,74,.4)"); txt(g, "☝️", W / 2, Y + 160, { sz: 100 }); txt(g, "تعليم مو توصية", W / 2, Y + 290, { sz: 76, c: "#FFD54A", st: 6 }); txt(g, "إدارة رأس المال أهم شي", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 44px " + FONT; const bw = g.measureText("🔔 تابعونا — تحليل كل يوم").width + 90; rr(g, W / 2 - bw / 2, Y + 450, bw, 88, 44); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔔 تابعونا — تحليل كل يوم", W / 2, Y + 495, { sz: 44, c: "#10131f", sh: false });
       txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 600, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); txt(g, "🤖 شخصيات ذكاء اصطناعي", W / 2, Y + 650, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); return; }
     //--- الشارت
-    card(g, X, Y, PW, 740, a); txt(g, "🕯️ شارت الساعة", X + PW - 50, Y + 66, { sz: 44, al: "right", c: "#FFD54A" });
+    const TFN = { H4: "الأربع ساعات", H1: "الساعة", M15: "الربع ساعة" }, TP = d.topic || null, tpOn = TP && (sh === "topic" || sh === "up" || sh === "down"), tpA = TP ? (tpOn ? 1 : .38) : 0;
+    card(g, X, Y, PW, 740, a); txt(g, "🕯️ شارت " + (TFN[d.tf] || "الساعة"), X + PW - 50, Y + 66, { sz: 44, al: "right", c: "#FFD54A" });
+    if (TP && TP.name) { const tn = "🎯 " + eSafe(TP.name); g.save(); g.globalAlpha = tpOn ? 1 : .7; g.font = "800 32px " + FONT; const bw = Math.min(PW - 80, g.measureText(tn).width + 56); rr(g, X + PW - 40 - bw, Y + 104, bw, 52, 26); g.fillStyle = tpOn ? "rgba(242,183,5,.9)" : "rgba(242,183,5,.22)"; g.fill(); g.restore(); g.save(); g.globalAlpha = tpOn ? 1 : .8; txt(g, tn, X + PW - 40 - bw / 2, Y + 131, { sz: 32, c: tpOn ? "#10131f" : "#FFE38A", sh: false }); g.restore(); }
     if (pctTxt) { const c = d.up ? "#7CF0B0" : "#FF9AA2"; g.save(); rr(g, X + 40, Y + 34, 250, 64, 32); g.fillStyle = d.up ? "rgba(46,212,122,.16)" : "rgba(255,77,77,.16)"; g.fill(); g.restore(); txt(g, (d.up ? "⬆️ " : "⬇️ ") + pctTxt, X + 165, Y + 68, { sz: 38, lat: 1, ltr: 1, c, w: 800 }); }
-    if (C.length < 5) return; const px0 = X + 40, px1 = X + PW - 150, pxc = px0 + (px1 - px0) * .74, py0 = Y + 130, py1 = Y + 680, last = d.last || C[C.length - 1][4];
+    if (C.length < 5) return; const px0 = X + 40, px1 = X + PW - 150, pxc = px0 + (px1 - px0) * .74, py0 = Y + 178, py1 = Y + (TP && TP.type === "div" && d.rsi ? 560 : 680), last = d.last || C[C.length - 1][4];
     let lo = Math.min(...C.map(c => c[3])), hi = Math.max(...C.map(c => c[2])); const rg = hi - lo;
-    if (d.res && d.res.lo - hi < rg * .9) hi = Math.max(hi, d.res.hi); if (d.sup && lo - d.sup.hi < rg * .9) lo = Math.min(lo, d.sup.lo); const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+    if (d.res && d.res.lo - hi < rg * .9) hi = Math.max(hi, d.res.hi); if (d.sup && lo - d.sup.hi < rg * .9) lo = Math.min(lo, d.sup.lo);
+    if (TP && TP.draw) { const D = TP.draw, ps = []; (D.pts || []).forEach(p => ps.push(p[1])); (D.tps || []).slice(0, 2).forEach(v => ps.push(v)); if (D.box) ps.push(D.box.lo, D.box.hi); if (D.sess) ps.push(D.sess.hi, D.sess.lo); (D.lvls || []).forEach(l => ps.push(l.p));
+      if (D.fib) { const f = D.fib; [0, 1, 1.272].forEach(e => ps.push(f.p0 + (f.p1 - f.p0) * e)); } if (D.fvg) ps.push(D.fvg.lo, D.fvg.hi); if (D.bos) ps.push(D.bos.p); if (D.liq) ps.push(D.liq.p);
+      if (D.tl) { const q = D.tl, Lt = tt => q.a[1] + (q.b[1] - q.a[1]) * (tt - q.a[0]) / (q.b[0] - q.a[0]), te = C[C.length - 1][0], t0 = Math.max(q.a[0], C[0][0]); ps.push(Lt(te), Lt(t0)); if (q.off) ps.push(Lt(te) + q.off, Lt(t0) + q.off); }
+      ps.filter(v => isFinite(v) && v < hi + rg * 1.2 && v > lo - rg * 1.2).forEach(v => { hi = Math.max(hi, v); lo = Math.min(lo, v); }); }
+    const pad = (hi - lo) * .1; lo -= pad; hi += pad;
     const Yp = v => py1 - (py1 - py0) * (v - lo) / Math.max(1e-9, hi - lo), cw = (pxc - px0) / C.length;
     //--- المناطق (كلها خفيفة · المقاومة/الدعم القريب يولّع حسب الجملة)
     const hot = z => (sh === "res" || sh === "up") && z === d.res || (sh === "sup" || sh === "down") && z === d.sup;
@@ -121,6 +130,58 @@
     let i0 = si; while (i0 > 0 && S.segs[i0 - 1].p === "anaC") i0--; const gp = si === i0 ? ease((t - S.segs[i0].t0) / 1.4) : 1, nShow = Math.max(1, Math.ceil(C.length * gp));
     C.slice(0, nShow).forEach((c, i) => { const [, o, h, l, cl] = c, x = px0 + cw * i + cw / 2, up = cl >= o, col = up ? "#2ED47A" : "#FF4D4D";
       g.save(); g.strokeStyle = col; g.lineWidth = Math.max(2, cw * .18); g.beginPath(); g.moveTo(x, Yp(h)); g.lineTo(x, Yp(l)); g.stroke(); g.fillStyle = col; const yb = Yp(Math.max(o, cl)), hb = Math.max(3, Math.abs(Yp(o) - Yp(cl))); g.fillRect(x - cw * .34, yb, cw * .68, hb); g.restore(); });
+    //--- 🎯 موضوع اليوم (v14.71): الشكل/الهارمونيك/فيبوناتشي/الجلسة/الدايفرجنس/SMC/السيولة/المتوسطات — بدون أي سعر
+    if (TP && TP.draw && gp >= 1) { const D = TP.draw, n = C.length, step = n > 1 ? (C[n - 1][0] - C[0][0]) / (n - 1) : 3600;
+      const xT = tt => { if (tt <= C[0][0]) return px0 + cw * .5 - (C[0][0] - tt) / step * cw; if (tt >= C[n - 1][0]) return px0 + cw * (n - .5) + (tt - C[n - 1][0]) / step * cw; let lo2 = 0, hi2 = n - 1; while (hi2 - lo2 > 1) { const m = (lo2 + hi2) >> 1; if (C[m][0] <= tt) lo2 = m; else hi2 = m; } return px0 + cw * (lo2 + .5 + (tt - C[lo2][0]) / step); };
+      const yOk = v => isFinite(v) && v >= lo && v <= hi, gold = "#FFD54A", upC = "#2ED47A", dnC = "#FF6B6B", dirC = TP.dir > 0 ? upC : TP.dir < 0 ? dnC : gold, ap = ease((t - seg.t0) / .6), A0 = tpA * (tpOn ? ap : 1);
+      const pill = (s2, x, y, bg, fg, sz) => { sz = sz || 28; g.save(); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s2).width + 30; rr(g, x - bw / 2, y - sz * .8, bw, sz * 1.6, sz * .8); g.fillStyle = bg; g.fill(); g.restore(); txt(g, s2, x, y + 1, { sz, w: 800, c: fg || "#fff", sh: false }); };
+      const hline = (v, x0, x1, col, dash, wd) => { if (!yOk(v)) return; g.save(); g.strokeStyle = col; g.lineWidth = wd || 3; if (dash) g.setLineDash(dash); g.beginPath(); g.moveTo(Math.max(px0, x0), Yp(v)); g.lineTo(Math.min(px1 + 100, x1), Yp(v)); g.stroke(); g.restore(); };
+      g.save(); g.globalAlpha = A0; g.beginPath(); g.rect(px0 - 4, py0 - 30, px1 - px0 + 114, py1 - py0 + 60); g.clip();
+      if (D.box && yOk(D.box.lo) && yOk(D.box.hi)) { const x0 = D.pts && D.pts.length ? xT(D.pts[D.pts.length - 1][0]) : pxc; g.fillStyle = TP.dir > 0 ? "rgba(46,212,122,.22)" : "rgba(255,77,77,.22)"; g.fillRect(x0, Yp(D.box.hi), px1 - x0, Math.max(10, Yp(D.box.lo) - Yp(D.box.hi))); }
+      if (D.sess) { const x0 = xT(D.sess.t0) - cw / 2, x1 = xT(D.sess.t1) + cw / 2, y0 = Yp(D.sess.hi), y1 = Yp(D.sess.lo); g.fillStyle = "rgba(124,108,255,.18)"; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = "rgba(160,150,255,.9)"; g.lineWidth = 3; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+      if (D.fvg && yOk(D.fvg.lo) && yOk(D.fvg.hi)) { const x0 = xT(D.fvg.t0) - cw / 2; g.fillStyle = D.fvg.bull ? "rgba(46,212,122,.34)" : "rgba(255,77,77,.34)"; g.fillRect(x0, Yp(D.fvg.hi), px1 - x0, Math.max(8, Yp(D.fvg.lo) - Yp(D.fvg.hi))); g.strokeStyle = D.fvg.bull ? upC : dnC; g.lineWidth = 2; g.strokeRect(x0, Yp(D.fvg.hi), px1 - x0, Math.max(8, Yp(D.fvg.lo) - Yp(D.fvg.hi))); }
+      if (D.fib) { const f = D.fib, x0 = xT(Math.min(f.t0, f.t1)), L = [[0, "0"], [.382, "0.382"], [.5, "0.5"], [.618, "0.618"], [.65, "0.65"], [.786, "0.786"], [1, "1"], [1.272, "1.272"], [1.618, "1.618"]], pr = e => f.p1 - (f.p1 - f.p0) * e, ex = e => f.p0 + (f.p1 - f.p0) * e;
+        const g1 = pr(.618), g2 = pr(.65); if (yOk(g1) || yOk(g2)) { g.fillStyle = "rgba(242,183,5,.3)"; g.fillRect(x0, Yp(Math.max(g1, g2)), px1 - x0, Math.max(8, Math.abs(Yp(g1) - Yp(g2)))); }
+        L.forEach(([e]) => { const v = e > 1 ? ex(e) : pr(e); hline(v, x0, px1, e === .618 || e === .65 ? gold : e > 1 ? "rgba(124,240,176,.9)" : "rgba(232,217,168,.7)", e === 0 || e === 1 ? null : [10, 8], e === .618 ? 4 : 2); });
+        g.save(); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(xT(f.t0), Yp(f.p0)); g.lineTo(xT(f.t1), Yp(f.p1)); g.stroke(); g.restore(); }
+      (D.lines || []).forEach(l => { g.save(); g.strokeStyle = "rgba(232,217,168,.95)"; g.lineWidth = 4; g.setLineDash([16, 10]); g.beginPath(); g.moveTo(xT(l[0]), Yp(l[1])); g.lineTo(xT(l[2]), Yp(l[3])); g.stroke(); g.restore(); });
+      if (D.pts && D.pts.length > 1) { g.save(); g.strokeStyle = TP.type === "harm" ? "#c4b5fd" : gold; g.lineWidth = 6; g.lineJoin = "round"; g.shadowColor = g.strokeStyle; g.shadowBlur = 14; g.beginPath(); D.pts.forEach((p, i) => { const x = xT(p[0]), y = Yp(p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.restore();
+        D.pts.forEach((p, i) => { const x = xT(p[0]), y = Yp(p[1]); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }); }
+      if (D.div) { const v = D.div, col = v.hi ? dnC : upC; g.save(); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 12; g.beginPath(); g.moveTo(xT(v.a[0]), Yp(v.a[1])); g.lineTo(xT(v.b[0]), Yp(v.b[1])); g.stroke(); g.restore(); }
+      if (D.bos && yOk(D.bos.p)) { const col = D.bos.up ? upC : dnC; hline(D.bos.p, xT(D.bos.t0), xT(D.bos.t1) + cw, col, [14, 8], 5); }
+      if (D.liq && yOk(D.liq.p)) { hline(D.liq.p, xT(D.liq.t0) - cw, px1, "#7dd3fc", [12, 8], 4); [D.liq.t0, D.liq.t1].forEach(tt => { g.fillStyle = "#7dd3fc"; g.beginPath(); g.arc(xT(tt), Yp(D.liq.p), 9, 0, 7); g.fill(); }); }
+      (D.lvls || []).forEach(l => hline(l.p, px0, px1, "rgba(160,150,255,.95)", [12, 8], 3));
+      if (TP.type === "ma") [[d.m50, "#7dd3fc"], [d.m200, "#c084fc"]].forEach(([arr, col]) => { if (!arr) return; g.save(); g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); let on = 0; arr.forEach((v, i) => { if (v == null || !yOk(v)) { on = 0; return; } const x = px0 + cw * (i + .5), y = Yp(v); on ? g.lineTo(x, y) : g.moveTo(x, y); on = 1; }); g.stroke(); g.restore(); });
+      (D.tps || []).slice(0, 2).forEach((v, i) => { const xl = px0 + cw * (n - .5); if (yOk(v)) hline(v, xl, px1 + 100, dirC, [8, 8], 3); });
+      if (D.tl) { const q = D.tl, Lt = tt => q.a[1] + (q.b[1] - q.a[1]) * (tt - q.a[0]) / (q.b[0] - q.a[0]), tE = C[n - 1][0] + (px1 - (px0 + cw * (n - .5))) / cw * step, tS = Math.max(q.a[0], C[0][0] - step), col = q.up ? upC : dnC;
+        [[0, 6, null], [q.off || 0, 4, [16, 10]]].forEach(([o, wd, ds]) => { if (o === null || (ds && !q.off)) return; g.save(); g.strokeStyle = col; g.lineWidth = wd; g.shadowColor = col; g.shadowBlur = 12; if (ds) g.setLineDash(ds); g.beginPath(); g.moveTo(xT(tS), Yp(Lt(tS) + o)); g.lineTo(xT(tE), Yp(Lt(tE) + o)); g.stroke(); g.restore(); });
+        if (q.off) { g.save(); g.fillStyle = q.up ? "rgba(46,212,122,.08)" : "rgba(255,77,77,.08)"; g.beginPath(); g.moveTo(xT(tS), Yp(Lt(tS))); g.lineTo(xT(tE), Yp(Lt(tE))); g.lineTo(xT(tE), Yp(Lt(tE) + q.off)); g.lineTo(xT(tS), Yp(Lt(tS) + q.off)); g.closePath(); g.fill(); g.restore(); }
+        if (q.x) { g.fillStyle = "#FFD54A"; g.beginPath(); g.arc(xT(q.x[0]), Yp(q.x[1]), 12, 0, 7); g.fill(); } }
+      g.restore();
+      //--- الأسماء فوق الرسمة (برا القص)
+      g.save(); g.globalAlpha = A0;
+      if (D.pts) D.pts.forEach((p, i) => { if (!p[2]) return; const x = xT(p[0]); if (x < px0 || x > px1 + 60) return; const pv = D.pts[i - 1], nx = D.pts[i + 1], isHi = (!pv || p[1] >= pv[1]) && (!nx || p[1] >= nx[1]), y = Yp(p[1]) + (isHi ? -34 : 34); pill(eSafe(p[2]), x, Math.max(py0 - 8, Math.min(py1 + 10, y)), "rgba(10,12,40,.85)", TP.type === "harm" ? "#c4b5fd" : gold, 26); });
+      if (D.box && yOk(D.box.hi)) pill(D.box.lb || "منطقة D", ((D.pts && D.pts.length ? xT(D.pts[D.pts.length - 1][0]) : pxc) + px1) / 2, Yp(D.box.lo) + 26, TP.dir > 0 ? "rgba(30,160,90,.9)" : "rgba(200,60,60,.9)", "#fff", 26);
+      if (D.sess) pill(D.sess.lb || "جلسة آسيا", (xT(D.sess.t0) + xT(D.sess.t1)) / 2, Yp(D.sess.hi) - 24, "rgba(110,95,240,.9)", "#fff", 26);
+      (D.lvls || []).forEach(l => { if (yOk(l.p)) pill(l.lb, px0 + 90, Yp(l.p) - 2, "rgba(110,95,240,.9)", "#fff", 24); });
+      if (D.fvg && yOk(D.fvg.hi)) pill("FVG فجوة", px1 - 60, (Yp(D.fvg.hi) + Yp(D.fvg.lo)) / 2, D.fvg.bull ? "rgba(30,160,90,.9)" : "rgba(200,60,60,.9)", "#fff", 26);
+      if (D.bos && yOk(D.bos.p)) pill("✅ كسر هيكل BOS", (xT(D.bos.t0) + xT(D.bos.t1)) / 2, Yp(D.bos.p) + (D.bos.up ? -30 : 30), D.bos.up ? "rgba(30,160,90,.9)" : "rgba(200,60,60,.9)", "#fff", 26);
+      if (D.liq && yOk(D.liq.p)) pill("💧 سيولة", px1 - 50, Yp(D.liq.p) + (D.liq.hi ? -28 : 28), "rgba(30,120,180,.92)", "#fff", 28);
+      if (D.fib) { const f = D.fib, pr = e => f.p1 - (f.p1 - f.p0) * e, ex = e => f.p0 + (f.p1 - f.p0) * e; [[.382, "0.382"], [.5, "0.5"], [.618, "0.618"], [1.272, "1.272"], [1.618, "1.618"]].forEach(([e, lb]) => { const v = e > 1 ? ex(e) : pr(e); if (yOk(v)) txt(g, lb, px1 + 52, Yp(v), { sz: 24, lat: 1, ltr: 1, w: 800, c: e > 1 ? "#7CF0B0" : e === .618 ? gold : "#E8D9A8", sh: false }); });
+        const gz = (pr(.618) + pr(.65)) / 2; if (yOk(gz)) pill("✨ المنطقة الذهبية", (px0 + pxc) / 2, Yp(gz), "rgba(242,183,5,.92)", "#10131f", 28); }
+      if (D.div) { const v = D.div; pill(v.hi ? "دايفرجنس سلبي ⬇️" : "دايفرجنس إيجابي ⬆️", xT(v.b[0]) - 60, Yp(v.b[1]) + (v.hi ? -40 : 40), v.hi ? "rgba(200,60,60,.92)" : "rgba(30,160,90,.92)", "#fff", 28); }
+      if (D.tl) { const q = D.tl, Lt = tt => q.a[1] + (q.b[1] - q.a[1]) * (tt - q.a[0]) / (q.b[0] - q.a[0]), n2 = C.length, xm = (pxc + px1) / 2, tm = C[n2 - 1][0] + (xm - (px0 + cw * (n2 - .5))) / cw * (n2 > 1 ? (C[n2 - 1][0] - C[0][0]) / (n2 - 1) : 3600);
+        if (yOk(Lt(tm))) pill((q.up ? "↗ " : "↘ ") + eSafe(TP.name), xm, Yp(Lt(tm)) + (q.off > 0 ? 34 : -34), q.up ? "rgba(30,160,90,.92)" : "rgba(200,60,60,.92)", "#fff", 28);
+        if (q.x && yOk(q.x[1])) pill("⚡ كسر", xT(q.x[0]), Yp(q.x[1]) + (q.up ? 40 : -40), "rgba(242,183,5,.95)", "#10131f", 26); }
+      if (TP.type === "ma") { const L2 = C.length - 1; [[d.m50, "متوسط 50", "#7dd3fc"], [d.m200, "متوسط 200", "#c084fc"]].forEach(([arr, lb, col]) => { const v = arr && arr[L2]; if (v != null && yOk(v)) pill(lb, px1 + 50, Yp(v), "rgba(10,12,40,.85)", col, 24); }); }
+      (D.tps || []).slice(0, 2).forEach((v, i) => { if (yOk(v)) pill("🎯 هدف " + (i + 1), (pxc + px1) / 2 + 20, Yp(v) - 22, TP.dir < 0 ? "rgba(200,60,60,.92)" : "rgba(30,160,90,.92)", "#fff", 24); else if (i === 0) pill(TP.dir < 0 ? "🎯 الهدف تحت ⬇️" : "🎯 الهدف فوق ⬆️", (pxc + px1) / 2, TP.dir < 0 ? py1 - 10 : py0 + 10, TP.dir < 0 ? "rgba(200,60,60,.92)" : "rgba(30,160,90,.92)", "#fff", 26); });
+      g.restore();
+      //--- لوحة RSI صغيرة (الدايفرجنس)
+      if (D.div && d.rsi) { const ry0 = py1 + 40, ry1 = Y + 690, Yr = v => ry1 - (ry1 - ry0) * (v - 20) / 60; g.save(); g.globalAlpha = Math.max(.5, A0); rr(g, px0, ry0 - 14, px1 - px0 + 100, ry1 - ry0 + 28, 14); g.fillStyle = "rgba(255,255,255,.05)"; g.fill();
+        [30, 70].forEach(v => { g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(px0, Yr(v)); g.lineTo(px1 + 100, Yr(v)); g.stroke(); }); g.setLineDash([]);
+        g.strokeStyle = "#c4b5fd"; g.lineWidth = 3; g.beginPath(); let on = 0; d.rsi.forEach((v, i) => { if (v == null) { on = 0; return; } const x = px0 + cw * (i + .5), y = Yr(Math.max(20, Math.min(80, v))); on ? g.lineTo(x, y) : g.moveTo(x, y); on = 1; }); g.stroke();
+        const v = D.div, col = v.hi ? dnC : upC; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.moveTo(xT(v.a[0]), Yr(Math.max(20, Math.min(80, v.ra)))); g.lineTo(xT(v.b[0]), Yr(Math.max(20, Math.min(80, v.rb)))); g.stroke(); g.restore();
+        txt(g, "RSI", px1 + 52, (ry0 + ry1) / 2, { sz: 26, lat: 1, ltr: 1, w: 800, c: "#c4b5fd", sh: false }); } }
     //--- الحين (+ مساحة «القادم» على اليمين)
     if (gp >= 1) { g.save(); g.fillStyle = "rgba(255,255,255,.035)"; g.fillRect(pxc + 4, py0 - 10, px1 - pxc + 6, py1 - py0 + 20); g.restore(); txt(g, "القادم", (pxc + px1) / 2 + 6, py1 + 4, { sz: 26, w: 700, c: "rgba(174,179,224,.7)", sh: false }); const yl = Yp(last), xl = px0 + cw * (C.length - .5); g.save(); g.strokeStyle = "rgba(255,213,74,.75)"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(px0, yl); g.lineTo(px1 + 10, yl); g.stroke(); g.setLineDash([]);
       const pr = 10 + 4 * Math.sin(t * 5); g.fillStyle = "#FFD54A"; g.shadowColor = "#FFD54A"; g.shadowBlur = 24; g.beginPath(); g.arc(xl, yl, pr, 0, 7); g.fill(); g.restore();
