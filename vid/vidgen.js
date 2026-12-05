@@ -89,7 +89,7 @@
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
     const RX = { hook: "m_explain", topic: "m_think", up: "m_laugh", down: "m_think", risk: "s_smirk", news: "s_think", week: "m_explain" }, FX = { hook: "ok", topic: "whoosh", res: "whoosh", sup: "whoosh", up: "whoosh", down: "whoosh", news: "news", risk: "ok", week: "whoosh" };
     const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const sh = String(x.show || "chart"), o = { who: x.k === "s" ? "s" : "m", say, show: sh, p: sh === "hook" ? "anaH" : sh === "risk" ? "anaR" : sh === "week" && B.ew ? "anaW" : "anaC" };
-      if (FX[sh]) o.fx = FX[sh]; if (RX[sh]) o.rx = RX[sh]; if (sh !== "chart") o.force = 1; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
+      if (FX[sh]) o.fx = FX[sh]; if (RX[sh]) o.rx = RX[sh]; if (sh !== "chart") o.force = 1; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } if (o.p === "anaW") o.d = Math.max(o.d || 0, 6.5); segs.push(o); });   //--- 📅 الأسبوعي: وقت كافي للموجات 1-4 + 5؟
     if (!segs.length || segs[0].p !== "anaH") segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
     const r = build(segs, "ana", B); r.voiced = V.filter(Boolean).length; return r; }
   function anaPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, C = d.c || [], sh = seg.show || "chart";
@@ -119,12 +119,12 @@
       g.save(); g.beginPath(); g.rect(px0 - 6, py0 - 40, px1 - px0 + 12, py1 - py0 + 80); g.clip();
       g.fillStyle = "rgba(255,255,255,.035)"; g.fillRect(xT(WC[WC.length - 1][0]) + cw / 2, py0 - 20, px1 - xT(WC[WC.length - 1][0]) - cw / 2, py1 - py0 + 40);
       WC.slice(0, nS).forEach(c => { const [tt, o, h2, l2, cl] = c, x = xT(tt), col = cl >= o ? "#2ED47A" : "#FF4D4D"; g.strokeStyle = col; g.lineWidth = Math.max(2, cw * .16); g.beginPath(); g.moveTo(x, Yp(h2)); g.lineTo(x, Yp(l2)); g.stroke(); g.fillStyle = col; g.fillRect(x - cw * .32, Yp(Math.max(o, cl)), cw * .64, Math.max(3, Math.abs(Yp(o) - Yp(cl)))); });
-      const k = ease((t - seg.t0 - .5) / 1.6), P = E.pts;
+      const k = ease((t - seg.t0 - .5) / 1.3), P = E.pts;
       if (k > 0 && E.ch) { const q = E.ch, t0 = q.a[0] - 2 * wk, t1 = E.t5 + wk; g.save(); g.globalAlpha = k; g.fillStyle = E.up ? "rgba(46,212,122,.08)" : "rgba(255,77,77,.08)"; g.beginPath(); g.moveTo(xT(t0), Yp(ln(q, t0))); g.lineTo(xT(t1), Yp(ln(q, t1))); g.lineTo(xT(t1), Yp(ln(q, t1) + q.off)); g.lineTo(xT(t0), Yp(ln(q, t0) + q.off)); g.closePath(); g.fill();
         [[0, null], [q.off, [16, 10]]].forEach(([o, ds]) => { g.strokeStyle = "rgba(170,160,255,.95)"; g.lineWidth = 5; g.shadowColor = g.strokeStyle; g.shadowBlur = 10; g.setLineDash(ds || []); g.beginPath(); g.moveTo(xT(t0), Yp(ln(q, t0) + o)); g.lineTo(xT(t1), Yp(ln(q, t1) + o)); g.stroke(); }); g.restore(); }
       if (k > 0) { const nP = Math.min(P.length, 1 + Math.floor(k * (P.length - 1) + 1e-6)), fr0 = k * (P.length - 1) - (nP - 1); g.save(); g.strokeStyle = "#FFD54A"; g.lineWidth = 7; g.lineJoin = "round"; g.shadowColor = "#FFD54A"; g.shadowBlur = 16; g.beginPath();
         P.slice(0, nP).forEach((p, i) => { i ? g.lineTo(xT(p[0]), Yp(p[1])) : g.moveTo(xT(p[0]), Yp(p[1])); }); if (nP < P.length && fr0 > 0) { const A = P[nP - 1], Bq = P[nP]; g.lineTo(xT(A[0]) + (xT(Bq[0]) - xT(A[0])) * fr0, Yp(A[1]) + (Yp(Bq[1]) - Yp(A[1])) * fr0); } g.stroke(); g.restore(); }
-      const k5 = ease((t - seg.t0 - 2.2) / 1); if (k5 > 0) { const A = P[P.length - 1], x5 = xT(E.t5), y5 = Yp(E.T1); g.save(); g.strokeStyle = dirC; g.lineWidth = 6; g.setLineDash([18, 12]); g.shadowColor = dirC; g.shadowBlur = 14; g.beginPath(); g.moveTo(xT(A[0]), Yp(A[1])); g.lineTo(xT(A[0]) + (x5 - xT(A[0])) * k5, Yp(A[1]) + (y5 - Yp(A[1])) * k5); g.stroke(); g.restore();
+      const k5 = ease((t - seg.t0 - 1.9) / .9); if (k5 > 0) { const A = P[P.length - 1], x5 = xT(E.t5), y5 = Yp(E.T1); g.save(); g.strokeStyle = dirC; g.lineWidth = 6; g.setLineDash([18, 12]); g.shadowColor = dirC; g.shadowBlur = 14; g.beginPath(); g.moveTo(xT(A[0]), Yp(A[1])); g.lineTo(xT(A[0]) + (x5 - xT(A[0])) * k5, Yp(A[1]) + (y5 - Yp(A[1])) * k5); g.stroke(); g.restore();
       }
       g.restore();
       //--- الأرقام 1-4 (دواير) + 5؟
