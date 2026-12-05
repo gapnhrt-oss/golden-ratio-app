@@ -24,7 +24,7 @@
     await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy"].map(ld));
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
-    await Promise.all([li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
+    await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=1"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
     try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
   })());
   //--- أدوات رسم
@@ -41,7 +41,25 @@
   const nSf = n => n === 1 ? "صفقة وحدة" : n === 2 ? "صفقتين" : n <= 10 ? n + " صفقات" : n + " صفقة";
   //--- السكربت (المقاطع): { who, say, p (اللوحة), d (المدة), fx }
   let S = null;
-  function build(segs, kind, data) { let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
+  //--- 👄 v14.75 (جاسم «جنه الكلام صج يطلع من فمهم … نعدل على الحلج مع الكلام»): الفم من الصوت نفسه (30 إطار بالثانية)
+  //    قوة الصوت ← مسكّر / نص (أسنان) / مفتوح · ونوع الصوت (طاقة الترددات) ← A / E (ي·إ·س) / O (و·ضمة) — نفس إطارات *_sitface: 0 مسكّر · 6 أسنان · 1 A · 2 E · 3 O
+  function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr; re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi; const t2 = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t2; } } } }
+  function lipT(buf) { try { const x = buf.getChannelData(0), sr = buf.sampleRate, N = 1024, hop = sr / 30, nF = Math.max(1, Math.floor(x.length / hop)), R = new Float32Array(nF), CE = new Float32Array(nF);
+      const re = new Float32Array(N), im = new Float32Array(N), k0 = Math.round(200 / (sr / N)), k1 = Math.round(4000 / (sr / N));
+      for (let f = 0; f < nF; f++) { const c = Math.floor(f * hop + hop / 2); let sq = 0; for (let i = 0; i < N; i++) { const v = x[c - N / 2 + i] || 0, w = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1)); re[i] = v * w; im[i] = 0; sq += v * v; } R[f] = Math.sqrt(sq / N); fft(re, im);
+        let sm = 0, sw = 0; for (let k = k0; k <= k1; k++) { const mg = Math.hypot(re[k], im[k]); sm += mg; sw += mg * k; } CE[f] = sm > 0 ? sw / sm * sr / N : 0; }   //--- مركز الترددات (غامق = O · وسط = A · حاد = E)
+      const srt = Array.from(R).sort((a, b) => a - b), pk = Math.max(1e-4, srt[Math.floor(srt.length * .95)]), op = Array.from(CE).filter((_, f) => R[f] / pk >= .36).sort((a, b) => a - b), pc = q => op.length ? op[Math.floor((op.length - 1) * q)] : 0, cO = pc(.22), cE = pc(.75);
+      const mo = new Uint8Array(nF), vo = new Uint8Array(nF); let cur = 0, held = 9;
+      for (let f = 0; f < nF; f++) { const v = R[f] / pk; let st = v < .13 ? 0 : v < .36 ? 6 : CE[f] <= cO ? 3 : CE[f] >= cE ? 2 : 1; vo[f] = v >= .18 ? 1 : 0;
+        if (st !== cur && held < 2 && !(st === 0 && v < .06)) st = cur; held = st === cur ? held + 1 : 0; cur = st; mo[f] = st; }   //--- كل شكل يثبت إطارين بالأقل (ما يرجف)
+      return { mo, vo }; } catch (_) { return null; } }
+  //--- 🔤 الكاريوكي: نهاية كل كلمة (ثواني من بداية الصوت) حسب الكلام الفعلي (الإطارات اللي فيها صوت) — بدون صوت ← على طول الجملة
+  function wordT(say, lip, dur) { const W = String(say || "").split(/\s+/).filter(Boolean), wt = W.map(w => (w.replace(/[^\u0600-\u06FFA-Za-z0-9]/g, "").length || .4) + 1), tot = wt.reduce((a, b) => a + b, 0) || 1; let acc = 0;
+    if (!lip || !lip.vo.length) return W.map((_, i) => { acc += wt[i]; return dur * acc / tot; });
+    const cum = new Uint16Array(lip.vo.length); let c = 0; lip.vo.forEach((v, i) => { c += v; cum[i] = c; }); const T = Math.max(1, c);
+    return W.map((_, i) => { acc += wt[i]; const need = T * acc / tot; let f = 0; while (f < cum.length - 1 && cum[f] < need) f++; return (f + 1) / 30; }); }
+  function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
   function week(d) {
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
@@ -95,6 +113,7 @@
     const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const sh = String(x.show || "chart"), o = { who: x.k === "s" ? "s" : "m", say, show: sh, p: B.sub ? "anaI" : sh === "hook" ? "anaH" : sh === "risk" ? "anaR" : sh === "week" && B.ew ? "anaW" : "anaC" };
       if (FX[sh]) o.fx = FX[sh]; if (RX[sh]) o.rx = RX[sh]; if (sh !== "chart") o.force = 1; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } if (o.p === "anaW") o.d = Math.max(o.d || 0, segs.length && segs[segs.length - 1].p === "anaW" ? 3.5 : 6.5); segs.push(o); });   //--- 📅 الأسبوعي: وقت كافي للموجات 1-4 + 5؟
     if (!B.sub && (!segs.length || segs[0].p !== "anaH")) segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
+    if (!B.sub) segs.push({ who: "", say: "", p: "anaE", show: "end", fx: "ok", d: 3.2 });   //--- 🏁 v14.75 لوحة النهاية
     const r = build(segs, "ana", B); r.voiced = V.filter(Boolean).length; return r; }
   function anaPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, C = d.c || [], sh = seg.show || "chart";
     //--- 💎 v14.72 (جاسم 5 ديسمبر «الموقع منطقة المشتركين وتليجرام VIP وواتس اب المجتمع»): d.nums = نسخة المشتركين بالأرقام (المقاومة/الدعم/الأهداف/فيبوناتشي/المستويات + سعر الحين) — العامة تظل بدون أسعار
@@ -115,6 +134,13 @@
       if (im) { const sc = Math.min(bw / im.width, bh / im.height) * (1 + .06 * Math.min(1, t / Math.max(1, S.dur))), w = im.width * sc, h = im.height * sc; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
       else txt(g, "💎", W / 2, by + bh / 2, { sz: 120 }); g.restore();
       txt(g, "💎 خاص لمشتركين GOLDEN RATIO · 🤖 شخصيات ذكاء اصطناعي", W / 2, Y + 714, { sz: 26, w: 700, c: "rgba(255,213,74,.75)", sh: false }); return; }
+    if (seg.p === "anaE") { const ph = t - seg.t0, k2 = back(ph / .55); card(g, X, Y + 30, PW, 690, a, "rgba(255,213,74,.45)");
+      if (IMG.logoL) { const s2 = 250 * k2, cy = Y + 215; g.save(); g.beginPath(); g.arc(W / 2, cy, Math.max(1, s2 / 2), 0, 7); g.clip(); g.drawImage(IMG.logoL, W / 2 - s2 / 2, cy - s2 / 2, s2, s2); g.restore(); g.save(); g.strokeStyle = "rgba(255,213,74,.85)"; g.lineWidth = 5; g.beginPath(); g.arc(W / 2, cy, Math.max(1, s2 / 2), 0, 7); g.stroke(); g.restore(); }
+      txt(g, "GOLDEN RATIO", W / 2, Y + 400, { sz: 72, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
+      const L1 = NUM ? "💎 خاص لمشتركين GOLDEN RATIO" : "🔔 تابعنا — تحليل الذهب كل يوم", L2 = NUM ? "التحليل بالأرقام كل يوم بمنطقة المشتركين" : "📅 من الاثنين للجمعة", ap2 = ease((ph - .35) / .4);
+      g.save(); g.globalAlpha = ap2; g.font = "800 42px " + FONT; const bw = Math.min(PW - 40, g.measureText(L1).width + 80); rr(g, W / 2 - bw / 2, Y + 465, bw, 84, 42); g.fillStyle = "#F2B705"; g.fill(); g.restore();
+      g.save(); g.globalAlpha = ap2; txt(g, L1, W / 2, Y + 508, { sz: 42, c: "#10131f", sh: false }); txt(g, L2, W / 2, Y + 600, { sz: 36, w: 700, c: "#FFF3C4" }); g.restore();
+      txt(g, "تعليم مو توصية — التداول فيه مخاطرة", W / 2, Y + 672, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); return; }
     if (seg.p === "anaR") { card(g, X, Y + 40, PW, 660, a, "rgba(255,213,74,.4)"); txt(g, "☝️", W / 2, Y + 160, { sz: 100 }); txt(g, "تعليم مو توصية", W / 2, Y + 290, { sz: 76, c: "#FFD54A", st: 6 }); txt(g, "إدارة رأس المال أهم شي", W / 2, Y + 385, { sz: 48, w: 700 });
       const cta = NUM ? "💎 خاص لمشتركين GOLDEN RATIO" : "🔔 تابعونا — تحليل كل يوم";
       g.save(); g.font = "800 44px " + FONT; const bw = Math.min(PW - 40, g.measureText(cta).width + 90); rr(g, W / 2 - bw / 2, Y + 450, bw, 88, 44); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, cta, W / 2, Y + 495, { sz: 44, c: "#10131f", sh: false });
@@ -169,6 +195,9 @@
       ps.filter(v => isFinite(v) && v < hi + rg * 1.2 && v > lo - rg * 1.2).forEach(v => { hi = Math.max(hi, v); lo = Math.min(lo, v); }); }
     const pad = (hi - lo) * .1; lo -= pad; hi += pad;
     const Yp = v => py1 - (py1 - py0) * (v - lo) / Math.max(1e-9, hi - lo), cw = (pxc - px0) / C.length;
+    //--- 🎬 v14.75 زووم هادي على المنطقة اللي ينقال عنها (مقاومة/دعم/سيناريو) — داخل الكرت بس
+    const zF = (sh === "res" || sh === "up") && d.res ? Yp((d.res.lo + d.res.hi) / 2) : (sh === "sup" || sh === "down") && d.sup ? Yp((d.sup.lo + d.sup.hi) / 2) : null, zK = zF == null ? 0 : .06 * ease((t - seg.t0 - .35) / 1.3) * (1 - ease((t - seg.t1 + .3) / .45)), zX = X + PW - 200;   //--- المركز قريب من اليمين: «الحين» يمين و«مقاومة/دعم» يسار يظلون داخل الكرت
+    g.save(); if (zK > 0) { const fy = Math.max(py0 + 60, Math.min(py1 - 60, zF)); rr(g, X + 3, Y + 150, PW - 6, 540, 34); g.clip(); g.translate(zX, fy); g.scale(1 + zK, 1 + zK); g.translate(-zX, -fy); }
     //--- المناطق (كلها خفيفة · المقاومة/الدعم القريب يولّع حسب الجملة)
     const hot = z => (sh === "res" || sh === "up") && z === d.res || (sh === "sup" || sh === "down") && z === d.sup;
     const Z = (d.z || []).map(z => (d.res && z.lo === d.res.lo && z.hi === d.res.hi) ? d.res : (d.sup && z.lo === d.sup.lo && z.hi === d.sup.hi) ? d.sup : z);
@@ -235,7 +264,7 @@
         const v = D.div, col = v.hi ? dnC : upC; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.moveTo(xT(v.a[0]), Yr(Math.max(20, Math.min(80, v.ra)))); g.lineTo(xT(v.b[0]), Yr(Math.max(20, Math.min(80, v.rb)))); g.stroke(); g.restore();
         txt(g, "RSI", px1 + 52, (ry0 + ry1) / 2, { sz: 26, lat: 1, ltr: 1, w: 800, c: "#c4b5fd", sh: false }); } }
     //--- الحين (+ مساحة «القادم» على اليمين)
-    if (gp >= 1) { g.save(); g.fillStyle = "rgba(255,255,255,.035)"; g.fillRect(pxc + 4, py0 - 10, px1 - pxc + 6, py1 - py0 + 20); g.restore(); txt(g, "القادم", (pxc + px1) / 2 + 6, py1 - 14, { sz: 26, w: 700, c: "rgba(174,179,224,.7)", sh: false }); const yl = Yp(last), xl = px0 + cw * (C.length - .5); g.save(); g.strokeStyle = "rgba(255,213,74,.75)"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(px0, yl); g.lineTo(px1 + 10, yl); g.stroke(); g.setLineDash([]);
+    if (gp >= 1) { g.save(); g.fillStyle = "rgba(255,255,255,.035)"; g.fillRect(pxc + 4, py0 - 10, px1 - pxc + 6, py1 - py0 + 20); g.restore(); txt(g, "القادم", (pxc + px1) / 2 + 6, py1 - 14, { sz: 26, w: 700, c: "rgba(174,179,224," + (.7 * (1 - zK / .06)).toFixed(3) + ")", sh: false }); const yl = Yp(last), xl = px0 + cw * (C.length - .5); g.save(); g.strokeStyle = "rgba(255,213,74,.75)"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(px0, yl); g.lineTo(px1 + 10, yl); g.stroke(); g.setLineDash([]);
       const pr = 10 + 4 * Math.sin(t * 5); g.fillStyle = "#FFD54A"; g.shadowColor = "#FFD54A"; g.shadowBlur = 24; g.beginPath(); g.arc(xl, yl, pr, 0, 7); g.fill(); g.restore();
       if (NUM) { g.save(); rr(g, px1 + 12, yl - 26, 120, 52, 26); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, fp(last), px1 + 72, yl, { sz: 25, lat: 1, ltr: 1, w: 800, c: "#10131f", sh: false }); g.save(); rr(g, px1 + 36, yl - 56, 72, 28, 14); g.fillStyle = "rgba(10,12,40,.88)"; g.fill(); g.restore(); txt(g, "الحين", px1 + 72, yl - 42, { sz: 20, w: 800, c: "#FFD54A", sh: false }); }
       else { g.save(); rr(g, px1 + 14, yl - 26, 96, 52, 26); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "الحين", px1 + 62, yl, { sz: 28, w: 800, c: "#10131f", sh: false }); }
@@ -248,11 +277,12 @@
     if (sh === "news" && !(d.news || []).length) { const ap = ease((t - seg.t0) / .4); g.save(); g.globalAlpha = ap; g.font = "800 36px " + FONT; const bw = g.measureText("✅ ما في أخبار أمريكية قوية اليوم").width + 70; rr(g, W / 2 - bw / 2, Y + 600, bw, 66, 33); g.fillStyle = "rgba(30,160,90,.9)"; g.fill(); g.restore(); g.save(); g.globalAlpha = ap; txt(g, "✅ ما في أخبار أمريكية قوية اليوم", W / 2, Y + 634, { sz: 36, sh: false }); g.restore(); }
     if (sh === "news" && (d.news || []).length) { const ap = ease((t - seg.t0) / .4); g.save(); g.globalAlpha = ap; rr(g, X + 50, Y + 210, PW - 100, 110 + d.news.length * 80, 30); g.fillStyle = "rgba(10,12,40,.93)"; g.fill(); g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.stroke(); g.restore();
       g.save(); g.globalAlpha = ap; txt(g, "⚠️ أخبار أمريكية قوية اليوم", W / 2, Y + 265, { sz: 44, c: "#FFD54A" }); d.news.slice(0, 3).forEach((e, i) => { txt(g, "🇺🇸 " + e.n, X + PW - 90, Y + 345 + i * 80, { sz: 38, al: "right", w: 700 }); txt(g, e.tm, X + 100, Y + 345 + i * 80, { sz: 38, lat: 1, ltr: 1, al: "left", c: "#FFD54A", w: 800 }); }); txt(g, "بتوقيت الكويت", W / 2, Y + 300 + d.news.length * 80 + 10, { sz: 26, w: 600, c: "#AEB3E0", sh: false }); g.restore(); }
-    txt(g, NUM ? "💎 خاص لمشتركين GOLDEN RATIO" : "🎓 شارت تعليمي — بدون أسعار", W / 2, Y + 712, { sz: 28, w: NUM ? 700 : 600, c: NUM ? "rgba(255,213,74,.7)" : "#8a8fb8", sh: false }); }
+    g.restore(); txt(g, NUM ? "💎 خاص لمشتركين GOLDEN RATIO" : "🎓 شارت تعليمي — بدون أسعار", W / 2, Y + 712, { sz: 28, w: NUM ? 700 : 600, c: NUM ? "rgba(255,213,74,.7)" : "#8a8fb8", sh: false }); }
   //--- الخلفية + المجلس
   function bg(g, t) { const gr = g.createRadialGradient(W / 2, H * .38, 80, W / 2, H * .45, H * .8); gr.addColorStop(0, "#1d2470"); gr.addColorStop(.55, "#0e1240"); gr.addColorStop(1, "#05061a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.save(); g.globalAlpha = .07; if (IMG.logo) { const s = 900; g.drawImage(IMG.logo, W / 2 - s / 2, H * .42 - s / 2, s, s); } g.restore();
     for (let i = 0; i < 36; i++) { const x = (i * 197.3) % W, y = (H - ((t * (18 + (i % 7) * 6) + i * 211) % H)), r = 1.5 + (i % 3); g.fillStyle = "rgba(255,213,74," + (.18 + .12 * Math.sin(t * 2 + i)) + ")"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    if (IMG.majbg) { const im = IMG.majbg, w2 = W, h2 = w2 * im.height / im.width, y2 = GY + 60 - h2; g.save(); g.globalAlpha = .92; g.drawImage(im, 0, y2, w2, h2); const fd = g.createLinearGradient(0, y2, 0, y2 + 160); fd.addColorStop(0, "#0e1240"); fd.addColorStop(1, "rgba(14,18,64,0)"); g.globalAlpha = 1; g.fillStyle = fd; g.fillRect(0, y2 - 2, W, 162); g.restore(); }   //--- 🏠 v14.75 خلفية المجلس (vid/bg_majlis.webp لو موجودة)
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
@@ -262,7 +292,8 @@
   const GY = 1640, MX = 228, SX = 852, SC = 1.32;
   function majlis(g, t, seg) { const sp = seg && seg.who, ph = seg ? t - seg.t0 : 9;
     //--- الفم والعيون (لوحة *_sitface: 0 عادي · 1 A · 2 E · 3 O · 4 نص رمشة · 5 رمشة · 6 أسنان خفيفة) — يرمشون كل ~4 ثواني
-    const talkF = (k, tt) => { if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1 - .25) return [6, 1, 2, 1, 3, 6, 2, 0][Math.floor(tt * 9) % 8]; const c = Math.floor(tt * 10) % 41 - (k === "m" ? 5 : 26); return c === 0 || c === 2 ? 4 : c === 1 ? 5 : 0; };
+    const talkF = (k, tt) => { if (sp === k && seg && seg.lip) { const j = Math.floor((tt - seg.t0 - .12) * 30); if (j >= 0 && j < seg.lip.mo.length) return seg.lip.mo[j]; }
+      else if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1 - .25) return [6, 1, 2, 1, 3, 6, 2, 0][Math.floor(tt * 9) % 8]; const c = Math.floor(tt * 10) % 41 - (k === "m" ? 5 : 26); return c === 0 || c === 2 ? 4 : c === 1 ? 5 : 0; };
     pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
     //--- مردوف (قاعد أو يحتفل)
     if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
@@ -273,11 +304,14 @@
     else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true);
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; rr(g, x - w / 2, GY - 560, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, GY - 535, { sz: 30, sh: false }); g.restore(); }); }
-  function subtitle(g, t, seg) { if (!seg || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
+  function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
     const nm = seg.who === "m" ? "مردوف" : "سبيچه", L = wrap(g, seg.say, W - 170, 42, 700), h = 70 + L.length * 56; const y = H - h - 50; g.save(); g.globalAlpha = a;
     rr(g, 40, y, W - 80, h, 30); g.fillStyle = "rgba(10,12,40,.9)"; g.fill(); g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.stroke();
     txt(g, nm + ":", W - 80, y + 44, { sz: 36, al: "right", c: seg.who === "m" ? "#FFD54A" : "#FF8FB8" });
-    L.forEach((l, i) => txt(g, l, W - 80, y + 98 + i * 56, { sz: 42, w: 700, al: "right", sh: false })); g.restore(); }
+    const rel = t - seg.t0 - (seg.vc ? .12 : 0), WT = seg.wt || []; let wi = 0;   //--- 🔤 v14.75 كاريوكي
+    g.font = "700 42px " + FONT; const sp2 = g.measureText(" ").width;
+    L.forEach((l, i) => { let x = W - 80; l.split(/\s+/).filter(Boolean).forEach(wd => { const e = WT[wi], b = wi ? WT[wi - 1] : 0, now = WT.length && rel >= b && rel < e, done = WT.length && rel >= e;
+      txt(g, wd, x, y + 98 + i * 56, { sz: 42, w: 700, al: "right", sh: false, c: !WT.length || done ? "#fff" : now ? "#FFD54A" : "rgba(255,255,255,.6)" }); g.font = "700 42px " + FONT; x -= g.measureText(wd).width + sp2; wi++; }); }); g.restore(); }
   //--- اللوحات
   function card(g, x, y, w, h, a, glow) { g.save(); g.globalAlpha = a; rr(g, x, y, w, h, 40); const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "rgba(34,40,110,.96)"); gr.addColorStop(1, "rgba(14,16,52,.96)"); g.fillStyle = gr; g.shadowColor = glow || "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0; g.strokeStyle = "rgba(255,213,74,.75)"; g.lineWidth = 4; g.stroke(); g.restore(); }
   function ipadCard(g, x, y, w, h, a) { g.save(); g.globalAlpha = a; rr(g, x - 18, y - 18, w + 36, h + 36, 56); const gb = g.createLinearGradient(x, y, x + w, y + h); gb.addColorStop(0, "#FFE38A"); gb.addColorStop(.5, "#C8901A"); gb.addColorStop(1, "#FFD54A"); g.fillStyle = gb; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0;
@@ -368,7 +402,8 @@
     const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
-  function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); majlis(g, t, seg); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
+  function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
+      if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } majlis(g, t, seg); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
