@@ -24,7 +24,9 @@
     await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy"].map(ld));
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
-    await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=1"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
+    try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
+    await Promise.all(["m", "s"].flatMap(k => ["base", "mouth", "eyes"].map(n => li("v_" + k + "_" + n, "vid/vis/" + k + "_" + n + ".webp?v=2"))));   /* 👄 v14.76 وجوه الفم الجديدة */
+    await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
     try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
   })());
   //--- أدوات رسم
@@ -59,7 +61,7 @@
     if (!lip || !lip.vo.length) return W.map((_, i) => { acc += wt[i]; return dur * acc / tot; });
     const cum = new Uint16Array(lip.vo.length); let c = 0; lip.vo.forEach((v, i) => { c += v; cum[i] = c; }); const T = Math.max(1, c);
     return W.map((_, i) => { acc += wt[i]; const need = T * acc / tot; let f = 0; while (f < cum.length - 1 && cum[f] < need) f++; return (f + 1) / 30; }); }
-  function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
+  function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.vc && s.say && !s.vis && window.GRLIP && (kind === "lipt" || VIS_ON)) try { s.vis = GRLIP.track(s.vc.getChannelData(0), s.vc.sampleRate, s.say); } catch (_) {} if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
   function week(d) {
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
@@ -286,7 +288,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 228, SX = 852, SC = 1.32;
@@ -388,6 +390,76 @@
     if (seg.p === "epL") { card(g, X, Y + 40, PW, 640, a); txt(g, "📚 الدرس", W / 2, Y + 140, { sz: 64, c: "#FFD54A", st: 5 }); para(eSafe(d.lesson || ""), Y + 270, 50, "#fff", 4);
       txt(g, "👋 تابعونا — حلقات جديدة مع مردوف وسبيچه", W / 2, Y + 560, { sz: 36, w: 700, c: "#FFF3C4" }); txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي مو توصية", W / 2, Y + 630, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); } }
   function coins(g, tt, cx, cy) { if (tt < 0 || tt > 3) return; for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2 + i, sp = 260 + (i % 5) * 70, x = cx + Math.cos(an) * sp * tt, y = cy + Math.sin(an) * sp * tt * .7 + 520 * tt * tt, a = Math.max(0, 1 - tt / 3); g.save(); g.globalAlpha = a; txt(g, i % 3 ? "🪙" : "✨", x, y, { sz: 54, sh: false }); g.restore(); } }
+  //=== 👄 v14.76 مزامنة الفم (جاسم 5 ديسمبر: «ركّب مزامنة الفم مع الصوت لمردوف وسبيچه داخل الاستوديو الحالي» + لوحتين 6×2)
+  //    الوجه = vid/vis/<k>_base (بدون منطقة الفم والعيون) + رقعة العيون (مفتوحة · نص رمشة · رمشة · حاجب فوق · نظرة · حاجب نص · نظرة نص) + رقعة الفم (12 وضعية)
+  //    الفم من GRLIP (vid/lipsync.js): محاذاة الحروف على الصوت نفسه ← وضعية لكل فريم + دمج ناعم · الميم/الباء قفلة واضحة · بين الجمل راحة
+  //    اللي يسمع: فمه راحة + رمشة / نظرة / رفع حاجب · الرأس يتحرك لحاله (تمايل خفيف) مستقل عن الفم والعيون
+  //    VIS_ON = false: الفيديوهات اليومية على القديم لين جاسم يعتمد الاختبار (lipt بس)
+  const VIS_ON = false;
+  let VISM = {};   //--- الأبعاد من vid/vis/meta.json (tools/vid/visemes_export.py)
+  const VISN = ["", "راحة", "م/ب", "ف", "آ", "إي", "و ضيقة", "و واسعة", "فتحة خفيفة", "س/ز", "ش", "ث/ذ", "ل"];
+  const HEAD = { m: { s: 1.03, t: [159.4, -81.7], fade: [352, 400] }, s: { s: .98, t: [143.9, -72.6], fade: [345, 405] } };   //--- الرأس الجديد على جسم القعدة (*_sitface فريم 0): خانة اللوحة ← بكسل hq
+  const HC = {};
+  function headL(k, mo, eye, fade) { const M = VISM[k], ib = IMG["v_" + k + "_base"], iM = IMG["v_" + k + "_mouth"], iE = IMG["v_" + k + "_eyes"]; if (!M || !ib || !iM || !iE) return null;
+    const id = k + (fade ? "f" : ""); let c = HC[id]; if (!c) { c = HC[id] = document.createElement("canvas"); c.width = M.size[0]; c.height = M.size[1]; c.g = c.getContext("2d"); }
+    const g = c.g; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.drawImage(ib, 0, 0);
+    const [ex, ey, ew, eh] = M.eyes, [mx, my, mw, mh] = M.mouth;
+    g.drawImage(iE, (eye.a || 0) * ew, 0, ew, eh, ex, ey, ew, eh); if (eye.k > 0 && eye.b !== eye.a) { g.globalAlpha = eye.k; g.drawImage(iE, eye.b * ew, 0, ew, eh, ex, ey, ew, eh); g.globalAlpha = 1; }
+    const A = Math.max(0, (mo.a || 1) - 1), B = Math.max(0, (mo.b || 1) - 1); g.drawImage(iM, A * mw, 0, mw, mh, mx, my, mw, mh);
+    if (mo.k > 0 && B !== A) { g.globalAlpha = mo.k; g.drawImage(iM, B * mw, 0, mw, mh, mx, my, mw, mh); g.globalAlpha = 1; }
+    if (fade) { const y0 = (fade[0] - M.crop[1]) * M.z, y1 = (fade[1] - M.crop[1]) * M.z, gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(.5, "rgba(0,0,0,.6)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = "source-over"; }
+    return c; }
+  const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  //--- حالة الوجه بلحظة t: الفم (اللي يتكلم بس) + العيون (رمشة/نظرة/حاجب) + حركة الرأس
+  function visAt(k, t) { const segs = S.segs, out = { mo: { a: 1, b: 1, k: 0 }, eye: { a: 0, b: 0, k: 0 }, talk: false, rot: 0, dy: 0, nm: "" };
+    const cur = segs.find(s => s.who === k && s.vc && t >= s.t0 + .12 && t < s.t0 + .12 + s.vc.duration);
+    if (cur && cur.vis) { const j = Math.round((t - cur.t0 - .12) * cur.vis.fps); if (j >= 0 && j < cur.vis.a.length) { out.mo = { a: cur.vis.a[j], b: cur.vis.b[j], k: cur.vis.k[j] }; out.talk = true; out.nm = VISN[out.mo.k >= .5 ? out.mo.b : out.mo.a]; } }
+    //--- الرأس: تمايل هادي (كل واحد بإيقاعه) + اللي يتكلم يتحرك أكثر شوي مع فتحة الفم
+    const ph = k === "m" ? 0 : 2.1; out.rot = .006 * Math.sin(t * 1.47 + ph) + .003 * Math.sin(t * .61 + ph * 2); out.dy = 2.2 * Math.sin(t * 1.9 + ph);
+    if (cur && cur.vis) { const OP = [0, 0, 0, .2, 1, .5, .4, .7, .5, .2, .4, .2, .5]; let acc = 0, n = 0; for (let d = -4; d <= 4; d++) { const j = Math.round((t - cur.t0 - .12) * 30) + d; if (j >= 0 && j < cur.vis.a.length) { acc += OP[cur.vis.a[j]]; n++; } } out.dy -= 3 * (n ? acc / n : 0); out.rot += .004 * Math.sin(t * 3.3); }
+    //--- العيون: رمشة كل ~3-4.5 ثواني + ردّات فعل اللي يسمع (رمشة بعد ما يبدي الثاني · نظرة بالنص · رفع حاجب على السؤال)
+    const blinks = []; let bt = k === "m" ? 1.25 : 2.35; for (let i = 0; bt < S.dur; i++) { blinks.push(bt); bt += 2.8 + 1.8 * hsh(i + (k === "m" ? 7 : 19)); }
+    const R = []; segs.forEach(s => { if (!s.vc || s.who === k) return; const a0 = s.t0 + .12, a1 = a0 + s.vc.duration;
+      blinks.push(a0 + .7); if (s.vc.duration > 3) R.push({ e: "g", t0: a0 + s.vc.duration * .38, t1: a0 + s.vc.duration * .38 + .8 });
+      if (/[؟?]\s*$/.test(s.say || "")) R.push({ e: "b", t0: a1 - 1.3, t1: a1 + .55 }); else R.push({ e: "b", t0: a1 - .9, t1: a1 + .2 }); });
+    let st = 0;   //--- 0 عادي · 3 حاجب فوق · 4 نظرة (5/6 الخطوة النص)
+    R.forEach(r => { if (t < r.t0 - .1 || t > r.t1 + .1) return; const up = r.e === "b" ? 3 : 4, mid = r.e === "b" ? 5 : 6; const a = t - r.t0, b = r.t1 - t;
+      st = a < 0 || b < 0 ? mid : a < .07 || b < .07 ? mid : up; });
+    out.eye = { a: st, b: st, k: 0 };
+    for (const b0 of blinks) { const d = t - b0; if (d >= 0 && d < .17) { out.eye = { a: d < .04 || d >= .13 ? 1 : 2, b: 0, k: 0 }; break; } }
+    return out; }
+  //--- مشهد الاختبار: «close» وجهين قريب · «studio» داخل المجلس (نفس الصوت والتوقيت)
+  async function lipt(d) { const B = d || {}, L = (B.lines || []).slice(0, 8);
+    const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; const ab = await r.arrayBuffer(); return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(ab); } catch (_) { return null; } };
+    const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
+    const segs = L.map((x, i) => ({ who: x.k === "s" ? "s" : "m", say: eSafe(x.t), p: "lip", vc: V[i], d: V[i] ? V[i].duration + (x.gap != null ? x.gap : .55) : 3 }));
+    return build(segs, "lipt", B); }
+  function chip(g, s, x, y, c) { g.save(); g.font = "800 30px " + FONT; const w = g.measureText(s).width + 44; rr(g, x - w / 2, y - 24, w, 48, 24); g.fillStyle = c || "rgba(10,12,40,.85)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); txt(g, s, x, y + 1, { sz: 30, sh: false }); }
+  function lipDraw(g, t, seg) { const d = S.data || {}, lay = d.layout || "close";
+    if (lay === "studio") { const SV = S.segs.filter(s => s.vc), si = SV.reduce((r, s, i) => t >= s.t0 - .3 ? i : r, -1), sgn = s => s ? (s.who === "m" ? 1 : -1) : 0, zc = 1 + .06 * ease((t - .3) / 2.4),
+        px = si < 0 ? 0 : 18 * (sgn(SV[si - 1]) + (sgn(SV[si]) - sgn(SV[si - 1])) * ease((t - SV[si].t0 + .3) / 1.4));   //--- كاميرا تقرّب شوي على المجلس وتميل للي يتكلم
+      const cy0 = GY - 330; g.save(); g.translate(W / 2 + px * (zc - 1) / .06, cy0); g.scale(zc, zc); g.translate(-W / 2, -cy0); const cam = (x, y) => [W / 2 + px * (zc - 1) / .06 + (x - W / 2) * zc, cy0 + (y - cy0) * zc];
+      bg(g, t); pimg(g, "p_tbl_dg", W / 2, GY + 2, 212); const tags = [];
+      [["m", MX, SC, false], ["s", SX, SC * 1.035, true]].forEach(([k, cx, sc, flip]) => { const v = visAt(k, t), M = VISM[k], H0 = HEAD[k], F = META[k + "_sitface"];
+        spr(g, k + "_sitface", 0, cx, GY, sc, flip); const c = headL(k, v.mo, v.eye, H0.fade); if (!c) return;
+        const w = F[1], h = F[2], X0 = -w * sc / 2 + (H0.s * M.crop[0] + H0.t[0]) / 2 * sc, Y0 = -h * sc + (H0.s * M.crop[1] + H0.t[1]) / 2 * sc, k2 = H0.s / M.z / 2 * sc, nx = X0 + c.width * k2 * .5, ny = Y0 + c.height * k2 * .82;
+        g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY); if (flip) g.scale(-1, 1); g.translate(nx, ny + v.dy * .6); g.rotate(v.rot * .7); g.drawImage(c, X0 - nx, Y0 - ny, c.width * k2, c.height * k2); g.restore();
+        tags.push([k, cx, v]); });
+      g.restore(); header(g, t);
+      tags.forEach(([k, cx, v]) => { const [x, y] = cam(cx, GY - 620), nm = k === "m" ? "مردوف" : "سبيچه"; chip(g, (v.talk ? "🎙️ " : "👂 ") + nm, x, y, v.talk ? "rgba(124,108,255,.92)" : "rgba(60,60,110,.85)"); if (d.chip !== false && v.nm) chip(g, "👄 " + v.nm, x, y - 62); });
+      return; }
+    //--- قريب: خلفية المجلس مغبشة + لوحتين (مردوف فوق · سبيچه تحت)
+    g.fillStyle = "#0b0f3a"; g.fillRect(0, 0, W, H); const im = IMG.majbg; if (im) { const sc2 = H / im.height, w2 = im.width * sc2; g.save(); g.filter = "blur(10px) brightness(.55)"; g.drawImage(im, (W - w2) / 2, 0, w2, H); g.restore(); }
+    txt(g, "GOLDEN RATIO", W / 2, 92, { sz: 52, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); txt(g, "🧪 اختبار مزامنة الفم · مردوف وسبيچه", W / 2, 165, { sz: 38, w: 700, c: "#FFF3C4" });
+    const P = [["m", 230, false, "مردوف"], ["s", 950, true, "سبيچه"]];
+    P.forEach(([k, y0, flip, nm]) => { const v = visAt(k, t), M = VISM[k], c = headL(k, v.mo, v.eye, null), ph = 700, x0 = 60, pw = W - 120;
+      g.save(); rr(g, x0, y0, pw, ph, 40); g.fillStyle = "rgba(14,18,64,.55)"; g.fill(); g.lineWidth = v.talk ? 6 : 3; g.strokeStyle = v.talk ? "#FFD54A" : "rgba(255,213,74,.35)"; g.stroke(); g.clip();
+      if (im) { const sc3 = (ph + 200) / im.height, w3 = im.width * sc3; g.globalAlpha = .9; g.drawImage(im, W / 2 - w3 / 2, y0 - 120, w3, im.height * sc3); g.globalAlpha = 1; const vg = g.createLinearGradient(0, y0, 0, y0 + ph); vg.addColorStop(0, "rgba(5,6,26,.15)"); vg.addColorStop(1, "rgba(5,6,26,.55)"); g.fillStyle = vg; g.fillRect(x0, y0, pw, ph); }
+      if (c) { const s = (ph + 40) / (M.size[1] * .86), w = c.width * s, h = c.height * s, cx = W / 2, by = y0 + ph + 40; g.imageSmoothingQuality = "high"; g.translate(cx, by + v.dy); if (flip) g.scale(-1, 1); g.rotate(v.rot); g.drawImage(c, -w / 2, -h, w, h); }
+      g.restore();
+      chip(g, (v.talk ? "🎙️ " : "👂 ") + nm, flip ? x0 + 150 : x0 + pw - 150, y0 + 50, v.talk ? "rgba(124,108,255,.92)" : "rgba(60,60,110,.85)");
+      if (d.chip !== false && v.nm) chip(g, "👄 " + v.nm, flip ? x0 + pw - 150 : x0 + 150, y0 + 50); }); }
   //--- رسم لحظة
   let CV = null, G = null;
   function canvas() { if (!CV) { CV = document.getElementById("vgc") || Object.assign(document.createElement("canvas"), { id: "vgc" }); CV.width = W; CV.height = H; G = CV.getContext("2d"); } return CV; }
@@ -402,7 +474,9 @@
     const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
-  function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H); bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
+  function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H);
+    if (S.kind === "lipt") { lipDraw(g, t, seg); if (!(o && o.nosub)) subtitle(g, t, seg); const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
+    bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
       if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } majlis(g, t, seg); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
@@ -410,7 +484,7 @@
     const m = ac.createGain(); m.gain.value = .32; m.connect(out); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(m);
     const note = (f, t0, d, type, v, dst) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = type; o.frequency.value = f; gg.gain.setValueAtTime(0, t0); gg.gain.linearRampToValueAtTime(v, t0 + Math.min(.06, d / 4)); gg.gain.exponentialRampToValueAtTime(.0008, t0 + d); o.connect(gg); gg.connect(dst || lp); o.start(t0); o.stop(t0 + d + .05); };
     const noise = (t0, d, v, hp) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 3); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = b; f.type = "highpass"; f.frequency.value = hp || 6000; gg.gain.value = v; s.connect(f); f.connect(gg); gg.connect(m); s.start(t0); };
-    for (let bar = 0, t = 0; t < dur; bar++, t += beat * 4) { const C = CH[bar % 4]; C.forEach(f => note(f, t, beat * 4, "triangle", .09)); note(C[0] / 2, t, beat * 1.6, "sine", .28); note(C[0] / 2, t + beat * 2, beat * 1.6, "sine", .22);
+    for (let bar = 0, t = 0; t < (S.kind === "lipt" ? 0 : dur); bar++, t += beat * 4) { const C = CH[bar % 4]; C.forEach(f => note(f, t, beat * 4, "triangle", .09)); note(C[0] / 2, t, beat * 1.6, "sine", .28); note(C[0] / 2, t + beat * 2, beat * 1.6, "sine", .22);
       for (let b = 0; b < 4; b++) { noise(t + b * beat + beat / 2, .06, .12); if (b % 2 === 0) note(70, t + b * beat, .22, "sine", .45, m); } if (bar % 2) [0, 1, 2, 3].forEach(k => note(C[(k + bar) % 3] * 2, t + k * beat, beat * .9, "sine", .05)); }
     const fx = (k, t0) => { if (k === "ok") { note(1046.5, t0, .12, "sine", .3, m); note(1568, t0 + .09, .3, "sine", .28, m); }
       else if (k === "cash") { [1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * .075, .25, "triangle", .26, m)); noise(t0 + .22, .35, .12, 7000); }
@@ -437,5 +511,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, ep, ana, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, ana, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
