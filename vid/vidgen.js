@@ -105,6 +105,10 @@
     if (B.lesson) segs.push(VX({ who: "s", say: "📚 الدرس: " + eSafe(B.lesson), p: "epL", fx: "ok", d: 4.4 }, B.vcLesson));
     segs.push(VX({ who: "m", say: "تابعونا… ونشوفكم بالحلقة القادمة 👋", p: "epL", d: 2.8 }, B.vcOut));
     const r = build(segs, "ep", B); r.wick = wk; r.gi = r.segs.findIndex(x => x.grow); r.ai = r.segs.findIndex(x => x.p === "epA"); return r; }
+  //--- 📚 v15.30 (جاسم 8 ديسمبر «شي تعليمي كل يوم باليوتيوب» ← «١ طبق»): نفس حلقة الاستوديو بس الأصوات ملفات mp3 (au) ← AudioBuffer — للتصدير بالسيرفر (vrender epa)
+  async function epa(d) { const B = Object.assign({}, d || {}), dec = async u => { try { const r = await fetch(BASE + u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
+    B.lines = await Promise.all((B.lines || []).map(async x => Object.assign({}, x, { vc: x.au ? await dec(x.au) : null })));
+    if (B.auLesson) B.vcLesson = await dec(B.auLesson); if (B.auOut) B.vcOut = await dec(B.auOut); return ep(B); }
   //--- 📊 v14.70 مقطع «تحليل الذهب اليوم» (جاسم 5 ديسمبر «صبح افضل» + «طبق») — شارت الساعة + المناطق + السيناريو · بدون أي سعر على الشاشة
   //    d = { title, hook, date, c:[[t,o,h,l,c]…], z:[{lo,hi,side,s}], res, sup, last, pct, up, news:[{n,tm}], lines:[{k,t,mood,show,au?}] } · au = ملف الصوت (mp3) ← يتحول AudioBuffer
   async function ana(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
@@ -515,5 +519,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, ep, ana, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
