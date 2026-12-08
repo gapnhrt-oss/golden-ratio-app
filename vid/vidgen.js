@@ -92,7 +92,7 @@
   const eSafe = t => String(t || "").replace(/(^|[^؀-ۿ])((?:[وفبك]?ال)|لل|[وفبلك])?(خطوط|خطّ?|ترند)(ي|ه|ك|نا|كم|ها)?(?=[^؀-ۿ]|$)/g, (m, a, p, w, sf) => { w = w.replace("ّ", ""); return a + (p || "") + (sf && w === "خط" ? "رسمت" + sf : EW[w] + (sf || "")); })
     .replace(/(^|[^؀-ۿ])طالع(?=[^؀-ۿ]|$)/g, "$1صاعد").replace(/(^|[^؀-ۿ])الجاي(ة?)(?=[^؀-ۿ]|$)/g, "$1القادم$2").replace(/(^|[^؀-ۿ])البوت(?=[^؀-ۿ]|$)/g, "$1إحنا").replace(/(^|\D)(?!(?:19|20)\d\d(?!\d))\d{4}(?!\d)/g, "$1هالمستوى");
   function ep(d) { const B = d || {}, wk = B.fx === "wick" || (B.lines || []).some(x => /^الفتيل/.test(String(x.act || "")));
-    const segs = [{ who: "s", say: "📺 استوديو مردوف وسبيچه… حلقة اليوم: «" + eSafe(B.title || "") + "»", p: "epCover", fx: "ok", d: 3.6 }];
+    const segs = [{ who: "s", say: B.cover ? eSafe(B.cover) : "📺 استوديو مردوف وسبيچه… حلقة اليوم: «" + eSafe(B.title || "") + "»", p: "epCover", fx: "ok", d: 3.6 }];   /* 🔴 v15.31 B.cover/B.tag = لقطات اللايف */
     (B.lines || []).slice(0, 16).forEach(x => { const a = String(x.act || ""), who = x.who === "s" ? "s" : "m", say = eSafe(x.text).trim(); if (!say) return;
       const p = /^افتتاحية/.test(a) ? "epT" : /^الفتيل/.test(a) ? "epW" : /^تجميد|إجابة الجمهور/.test(a) ? "epQ" : /^كشف/.test(a) ? "epA" : /^القفلة/.test(a) ? "epE" : wk ? "epW" : "epC", o = { who, say, p };
       if (p === "epW" && /^الفتيل/.test(a)) { o.grow = 1; o.fx = "whoosh"; o.force = 1; }
@@ -379,7 +379,7 @@
       C.forEach(([lo, hi, up, cl], i) => { const p = ease((gp - i * .1) * 2); if (p <= 0) return; const x = x0 + i * cw + cw / 2, yl = base - lo * H0, yh = base - hi * H0, o = yl + (yh - yl) * .22, c = cl != null ? base - cl * H0 : yl + (yh - yl) * .78, col = up ? "#2ED47A" : "#FF4D4D";
         g.save(); g.globalAlpha = p; g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(x, yh); g.lineTo(x, yl); g.stroke(); g.fillStyle = col; rr(g, x - 26, Math.min(o, c), 52, Math.max(6, Math.abs(c - o)), 8); g.fill(); g.restore(); });
       txt(g, "🎓 شارت تدريبي — بدون أسعار", W / 2, y0 + h0 - 26, { sz: 30, w: 600, c: "#AEB3E0", sh: false }); };
-    if (seg.p === "epCover") { card(g, X, Y + 20, PW, 700, a, "rgba(255,213,74,.35)"); txt(g, "📺 حلقة اليوم", W / 2, Y + 120, { sz: 48, c: "#FFF3C4", w: 700 }); const y = para(eSafe(d.title || ""), Y + 260, 90, "#FFD54A", 2, 800);
+    if (seg.p === "epCover") { card(g, X, Y + 20, PW, 700, a, "rgba(255,213,74,.35)"); txt(g, d.tag || "📺 حلقة اليوم", W / 2, Y + 120, { sz: 48, c: "#FFF3C4", w: 700 }); const y = para(eSafe(d.title || ""), Y + 260, 90, "#FFD54A", 2, 800);
       if (d.topic) txt(g, "📚 " + eSafe(d.topic), W / 2, Math.max(y + 40, Y + 500), { sz: 42, w: 700, c: "#AEB3E0" }); txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 660, { sz: 30, w: 600, c: "#8a8fb8", sh: false }); }
     if (seg.p === "epT") { card(g, X, Y + 40, PW, 560, a); txt(g, "🎬", W / 2, Y + 160, { sz: 110 }); para(eSafe(d.title || ""), Y + 320, 72, "#FFD54A", 2, 800); if (d.topic) txt(g, "📚 " + eSafe(d.topic), W / 2, Y + 520, { sz: 40, w: 700, c: "#AEB3E0" }); }
     if (seg.p === "epC") { card(g, X, Y, PW, 720, a); chartC(Y, 720, (t - st) / 1.6); }
