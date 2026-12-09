@@ -25,7 +25,7 @@
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
     try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
-    try { FRM = FRONT_ON ? await (await fetch(BASE + "vid/vis2/meta.json?v=1")).json() : {}; } catch (_) { FRM = {}; }   /* 🎥 v15.59 القعدة اللي تجابل الكاميرا */
+    try { FRM = FRONT_ON || GAZE_ON ? await (await fetch(BASE + "vid/vis2/meta.json?v=1")).json() : {}; } catch (_) { FRM = {}; }   /* 🎥 v15.59 القعدة اللي تجابل الكاميرا */
     await Promise.all(["m", "s"].flatMap(k => ["base", "mouth", "eyes"].map(n => li("v_" + k + "_" + n, "vid/vis/" + k + "_" + n + ".webp?v=2"))));
     if (FRM.m) await Promise.all(["m", "s"].flatMap(k => ["body", "mouth", "eyes"].map(n => li("f_" + k + "_" + n, "vid/vis2/" + k + "_" + n + ".webp?v=1"))));   /* 👄 v14.76 وجوه الفم الجديدة */
     await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
@@ -347,14 +347,17 @@
       else if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1 - .25) return [6, 1, 2, 1, 3, 6, 2, 0][Math.floor(tt * 9) % 8]; const c = Math.floor(tt * 10) % 41 - (k === "m" ? 5 : 26); return c === 0 || c === 2 ? 4 : c === 1 ? 5 : 0; };
     pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
     //--- مردوف (قاعد أو يحتفل)
-    if (frontReady()) frontChar(g, "m", MX, t, seg);
-    else if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
-    else if (visReady()) visChar(g, "m", MX, SC, false, t, seg); else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false);   //--- 👄 v14.76 الوجه الجديد
+    const sideM = () => { if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
+      else if (visReady()) visChar(g, "m", MX, SC, false, t, seg); else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false); };   //--- 👄 v14.76 الوجه الجديد
     //--- سبيچه (قاعدة · أو واقفة بالعصا · أو تصفق)
     const pose = seg && seg.pose;
-    if (frontReady()) frontChar(g, "s", SX, t, seg);
-    else if (pose === "point" || pose === "clap") { pimg(g, "p_chair", SX + 10, GY + 4, 270); const a = pose === "point" ? "s_point" : "s_clap", f = pose === "point" ? Math.min(5, Math.floor(ph * 7)) : Math.floor(t * 7) % 6; spr(g, a, f, SX - 60, GY, SC * 1.02, true); }
-    else if (visReady()) visChar(g, "s", SX, SC * 1.035, true, t, seg); else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true);
+    const sideS = () => { if (pose === "point" || pose === "clap") { pimg(g, "p_chair", SX + 10, GY + 4, 270); const a = pose === "point" ? "s_point" : "s_clap", f = pose === "point" ? Math.min(5, Math.floor(ph * 7)) : Math.floor(t * 7) % 6; spr(g, a, f, SX - 60, GY, SC * 1.02, true); }
+      else if (visReady()) visChar(g, "s", SX, SC * 1.035, true, t, seg); else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true); };
+    //--- 🎬 v15.62 (جاسم «يشوفون الكامره ويدون يشوفون بعض… نفس استديو»): FRONT_ON = الكل للكاميرا · GAZE_ON = مختلط (للمتابعين ← الكاميرا · لربعه ← يطالعون بعض) بلفّة ناعمة
+    [["m", MX, sideM], ["s", SX, sideS]].forEach(([k, X, side]) => { const a = FRONT_ON ? (frontReady() ? 1 : 0) : gzAmt(k, t);
+      if (a <= 0) return side(); if (a >= 1) return frontChar(g, k, X, t, seg);
+      const L = LYR(); L.g.clearRect(0, 0, W, H); const g0 = g; g = L.g; side(); g = g0; g.save(); g.globalAlpha = 1 - a; g.drawImage(L, 0, 0); g.restore();
+      L.g.clearRect(0, 0, W, H); frontChar(L.g, k, X, t, seg); g.save(); g.globalAlpha = a; g.drawImage(L, 0, 0); g.restore(); });
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; const cy = frontReady() ? GY - 568 : GY - 560; rr(g, x - w / 2, cy, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, cy + 25, { sz: 30, sh: false }); g.restore(); }); }
   function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
@@ -496,8 +499,18 @@
     return v; }
   //--- 🎥 v15.59 (جاسم 9 ديسمبر «ليش مردوف وسبيچه مايشوفون الكامره لازم يجابلون الشاشه» ← «4 طبق أ و ب» + «ابي الشغل بيرفكت»)
   //    القعدة الجديدة تجابل الكاميرا: vid/vis2/<k>_body · _mouth (12) · _eyes (7) من tools/vid/front — نفس الفم والعيون (visAt) · FRONT_ON = false يرجّع القديم
-  const FRONT_ON = false;   //--- ↩️ (جاسم 21:42 «لا خلهم نفس قبل») — ينتظر «يكلمون بعض ويكلمون المتابعين» (مختلط) let FRM = {}; const FC = {}, FH = { m: 520, s: 505 };
-  const frontReady = () => !!(FRONT_ON && FRM.m && FRM.s && ["m", "s"].every(k => IMG["f_" + k + "_body"] && IMG["f_" + k + "_mouth"] && IMG["f_" + k + "_eyes"]));
+  const FRONT_ON = false, GAZE_ON = true;   //--- ↩️ 21:42 «لا خلهم نفس قبل» · 🎬 v15.62 GAZE_ON = مختلط «يكلمون بعض ويكلمون المتابعين»
+  const GZ_CAM = /(يا جماعة|يا شباب|يا حلوين|متابعين|متابعينا|تابعونا|تابعوا|اكتبوا|علّقوا|علقوا|بالتعليقات|التعليقات|لايك|اشترك|الاشتراك|الرابط|البايو|القناة|حيّاكم|حياكم|نورتوا|نورتونا|ادخلوا|ادخل|شاركونا|شاركنا|وريّنا|ورينا|قولوا|خلّوكم|خلوكم|انتبهوا|إنتو|انتو|لكم|عليكم|معاكم|تبي|تبون)/,
+    GZ_PAIR = /(شرايك|شرأيك|شنو رايك|شنو رأيك|صح كلامك|مثل ما قلت|معاك حق|معاج حق|يا خوي|يا ختي)/, GZ_RE = /^\s*(إي|اي|ايه|إيه|صح|بالضبط|أكيد|اكيد|لا|هه|والله|طيب|زين|أوكي|اوكي|تمام|عاد|يعني)/,
+    GZ_HI = /^\s*(هلا|يا هلا|مرحبا|مرحباً|أهلاً|اهلا|السلام عليكم|مساء الخير|صباح الخير|حيّاكم|حياكم)/, GZ_BYE = /(نشوفكم|مع السلامة|في أمان الله|فمان الله|إلى اللقاء|الى اللقاء|تصبحون على خير)/;
+  function gzOf(i) { const sg = S.segs[i]; if (!sg) return "pair"; if (sg.gz) return sg.gz; const t = String(sg.say || ""), k = sg.who, ot = k === "m" ? /سبيچه|سبيجه/ : /مردوف|مَرْدُوف/, pv = S.segs[i - 1];
+    let r = sg.to || (S.kind === "tp" || /^(champ|tp|day)$/.test(sg.p || "") ? "both" : /^(anaH|prH|prE|epT|cover|intro)$/.test(sg.p || "") ? "cam" : null);
+    if (!r) r = GZ_HI.test(t) || GZ_BYE.test(t) ? "both" : ot.test(t) || GZ_PAIR.test(t) ? "pair" : GZ_CAM.test(t) ? "cam" : GZ_RE.test(t) && pv && pv.who && pv.who !== k ? "pair" : "cam";
+    return sg.gz = r; }
+  function gzT(k, i) { for (let j = i; j >= 0; j--) { const sg = S.segs[j]; if (!sg || !sg.who) continue; const r = gzOf(j); return sg.who === k ? (r === "pair" ? 0 : 1) : (r === "both" ? 1 : 0); } return 0; }
+  function gzAmt(k, t) { if (!GAZE_ON || !frontReady()) return 0; const i = segAt(t); if (i < 0) return 0; const c = gzT(k, i), sg = S.segs[i], d = t - sg.t0; if (d >= .25 || i === 0) return c; const p = gzT(k, i - 1); return p + (c - p) * ease(d / .25); }
+  let LYRC = null; const LYR = () => { if (!LYRC) { LYRC = document.createElement("canvas"); LYRC.width = W; LYRC.height = H; LYRC.g = LYRC.getContext("2d"); } return LYRC; }; let FRM = {}; const FC = {}, FH = { m: 520, s: 505 };
+  const frontReady = () => !!((FRONT_ON || GAZE_ON) && FRM.m && FRM.s && ["m", "s"].every(k => IMG["f_" + k + "_body"] && IMG["f_" + k + "_mouth"] && IMG["f_" + k + "_eyes"]));
   function frontL(k, mo, eye) { const M = FRM[k], ib = IMG["f_" + k + "_body"], iM = IMG["f_" + k + "_mouth"], iE = IMG["f_" + k + "_eyes"];
     let c = FC[k]; if (!c) { c = FC[k] = document.createElement("canvas"); c.width = M.size[0]; c.height = M.size[1]; c.g = c.getContext("2d"); }
     const g = c.g; g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.drawImage(ib, 0, 0);
@@ -542,14 +555,16 @@
     g.drawImage(im, (W - w) / 2, y - (h - h / z) / 2, w, h); g.restore();
     txt(g, "📩 تقرير الأسبوع", W / 2, 335, { sz: 92, c: "#FFD54A", st: 6 }); if (S.data.range) txt(g, S.data.range, W / 2, y + h / z + 90, { sz: 54, w: 700, c: "#FFF3C4" }); }
   //--- 😲 v13.79 وجه ردّة الفعل جنب اللي يتكلم (أول ثانيتين من المقطع)
-  function rxB(g, t, seg) { if (!seg || !seg.rx || !IMG[seg.rx] || frontReady()) return;   /* 🎥 v15.59: وجوه ردّات الفعل القديمة (جنب) ما تمشي مع القعدة الجديدة */ const ph = t - seg.t0; if (ph < 0 || ph > 2.4) return; const k = back(ph / .45), out = ph > 2 ? 1 - ease((ph - 2) / .4) : 1, R = 105 * k * out; if (R < 4) return;
+  function rxB(g, t, seg) { if (!seg || !seg.rx || !IMG[seg.rx] || FRONT_ON && frontReady() || seg.who && gzT(seg.who, S.segs.indexOf(seg)) >= 1) return;   /* 🎥 v15.59: وجوه ردّات الفعل القديمة (جنب) ما تمشي مع القعدة الجديدة */ const ph = t - seg.t0; if (ph < 0 || ph > 2.4) return; const k = back(ph / .45), out = ph > 2 ? 1 - ease((ph - 2) / .4) : 1, R = 105 * k * out; if (R < 4) return;
     const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
   function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H);
     if (S.kind === "lipt") { lipDraw(g, t, seg); if (!(o && o.nosub)) subtitle(g, t, seg); const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
     bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
-      if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } majlis(g, t, seg); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
+      const zk = seg && seg.who && GAZE_ON && !FRONT_ON && gzAmt(seg.who, t) > .5 ? .035 * ease((t - seg.t0 - .1) / .6) * (1 - ease((t - seg.t1 + .4) / .4)) : 0, zx = seg && seg.who === "s" ? SX : MX;   //--- 🎬 v15.62 (5) زوم خفيف على اللي يكلم المتابعين
+      if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } if (zk > 0) { g.save(); g.translate(zx, GY - 260); g.scale(1 + zk, 1 + zk); g.translate(-zx, -(GY - 260)); }
+      majlis(g, t, seg); if (zk > 0) g.restore(); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
