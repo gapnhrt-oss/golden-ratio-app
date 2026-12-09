@@ -121,6 +121,47 @@
     if (!B.sub && (!segs.length || segs[0].p !== "anaH")) segs.unshift({ who: "m", say: eSafe(B.hook || "الذهب وين رايح اليوم؟"), p: "anaH", show: "hook", fx: "ok", d: 2.8 });
     if (!B.sub) segs.push({ who: "", say: "", p: "anaE", show: "end", fx: "ok", d: 3.2 });   //--- 🏁 v14.75 لوحة النهاية
     const r = build(segs, "ana", B); r.voiced = V.filter(Boolean).length; return r; }
+  //--- 📣 v15.56 (جاسم 9 ديسمبر «سولي فيديو انشره بالقنوات التبادل ب مردوف و سبيچه» ← «ارسل الفيديو»): إعلان قناة تلغرام — بدون أي سعر
+  //    d = { lines:[{k,t,p,au}], stats:{n,w,tot} } · p = prH بداية · prI تعريف · prF شنو بالقناة · prP التصويت · prR النتايج · prV المشتركين · prE الرابط
+  async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
+    const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
+    const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
+    const FX = { prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap" }, RX = { prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh" };
+    const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
+      if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
+    segs.push({ who: "", say: "", p: "prE", d: 2.6 });
+    const r = build(segs, "promo", B); r.voiced = V.filter(Boolean).length; return r; }
+  function prPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, sp = d.stats || {}, ph = t - st;
+    const pill = (s, cx, cy, sz, bg, fg, ap) => { g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s).width + sz * 1.6; rr(g, cx - bw / 2, cy - sz * .95, bw, sz * 1.9, sz * .95); g.fillStyle = bg; g.fill(); g.restore(); g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); txt(g, s, cx, cy + 2, { sz, c: fg, sh: false }); g.restore(); };
+    const AI = () => txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false });
+    if (seg.p === "prH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.4)");
+      const k = back((ph - .15) / .5); g.save(); g.translate(W / 2, Y + 200); g.scale(k, k); g.translate(-W / 2, -(Y + 200)); txt(g, "وين رايح الذهب؟", W / 2, Y + 170, { sz: 92, c: "#FFD54A", st: 6 }); txt(g, "👀", W / 2, Y + 290, { sz: 96 }); g.restore();
+      const x0 = X + 90, x1 = X + PW - 90, y0 = Y + 420, y1 = Y + 620, gp = ease((ph - .3) / 2), P = [0, .25, .15, .45, .35, .62, .5, .78, .7, .95], n = Math.max(2, Math.ceil(P.length * gp));
+      g.save(); g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = "#F2B705"; g.shadowColor = "#F2B705"; g.shadowBlur = 20; g.beginPath(); P.slice(0, n).forEach((v, i) => { const x = x0 + (x1 - x0) * i / (P.length - 1), y = y1 - (y1 - y0) * v; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.restore();
+      if (gp > .95) txt(g, "؟", x1 + 30, y0 - 20 + Math.sin(t * 5) * 8, { sz: 70, c: "#FFF3C4" }); AI(); return; }
+    if (seg.p === "prI") { card(g, X, Y + 40, PW, 700, a); txt(g, "👋", W / 2, Y + 160, { sz: 110 }); txt(g, "مردوف وسبيچه", W / 2, Y + 300, { sz: 92, c: "#FFD54A", st: 6 });
+      txt(g, "من قولدن ريشيو", W / 2, Y + 410, { sz: 54, w: 700, c: "#FFF3C4" }); pill("تحليل الذهب بالكويتي 🇰🇼", W / 2, Y + 530, 40, "rgba(242,183,5,.18)", "#FFE38A", ease((ph - .5) / .4)); AI(); return; }
+    if (seg.p === "prF") { card(g, X, Y, PW, 730, a); txt(g, "📲 شنو تلقى بالقناة؟", W / 2, Y + 95, { sz: 56, c: "#FFD54A" });
+      [["📊", "تحليل الذهب كل يوم"], ["🌏", "ملخص آسيا ولندن ونيويورك"], ["📚", "دروس سهلة للمبتدئين"], ["🎬", "فيديوهات مردوف وسبيچه"]].forEach(([e, s], i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .45) / .4); if (ap <= 0) return;
+        g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 60, 0); rr(g, X + 50, yy - 52, PW - 100, 104, 30); g.fillStyle = "rgba(255,255,255,.07)"; g.fill(); txt(g, s, X + PW - 170, yy, { sz: 46, al: "right" }); txt(g, e, X + PW - 100, yy, { sz: 54 }); g.restore(); }); return; }
+    if (seg.p === "prP") { card(g, X, Y + 40, PW, 660, a); txt(g, "📊 تصويت كل يوم", W / 2, Y + 140, { sz: 58, c: "#FFD54A" }); txt(g, "الذهب يسكّر صاعد ولا هابط؟", W / 2, Y + 250, { sz: 56, w: 800 });
+      const pk = Math.floor(ph / .9) % 2; [["📈 صاعد", "#2ED47A", W / 2 + 200], ["📉 هابط", "#FF4D4D", W / 2 - 200]].forEach(([s, c, cx], i) => { const on = ph > .6 && pk === i, sc = on ? 1.08 : 1; g.save(); g.translate(cx, Y + 420); g.scale(sc, sc); g.translate(-cx, -(Y + 420)); g.globalAlpha = a;
+        rr(g, cx - 170, Y + 360, 340, 120, 60); g.fillStyle = on ? c : "rgba(255,255,255,.08)"; g.fill(); g.strokeStyle = c; g.lineWidth = 4; g.stroke(); g.restore(); txt(g, s, cx, Y + 422, { sz: 52, c: on ? "#10131f" : "#fff", sh: !on }); if (on) txt(g, "👆", cx + 110, Y + 500 + Math.sin(t * 9) * 6, { sz: 64 }); });
+      txt(g, "شاركنا توقعك 😉", W / 2, Y + 600, { sz: 44, w: 700, c: "#FFF3C4" }); return; }
+    if (seg.p === "prR") { const x = X + 30, w = PW - 60, n = +sp.n || 0, wn = +sp.w || 0, tot = Math.round((+sp.tot || 0) * 100) / 100; ipadCard(g, x, Y + 30, w, 690, a, "rgba(46,212,122,.45)");
+      txt(g, "📊 نتايجنا آخر 30 يوم", W / 2, Y + 125, { sz: 58, c: "#FFD54A", st: 4 });
+      if (n) { const rows = [["📋 التوصيات", String(n)], ["✅ رابحة", wn + "  (" + Math.round(wn * 100 / n) + "%)"]]; rows.forEach(([k, v], i) => { const yy = Y + 235 + i * 80, ap = ease((ph - .3 - i * .3) / .4); g.save(); g.globalAlpha = a * ap; txt(g, k, x + w - 60, yy, { sz: 44, al: "right" }); txt(g, v, x + 70, yy, { sz: 48, al: "left", lat: 1, ltr: 1, c: "#FFD54A" }); g.restore(); });
+        const ap = ease((ph - 1) / .5), pos = tot >= 0; g.save(); g.globalAlpha = a * ap; rr(g, x + 50, Y + 380, w - 100, 150, 34); g.fillStyle = pos ? "rgba(46,212,122,.16)" : "rgba(255,77,77,.14)"; g.fill(); g.restore();
+        g.save(); g.globalAlpha = a * ap; txt(g, (pos ? "+" : "−") + Math.abs(tot) + "$", W / 2, Y + 438, { sz: 84, lat: 1, ltr: 1, w: 900, c: pos ? "#7CF0B0" : "#FF9AA2" }); txt(g, "لكل 0.01 لوت", W / 2, Y + 500, { sz: 34, w: 600, c: "#AEB3E0" }); g.restore(); }
+      txt(g, "✅ كل الصفقات مسجلة — الربح والخسارة", W / 2, Y + 590, { sz: 38, w: 700, c: "#FFF3C4" }); txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 670, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; }
+    if (seg.p === "prV") { card(g, X, Y + 40, PW, 640, a, "rgba(255,213,74,.45)"); txt(g, "💎", W / 2, Y + 165, { sz: 110 }); txt(g, "التوصيات لايف", W / 2, Y + 300, { sz: 84, c: "#FFD54A", st: 6 }); txt(g, "للمشتركين أول بأول", W / 2, Y + 395, { sz: 50, w: 700 });
+      const k = back((ph - .6) / .5); g.save(); g.translate(W / 2, Y + 515); g.scale(k, k); g.translate(-W / 2, -(Y + 515)); pill("🎁 أسبوع مجاني", W / 2, Y + 515, 56, "#F2B705", "#10131f"); g.restore();
+      txt(g, "التداول فيه مخاطرة", W / 2, Y + 640, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; }
+    if (seg.p === "prE") { card(g, X, Y + 20, PW, 720, a, "rgba(56,170,240,.55)"); const k = back(ph / .5);
+      g.save(); g.globalAlpha = a; g.translate(W / 2, Y + 160); g.scale(k, k); g.beginPath(); g.arc(0, 0, 92, 0, 7); g.fillStyle = "#2AABEE"; g.fill(); g.restore(); txt(g, "✈️", W / 2, Y + 165, { sz: 96, sh: false });
+      txt(g, "قناة تلغرام المجانية", W / 2, Y + 330, { sz: 64, c: "#fff", st: 5 }); txt(g, "GOLDEN RATIO", W / 2, Y + 420, { sz: 76, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
+      const bob = Math.sin(t * 6) * 8; pill("👇 الرابط تحت الفيديو", W / 2, Y + 545 + bob, 50, "#F2B705", "#10131f", ease((ph - .4) / .4));
+      txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 680, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; } }
   function anaPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, C = d.c || [], sh = seg.show || "chart";
     //--- 💎 v14.72 (جاسم 5 ديسمبر «الموقع منطقة المشتركين وتليجرام VIP وواتس اب المجتمع»): d.nums = نسخة المشتركين بالأرقام (المقاومة/الدعم/الأهداف/فيبوناتشي/المستويات + سعر الحين) — العامة تظل بدون أسعار
     const NUM = !!d.nums, fp = v => { const s = (+v).toFixed(1); return s.slice(-2) === ".0" ? s.slice(0, -2) : s; }, fr = (p, q) => { const a1 = fp(Math.min(p, q)), b1 = fp(Math.max(p, q)); return a1 === b1 ? a1 : a1 + "-" + b1; };
@@ -292,7 +333,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 228, SX = 852, SC = 1.32;
@@ -362,6 +403,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
+    if (/^pr[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
       txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 620, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); }
@@ -519,5 +561,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, promo, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
