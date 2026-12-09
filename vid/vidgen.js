@@ -25,7 +25,7 @@
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
     try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
-    try { FRM = FRONT_ON || GAZE_ON ? await (await fetch(BASE + "vid/vis2/meta.json?v=1")).json() : {}; } catch (_) { FRM = {}; }   /* 🎥 v15.59 القعدة اللي تجابل الكاميرا */
+    try { FRM = FRONT_ON || GAZE_ON ? await (await fetch(BASE + "vid/vis2/meta.json?v=2")).json() : {}; } catch (_) { FRM = {}; }   /* 🎥 v15.59 القعدة اللي تجابل الكاميرا */
     await Promise.all(["m", "s"].flatMap(k => ["base", "mouth", "eyes"].map(n => li("v_" + k + "_" + n, "vid/vis/" + k + "_" + n + ".webp?v=2"))));
     if (FRM.m) await Promise.all(["m", "s"].flatMap(k => ["body", "mouth", "eyes"].map(n => li("f_" + k + "_" + n, "vid/vis2/" + k + "_" + n + ".webp?v=1"))));   /* 👄 v14.76 وجوه الفم الجديدة */
     await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
@@ -509,7 +509,7 @@
     return sg.gz = r; }
   function gzT(k, i) { for (let j = i; j >= 0; j--) { const sg = S.segs[j]; if (!sg || !sg.who) continue; const r = gzOf(j); return sg.who === k ? (r === "pair" ? 0 : 1) : (r === "both" ? 1 : 0); } return 0; }
   function gzAmt(k, t) { if (!GAZE_ON || !frontReady()) return 0; const i = segAt(t); if (i < 0) return 0; const c = gzT(k, i), sg = S.segs[i], d = t - sg.t0; if (d >= .25 || i === 0) return c; const p = gzT(k, i - 1); return p + (c - p) * ease(d / .25); }
-  let LYRC = null; const LYR = () => { if (!LYRC) { LYRC = document.createElement("canvas"); LYRC.width = W; LYRC.height = H; LYRC.g = LYRC.getContext("2d"); } return LYRC; }; let FRM = {}; const FC = {}, FH = { m: 520, s: 505 };
+  let LYRC = null; const LYR = () => { if (!LYRC) { LYRC = document.createElement("canvas"); LYRC.width = W; LYRC.height = H; LYRC.g = LYRC.getContext("2d"); } return LYRC; }; let FRM = {}; const FC = {}, FH = { m: 479, s: 460 };   //--- 📏 v15.63 نفس طول القعدة القديمة (sitface × SC: مردوف 475 · سبيچه 456 للكرسي+الشخص)
   const frontReady = () => !!((FRONT_ON || GAZE_ON) && FRM.m && FRM.s && ["m", "s"].every(k => IMG["f_" + k + "_body"] && IMG["f_" + k + "_mouth"] && IMG["f_" + k + "_eyes"]));
   function frontL(k, mo, eye) { const M = FRM[k], ib = IMG["f_" + k + "_body"], iM = IMG["f_" + k + "_mouth"], iE = IMG["f_" + k + "_eyes"];
     let c = FC[k]; if (!c) { c = FC[k] = document.createElement("canvas"); c.width = M.size[0]; c.height = M.size[1]; c.g = c.getContext("2d"); }
@@ -522,7 +522,7 @@
   function frontChar(g, k, cx, t, seg) { const v = visAt(k, t);
     if (!v.talk && seg && seg.who === k && !seg.vis && t >= seg.t0 && t <= seg.t1 - .25) { const L = [8, 4, 5, 8, 9, 4, 6, 8, 12, 1]; v.mo = { a: L[Math.floor(t * 9) % L.length], b: 0, k: 0 }; v.talk = true; }
     const c = frontL(k, v.mo, v.eye), sc = FH[k] / c.height, w = c.width * sc, h = c.height * sc, br = 1 + .004 * Math.sin(t * 1.6 + (k === "m" ? 0 : 2));
-    g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 8); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
+    g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 2); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
   const visReady = () => !!(VIS_ON && VISM.m && VISM.s && IMG.v_m_base && IMG.v_s_base && IMG.v_m_mouth && IMG.v_s_mouth);
   function chip(g, s, x, y, c) { g.save(); g.font = "800 30px " + FONT; const w = g.measureText(s).width + 44; rr(g, x - w / 2, y - 24, w, 48, 24); g.fillStyle = c || "rgba(10,12,40,.85)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); txt(g, s, x, y + 1, { sz: 30, sh: false }); }
   function lipDraw(g, t, seg) { const d = S.data || {}, lay = d.layout || "close";
@@ -562,7 +562,7 @@
   function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H);
     if (S.kind === "lipt") { lipDraw(g, t, seg); if (!(o && o.nosub)) subtitle(g, t, seg); const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
     bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
-      const zk = seg && seg.who && GAZE_ON && !FRONT_ON && gzAmt(seg.who, t) > .5 ? .035 * ease((t - seg.t0 - .1) / .6) * (1 - ease((t - seg.t1 + .4) / .4)) : 0, zx = seg && seg.who === "s" ? SX : MX;   //--- 🎬 v15.62 (5) زوم خفيف على اللي يكلم المتابعين
+      const zk = seg && seg.who && GAZE_ON && !FRONT_ON && gzAmt(seg.who, t) > .5 ? .02 * ease((t - seg.t0 - .1) / .6) * (1 - ease((t - seg.t1 + .4) / .4)) : 0, zx = seg && seg.who === "s" ? SX : MX;   //--- 🎬 v15.62 (5) زوم خفيف على اللي يكلم المتابعين
       if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } if (zk > 0) { g.save(); g.translate(zx, GY - 260); g.scale(1 + zk, 1 + zk); g.translate(-zx, -(GY - 260)); }
       majlis(g, t, seg); if (zk > 0) g.restore(); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
     const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
