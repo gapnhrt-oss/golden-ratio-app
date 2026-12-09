@@ -496,7 +496,7 @@
     return v; }
   //--- 🎥 v15.59 (جاسم 9 ديسمبر «ليش مردوف وسبيچه مايشوفون الكامره لازم يجابلون الشاشه» ← «4 طبق أ و ب» + «ابي الشغل بيرفكت»)
   //    القعدة الجديدة تجابل الكاميرا: vid/vis2/<k>_body · _mouth (12) · _eyes (7) من tools/vid/front — نفس الفم والعيون (visAt) · FRONT_ON = false يرجّع القديم
-  const FRONT_ON = true; let FRM = {}; const FC = {}, FH = { m: 520, s: 505 };
+  const FRONT_ON = false;   //--- ↩️ (جاسم 21:42 «لا خلهم نفس قبل») — ينتظر «يكلمون بعض ويكلمون المتابعين» (مختلط) let FRM = {}; const FC = {}, FH = { m: 520, s: 505 };
   const frontReady = () => !!(FRONT_ON && FRM.m && FRM.s && ["m", "s"].every(k => IMG["f_" + k + "_body"] && IMG["f_" + k + "_mouth"] && IMG["f_" + k + "_eyes"]));
   function frontL(k, mo, eye) { const M = FRM[k], ib = IMG["f_" + k + "_body"], iM = IMG["f_" + k + "_mouth"], iE = IMG["f_" + k + "_eyes"];
     let c = FC[k]; if (!c) { c = FC[k] = document.createElement("canvas"); c.width = M.size[0]; c.height = M.size[1]; c.g = c.getContext("2d"); }
