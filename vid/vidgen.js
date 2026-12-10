@@ -64,7 +64,9 @@
     if (!lip || !lip.vo.length) return W.map((_, i) => { acc += wt[i]; return dur * acc / tot; });
     const cum = new Uint16Array(lip.vo.length); let c = 0; lip.vo.forEach((v, i) => { c += v; cum[i] = c; }); const T = Math.max(1, c);
     return W.map((_, i) => { acc += wt[i]; const need = T * acc / tot; let f = 0; while (f < cum.length - 1 && cum[f] < need) f++; return (f + 1) / 30; }); }
-  function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.vc && s.say && !s.vis && window.GRLIP && (kind === "lipt" || VIS_ON)) try { s.vis = GRLIP.track(s.vc.getChannelData(0), s.vc.sampleRate, s.say); } catch (_) {} if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); let t = .6; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9 }; return S; }
+  function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.vc && s.say && !s.vis && window.GRLIP && (kind === "lipt" || VIS_ON)) try { s.vis = GRLIP.track(s.vc.getChannelData(0), s.vc.sampleRate, s.say); } catch (_) {} if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); const IN = INTRO_K.test(kind) && !(data && data.nointro) ? INTRO_D : 0; let t = .6 + IN; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9, intro: IN ? { end: .6 + IN } : null }; return S; }
+  //--- 🖼️🎬 v15.74 (جاسم «6 طبق · 8 طبق»): غلاف بأول كل فيديو (العنوان الكبير + الثنين يطالعون الكاميرا + الشعار) ← لمعة الشعار والكاميرا ترجع لورا ← يلتفتون لبعض ويبدي الكلام · d.nointro = بدون
+  const INTRO_K = /^(ana|promo|ep|epa)$/, INTRO_D = 1.7;
   function week(d) {
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
@@ -336,7 +338,7 @@
     for (let i = 0; i < 36; i++) { const x = (i * 197.3) % W, y = (H - ((t * (18 + (i % 7) * 6) + i * 211) % H)), r = 1.5 + (i % 3); g.fillStyle = "rgba(255,213,74," + (.18 + .12 * Math.sin(t * 2 + i)) + ")"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
     if (IMG.majbg) { const im = IMG.majbg, w2 = W, h2 = w2 * im.height / im.width, y2 = GY + 60 - h2; g.save(); g.globalAlpha = .92; g.drawImage(im, 0, y2, w2, h2); const fd = g.createLinearGradient(0, y2, 0, y2 + 160); fd.addColorStop(0, "#0e1240"); fd.addColorStop(1, "rgba(14,18,64,0)"); g.globalAlpha = 1; g.fillStyle = fd; g.fillRect(0, y2 - 2, W, 162); g.restore(); }   //--- 🏠 v14.75 خلفية المجلس (vid/bg_majlis.webp لو موجودة)
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
-  function header(g, t) { const a = ease(t / .6); g.save(); g.globalAlpha = a;
+  function header(g, t) { const a = S.intro ? ease((t - (S.intro.end - .5)) / .5) : ease(t / .6);   /* 🖼️ مع الغلاف: الهيدر يطلع بعده */ g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
     const sub = S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
@@ -542,13 +544,15 @@
       if (!angCam(k, i)) { ev.push({ ty: "talk", a: Math.max(lo, s.t0), b: s.t1 }); continue; }
       let r = q; while (r + 1 < sg.length && angCam(k, sg[r + 1][1]) && sg[r + 1][0].t0 - sg[r][0].t1 < 1.2) r++;
       const a = Math.max(lo, s.t0 - Math.min(NI, .6)), a1 = a + NI, b0 = Math.max(a1 + .4, sg[r][0].t1); ev.push({ ty: "cam", a, a1, b0, b: b0 + NO }); q = r; }
+    if (S.intro) { const I = S.intro.end, e0 = ev[0]; if (e0 && e0.ty === "cam" && e0.a <= I + 1.2) { e0.a = 0; e0.a1 = 0; e0.hold = I; } else { const b0 = Math.min(I, e0 ? e0.a - NO - .05 : I); if (b0 > .3) ev.unshift({ ty: "cam", a: 0, a1: 0, b0, b: b0 + NO, hold: b0 }); } }   // 🖼️ الغلاف: يطالعون الكاميرا (ثابتين) ← يلتفتون لبعض
     return P[k] = ev; }
   function angPP(u, D, n, fps) { const L = n / fps, full = Math.floor(D / L); let f; if (u < full * L) f = (u % L) * fps; else { const v = u - full * L, r = D - full * L; f = (v < r / 2 ? v : r - v) * fps; } return Math.max(0, Math.min(n - 1, Math.floor(f))); }
   function angLayers(k, t) { const E = angPlan(k), cl = v => v < 0 ? 0 : v > 1 ? 1 : v, off = k === "m" ? 0 : 3.7;
     for (let q = 0; q < E.length; q++) { const e = E[q]; if (t < e.a || t > e.b) continue;
       if (e.ty === "talk") return [["talk", Math.floor((t - e.a) * 12), cl(Math.min((t - e.a) / .3, (e.b - t) / .3))]];
       if (t < e.a1) return [["tin", Math.floor((t - e.a) * 24), 1]];
-      const cf = u => angPP(u, e.b0 - e.a1, 100, 10);
+      if (e.hold && t <= e.hold) return [["cam", 0, 1]];   // الغلاف: صورة الكاميرا ثابتة (الفم مسكّر)
+      const c0 = Math.max(e.a1, e.hold || 0), cf = u => angPP(u - (c0 - e.a1), e.b0 - c0, 100, 10);
       if (t <= e.b0) return [["cam", cf(t - e.a1), 1]];   // tin يخلص بـ cam:0 (مورف) ← بدون ذوبان
       return [["tout", Math.floor((t - e.b0) * 24), 1]]; }   // tout يبدي من cam:0
     let A = 0, B = S.dur || 999; E.forEach(e => { if (e.b <= t) A = Math.max(A, e.b); if (e.a > t) B = Math.min(B, e.a); });   // فترة السكوت: تبدي وتخلص بالقعدة
@@ -587,6 +591,17 @@
     g.save(); g.globalAlpha = a; rr(g, 30, y - 20, W - 60, h / z + 40, 44); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0; rr(g, 42, y - 8, W - 84, h / z + 16, 36); g.clip();   /* الصورة عريضة ← نكبّرها ونقص الأطراف (الكراسي) علشان تملى الطول */
     g.drawImage(im, (W - w) / 2, y - (h - h / z) / 2, w, h); g.restore();
     txt(g, "📩 تقرير الأسبوع", W / 2, 335, { sz: 92, c: "#FFD54A", st: 6 }); if (S.data.range) txt(g, S.data.range, W / 2, y + h / z + 90, { sz: 54, w: 700, c: "#FFF3C4" }); }
+  //--- 🖼️ v15.74 غلاف البداية (الشعار + العنوان + التاريخ) فوق المجلس ← يختفي قبل أول كلام
+  function introCard(g, t) { const I = S.intro, d = S.data || {}, a = 1 - ease((t - (I.end - .55)) / .45); if (a <= 0) return;
+    const ttl = eSafe(String(S.kind === "promo" ? "قناة تلغرام GOLDEN RATIO" : d.title || d.hook || (/^ep/.test(S.kind) ? "📺 استوديو مردوف وسبيچه" : "📊 تحليل الذهب اليوم"))).replace(/\$?\d[\d,]{3,}(?:\.\d+)?\$?/g, "").replace(/\s{2,}/g, " ").trim() || "📊 تحليل الذهب اليوم", X = 90, Y = 300, PW = W - 180, z = 1 + .04 * ease((t - (I.end - .55)) / .45);   // بدون أسعار · أول فريم = الغلاف كامل (للصورة المصغّرة)
+    g.save(); g.globalAlpha = a; g.translate(W / 2, Y + 380); g.scale(z, z); g.translate(-W / 2, -(Y + 380));
+    card(g, X, Y, PW, 760, a, "rgba(255,213,74,.55)");
+    if (IMG.logoL) { const sz = 210, cy = Y + 150; g.save(); g.beginPath(); g.arc(W / 2, cy, sz / 2, 0, 7); g.clip(); g.drawImage(IMG.logoL, W / 2 - sz / 2, cy - sz / 2, sz, sz); g.restore(); }
+    txt(g, "GOLDEN RATIO", W / 2, Y + 300, { sz: 58, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
+    const L = wrap(g, ttl, PW - 120, 64, 800).slice(0, 3); L.forEach((l, i) => txt(g, l, W / 2, Y + 410 + i * 84 - (L.length - 1) * 30, { sz: 64, w: 800, c: "#fff", st: 5 }));
+    const sub = (d.date ? "📅 " + d.date + " · " : "") + "🤖 مردوف وسبيچه"; g.font = "700 34px " + FONT; const bw = g.measureText(sub).width + 70; rr(g, W / 2 - bw / 2, Y + 640, bw, 64, 32); g.fillStyle = "rgba(242,183,5,.16)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke(); txt(g, sub, W / 2, Y + 672, { sz: 34, w: 700, c: "#FFF3C4", sh: false });
+    const sw = (t - .75) / .7; if (sw > 0 && sw < 1) { g.save(); rr(g, X, Y, PW, 760, 40); g.clip(); const x = X - 300 + (PW + 600) * ease(sw), gr = g.createLinearGradient(x - 160, 0, x + 160, 0); gr.addColorStop(0, "rgba(255,240,180,0)"); gr.addColorStop(.5, "rgba(255,240,180,.38)"); gr.addColorStop(1, "rgba(255,240,180,0)"); g.fillStyle = gr; g.translate(0, 0); g.fillRect(x - 160, Y, 320, 760); g.restore(); }   // ✨ لمعة
+    g.restore(); }
   //--- 😲 v13.79 وجه ردّة الفعل جنب اللي يتكلم (أول ثانيتين من المقطع)
   function rxB(g, t, seg) { if (!seg || !seg.rx || !IMG[seg.rx] || angReady() || FRONT_ON && frontReady() || seg.who && gzT(seg.who, S.segs.indexOf(seg)) >= 1) return;   /* 🎥 v15.59: وجوه ردّات الفعل القديمة (جنب) ما تمشي مع القعدة الجديدة */ const ph = t - seg.t0; if (ph < 0 || ph > 2.4) return; const k = back(ph / .45), out = ph > 2 ? 1 - ease((ph - 2) / .4) : 1, R = 105 * k * out; if (R < 4) return;
     const im = IMG[seg.rx], isM = seg.rx[0] === "m", cx = isM ? MX + 215 : SX - 215, cy = GY - 425; g.save(); g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.fillStyle = "#F2B705"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0;
@@ -594,11 +609,12 @@
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
   function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H);
     if (S.kind === "lipt") { lipDraw(g, t, seg); if (!(o && o.nosub)) subtitle(g, t, seg); const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
-    bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
+    bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { if (!(S.intro && t < S.intro.end - .1)) panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
       const zk = seg && seg.who && GAZE_ON && !FRONT_ON && !angReady() && gzAmt(seg.who, t) > .5 ? .02 * ease((t - seg.t0 - .1) / .6) * (1 - ease((t - seg.t1 + .4) / .4)) : 0, zx = seg && seg.who === "s" ? SX : MX;   //--- 🎬 v15.62 (5) زوم خفيف على اللي يكلم المتابعين
       if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } if (zk > 0) { g.save(); g.translate(zx, GY - 260); g.scale(1 + zk, 1 + zk); g.translate(-zx, -(GY - 260)); }
-      majlis(g, t, seg); if (zk > 0) g.restore(); if (zH > 0) g.restore(); rxB(g, t, seg); } if (!(o && o.nosub)) subtitle(g, t, seg);
-    const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
+      const zI = S.intro && t < S.intro.end ? .07 * (1 - ease((t - .55) / (S.intro.end - .55))) : 0; if (zI > 0) { g.save(); g.translate(W / 2, GY - 300); g.scale(1 + zI, 1 + zI); g.translate(-W / 2, -(GY - 300)); }
+      majlis(g, t, seg); if (zI > 0) g.restore(); if (zk > 0) g.restore(); if (zH > 0) g.restore(); rxB(g, t, seg); if (S.intro && t < S.intro.end) introCard(g, t); } if (!(o && o.nosub)) subtitle(g, t, seg);
+    const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 && !S.intro ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }   /* 🖼️ أول فريم = الغلاف (بدون سواد) */
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
     const m = ac.createGain(); m.gain.value = .32; m.connect(out); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(m);
@@ -611,6 +627,7 @@
       else if (k === "news") { [880, 1175, 1760].forEach((f, i) => note(f, t0 + i * .13, .2, "sine", .26, m)); }
       else if (k === "clap") { for (let i = 0; i < 8; i++) noise(t0 + i * .13 + Math.random() * .03, .08, .35, 1500); }
       else noise(t0, .35, .18, 900); };
+    if (S.intro) { [1568, 2093, 2637].forEach((f, i) => note(f, .72 + i * .09, .5, "sine", .16, m)); noise(.6, .5, .07, 5000); }   // ✨ لمعة الشعار بالغلاف
     S.segs.forEach((s, i) => { if (s.fx && (i === 0 || S.segs[i - 1].p !== s.p || s.fx === "clap" || s.force)) fx(s.fx, s.t0); });
     //--- 🎙️ v14.00 أصوات حمّود/دانا (ملفات Vocla المرفوعة) — الموسيقى تنخفض وقت الكلام
     const VV = S.segs.filter(s => s.vc); if (VV.length) { const vb = ac.createGain(); vb.gain.value = 1.05; vb.connect(out);
