@@ -598,8 +598,8 @@
     card(g, X, Y, PW, 760, a, "rgba(255,213,74,.55)");
     if (IMG.logoL) { const sz = 210, cy = Y + 150; g.save(); g.beginPath(); g.arc(W / 2, cy, sz / 2, 0, 7); g.clip(); g.drawImage(IMG.logoL, W / 2 - sz / 2, cy - sz / 2, sz, sz); g.restore(); }
     txt(g, "GOLDEN RATIO", W / 2, Y + 300, { sz: 58, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const L = wrap(g, ttl, PW - 120, 64, 800).slice(0, 3); L.forEach((l, i) => txt(g, l, W / 2, Y + 410 + i * 84 - (L.length - 1) * 30, { sz: 64, w: 800, c: "#fff", st: 5 }));
-    const sub = (d.date ? "📅 " + d.date + " · " : "") + "🤖 مردوف وسبيچه"; g.font = "700 34px " + FONT; const bw = g.measureText(sub).width + 70; rr(g, W / 2 - bw / 2, Y + 640, bw, 64, 32); g.fillStyle = "rgba(242,183,5,.16)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke(); txt(g, sub, W / 2, Y + 672, { sz: 34, w: 700, c: "#FFF3C4", sh: false });
+    const L = wrap(g, ttl, PW - 120, 64, 800).slice(0, 3); L.forEach((l, i) => txt(g, l, W / 2, Y + 478 + (i - (L.length - 1) / 2) * 86, { sz: 64, w: 800, c: "#fff", st: 5 }));   // العنوان بالنص بين الشعار والتاريخ
+    const sub = (d.date ? "🗓️ " + d.date + " · " : "") + "🤖 مردوف وسبيچه"; g.font = "700 34px " + FONT; const bw = g.measureText(sub).width + 70; rr(g, W / 2 - bw / 2, Y + 640, bw, 64, 32); g.fillStyle = "rgba(242,183,5,.16)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke(); txt(g, sub, W / 2, Y + 672, { sz: 34, w: 700, c: "#FFF3C4", sh: false });
     const sw = (t - .75) / .7; if (sw > 0 && sw < 1) { g.save(); rr(g, X, Y, PW, 760, 40); g.clip(); const x = X - 300 + (PW + 600) * ease(sw), gr = g.createLinearGradient(x - 160, 0, x + 160, 0); gr.addColorStop(0, "rgba(255,240,180,0)"); gr.addColorStop(.5, "rgba(255,240,180,.38)"); gr.addColorStop(1, "rgba(255,240,180,0)"); g.fillStyle = gr; g.translate(0, 0); g.fillRect(x - 160, Y, 320, 760); g.restore(); }   // ✨ لمعة
     g.restore(); }
   //--- 😲 v13.79 وجه ردّة الفعل جنب اللي يتكلم (أول ثانيتين من المقطع)
