@@ -1,4 +1,4 @@
-/* 🎬 GOLDEN RATIO — مولّد الفيديو (v13.78)
+/* 🎬 GOLDEN RATIO — مولّد الفيديو (v13.78 · v15.87 VG.ba «قبل وبعد»)
    جاسم 1 ديسمبر 2026: «تقدر تسوي بروحك تقرير يوم الأحد مع مردوف وسبيچه فيديو» ← «طبق · الأحد من 8 لي 9»
    كانفس 1080×1920 (طولي للتيك توك/الريلز/سناب) · مجلس مردوف وسبيچه بصور «3D متحرك» (h3)
    VG.week(d) = سكربت تقرير الأسبوع · VG.tp(d) = مقطع 15 ثانية للهدف
@@ -66,7 +66,7 @@
     return W.map((_, i) => { acc += wt[i]; const need = T * acc / tot; let f = 0; while (f < cum.length - 1 && cum[f] < need) f++; return (f + 1) / 30; }); }
   function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.vc && s.say && !s.vis && window.GRLIP && (kind === "lipt" || VIS_ON)) try { s.vis = GRLIP.track(s.vc.getChannelData(0), s.vc.sampleRate, s.say); } catch (_) {} if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); const IN = INTRO_K.test(kind) && !(data && data.nointro) ? INTRO_D : 0; let t = .6 + IN; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9, intro: IN ? { end: .6 + IN } : null }; return S; }
   //--- 🖼️🎬 v15.74 (جاسم «6 طبق · 8 طبق»): غلاف بأول كل فيديو (العنوان الكبير + الثنين يطالعون الكاميرا + الشعار) ← لمعة الشعار والكاميرا ترجع لورا ← يلتفتون لبعض ويبدي الكلام · d.nointro = بدون
-  const INTRO_K = /^(ana|promo|ep|epa)$/, INTRO_D = 1.7;
+  const INTRO_K = /^(ana|promo|ep|epa|ba)$/, INTRO_D = 1.7;
   function week(d) {
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
@@ -136,6 +136,59 @@
       if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     segs.push({ who: "", say: "", p: "prE", d: 2.6 });
     const r = build(segs, "promo", B); r.voiced = V.filter(Boolean).length; return r; }
+  //--- 🔁 v15.87 (جاسم 11 ديسمبر «طبق 3»): «قبل وبعد» — فكرة حقيقية نشرناها (صورة القبل) ← النتيجة (صورة البعد) · أصوات من المكتبة (au) · صور الشارت نفسها بدون أي سعر
+  //    d = { title, name, tf, date, tB, hrs, imgB, imgA, cropB:[x,y,w,h], cropA, what:[…], lesson, tip, cta:"ig"|"tt", lines:[{k,t,p,au}] }
+  //    p = baH البداية · baB القبل · baQ السؤال + الساعة · baA الكشف · baW شنو صار · baL الدرس · baC النهاية
+  async function ba(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
+    const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
+    const li = u => new Promise(r => { if (!u) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + u; });
+    [IMG.baB, IMG.baA] = await Promise.all([li(B.imgB), li(B.imgA)]);
+    const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
+    const FX = { baH: "whoosh", baB: "whoosh", baQ: "news", baA: "cash", baW: "whoosh", baL: "ok", baC: "clap" }, RX = { baQ: ["s_think", "m_think"], baA: ["s_cheer", "m_laugh"], baW: ["s_smirk", "m_laugh"], baL: ["s_think", "m_think"] };
+    const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const q = x.p || "baB", o = { who: x.k === "s" ? "s" : "m", say, p: q === "baQ" ? "baB" : q === "baW" ? "baA" : q, q, force: 1 };   //--- baQ/baW نفس لوحة اللي قبلها (بدون ما تنقز من جديد)
+      if (FX[q]) o.fx = FX[q]; if (RX[q]) o.rx = RX[q][o.who === "m" ? 0 : 1]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } if (q === "baQ") o.d = Math.max(o.d || 0, 4.4); if (q === "baC") o.d = Math.max(o.d || 0, 4.6); segs.push(o); });
+    const r = build(segs, "ba", B); r.voiced = V.filter(Boolean).length; return r; }
+  function baPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, Q = seg.q || seg.p, ph = t - seg.t0, pi = t - st, iB = IMG.baB, iA = IMG.baA, cB = d.cropB || [60, 530, 870, 790], cA = d.cropA || [60, 530, 870, 580];
+    const pill = (s, cx, cy, sz, bg, fg, al, rot) => { const A = a * (al == null ? 1 : al); if (A <= 0) return; g.save(); g.globalAlpha = A; g.translate(cx, cy); if (rot) g.rotate(rot); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s).width + sz * 1.4; rr(g, -bw / 2, -sz * .9, bw, sz * 1.8, sz * .9); g.fillStyle = bg; g.fill(); g.restore(); g.save(); g.globalAlpha = A; g.translate(cx, cy); if (rot) g.rotate(rot); txt(g, s, 0, 2, { sz, c: fg, sh: false }); g.restore(); };
+    const fit = (c, mw, mh, cy) => { const k = Math.min(mw / c[2], mh / c[3]), w = c[2] * k, h = c[3] * k; return [W / 2 - w / 2, cy - h / 2, w, h]; }, lerp = (p, q, e) => p.map((v, i) => v + (q[i] - v) * e);
+    const frame = (R, al, glow) => { g.save(); g.globalAlpha = a * al; rr(g, R[0] - 10, R[1] - 10, R[2] + 20, R[3] + 20, 30); g.fillStyle = "#0b0f2a"; g.shadowColor = glow || "rgba(0,0,0,.6)"; g.shadowBlur = 34; g.fill(); g.shadowBlur = 0; g.strokeStyle = glow ? glow.replace(/[\d.]+\)$/, "1)") : "rgba(255,213,74,.55)"; g.lineWidth = 3; g.stroke(); g.restore(); };
+    const shot = (im, c, R, z, fx, fy, al, blur) => { if (!im) return; g.save(); g.globalAlpha = a * (al == null ? 1 : al); rr(g, R[0], R[1], R[2], R[3], 22); g.clip(); if (blur) g.filter = "blur(" + blur + "px)";
+      const zw = c[2] / z, zh = c[3] / z, sx = c[0] + (c[2] - zw) * fx, sy = c[1] + (c[3] - zh) * fy; g.imageSmoothingQuality = "high"; g.drawImage(im, sx, sy, zw, zh, R[0], R[1], R[2], R[3]); g.restore(); };
+    const hS = n => n === 1 ? "ساعة" : n === 2 ? "ساعتين" : n + " ساعات", hN = +d.hN || parseInt(String(d.hrs || "").replace(/[^\d]/g, ""), 10) || 0, H = Math.max(1, Math.min(48, Math.round(hN))), CNT = hN >= 1.5 && hN <= 48, hrs = String(d.hrs || (CNT ? hS(H) : "")), CY = Y + 420, RB = fit(cB, 860, 600, CY), RA = fit(cA, 880, 590, CY);
+    const DISC = () => txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 722, { sz: 26, w: 500, c: "#8a8fb8", sh: false });
+    if (Q === "baH") { txt(g, "🔁 قبل وبعد", W / 2, Y + 70, { sz: 84, c: "#FFD54A", st: 6 }); txt(g, eSafe(d.name || ""), W / 2, Y + 165, { sz: 46, w: 700, c: "#FFF3C4" });
+      const e1 = back((pi - .15) / .55), e2 = back((pi - .55) / .55), cw = 380, ch = 390, cy = Y + 425;
+      [[iB, cB, W / 2 + 215, .07, e1, "📸 قبل", "#FFD54A", 0], [iA, cA, W / 2 - 215, -.07, e2, "✅ بعد", "#7CF0B0", 1]].forEach(([im, c, cx, rot, e, lb, col, hid]) => { if (e <= 0) return; g.save(); g.translate(cx, cy + (1 - e) * 260); g.rotate(rot * e); g.scale(.6 + .4 * e, .6 + .4 * e);
+        const R = [-cw / 2, -ch / 2, cw, ch]; frame(R, 1, hid ? "rgba(46,212,122,.5)" : "rgba(255,213,74,.5)"); const k = Math.max(cw / c[2], ch / c[3]), sw = cw / k, sh2 = ch / k; if (im) { g.save(); g.globalAlpha = a; rr(g, R[0], R[1], cw, ch, 22); g.clip(); if (hid) g.filter = "blur(18px) brightness(.55)"; g.drawImage(im, c[0] + (c[2] - sw) / 2, c[1] + (c[3] - sh2) / 2, sw, sh2, R[0], R[1], cw, ch); g.restore(); }
+        if (hid) { const pz = 1 + .08 * Math.sin(t * 6); g.save(); g.scale(pz, pz); txt(g, "؟", 0, 0, { sz: 190, c: "#7CF0B0", st: 8 }); g.restore(); }
+        g.restore(); pill(lb, cx, cy + ch / 2 + 52 + (1 - e) * 260, 38, "rgba(16,19,31,.85)", col, Math.min(1, e)); }); return; }
+    if (Q === "baB" || Q === "baQ") { const R = RB, z = 1 + .1 * ease(pi / 8); frame(R, 1); shot(iB, cB, R, z, .55, .55, 1);
+      pill("📸 قبل · نشرناها " + (d.tB || ""), W / 2, R[1] - 52, 36, "rgba(242,183,5,.92)", "#10131f", ease(pi / .4));
+      if (Q === "baQ") { const q = ease(ph / .4); g.save(); g.globalAlpha = a * .62 * q; rr(g, R[0], R[1], R[2], R[3], 22); g.fillStyle = "#070a1e"; g.fill(); g.restore();
+        const cx = W / 2, cy = CY - 40, rad = 118, sp = ease((ph - .5) / Math.max(1, seg.t1 - seg.t0 - 1.4)); g.save(); g.globalAlpha = a * q; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fillStyle = "rgba(16,19,31,.9)"; g.fill(); g.lineWidth = 8; g.strokeStyle = "#FFD54A"; g.stroke();
+        for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; g.beginPath(); g.moveTo(cx + Math.sin(an) * (rad - 14), cy - Math.cos(an) * (rad - 14)); g.lineTo(cx + Math.sin(an) * (rad - 30), cy - Math.cos(an) * (rad - 30)); g.lineWidth = 5; g.strokeStyle = "rgba(255,243,196,.7)"; g.stroke(); }
+        const am = sp * H * Math.PI * 2, ah = sp * H * Math.PI / 6; g.lineCap = "round"; g.lineWidth = 10; g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(ah) * 60, cy - Math.cos(ah) * 60); g.stroke(); g.lineWidth = 7; g.strokeStyle = "#FFD54A"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(am) * 92, cy - Math.cos(am) * 92); g.stroke(); g.restore();
+        const n = Math.max(1, Math.round(sp * H)); if (CNT && ph > .5) txt(g, "⏱️ بعد " + hS(n) + "…", W / 2, cy + rad + 75, { sz: 52, c: "#FFF3C4", st: 5 }); else if (ph > .5) txt(g, "⏱️ بعد " + hrs + "…", W / 2, cy + rad + 75, { sz: 52, c: "#FFF3C4", st: 5 });
+        txt(g, eSafe(d.q || "تتوقع يكمل؟ 🤔"), W / 2, R[1] + R[3] - 60, { sz: 54, c: "#FFD54A", st: 5 }); } return; }
+    if (Q === "baA") { const e = ease(ph / 1), R = lerp(RB, RA, ease(ph / .7)); frame(R, 1, e > .98 ? "rgba(46,212,122,.55)" : null); shot(iB, cB, R, 1.1 - .1 * e, .55, .55, 1);
+      const wx = R[0] + R[2] * e; g.save(); rr(g, R[0], R[1], R[2], R[3], 22); g.clip(); g.beginPath(); g.rect(R[0], R[1], wx - R[0], R[3]); g.clip(); shot(iA, cA, R, 1, .5, .5, 1); g.restore();
+      if (e < 1) { g.save(); g.globalAlpha = a; g.fillStyle = "#FFD54A"; g.shadowColor = "#FFD54A"; g.shadowBlur = 30; g.fillRect(wx - 4, R[1] - 6, 8, R[3] + 12); g.restore(); }
+      pill("✅ بعد " + hrs, W / 2, R[1] - 52, 36, "rgba(46,212,122,.95)", "#08281a", ease((ph - .8) / .4));
+      const ks = back((ph - 1.05) / .45); if (ks > 0) { const sc = 1 + (1 - Math.min(1, ks)) * 1.4; g.save(); g.translate(R[0] + R[2] - 170, R[1] + 95); g.scale(sc, sc); pill("✅ نجحت", 0, 0, 58, "rgba(46,212,122,.95)", "#08281a", Math.min(1, ks), -.12); g.restore(); } return; }
+    if (Q === "baW") { const e = ease(ph / .6), Rs = fit(cA, 640, 330, Y + 190), R = lerp(RA, Rs, e); frame(R, 1, "rgba(46,212,122,.45)"); shot(iA, cA, R, 1, .5, .5, 1);
+      txt(g, "شنو صار؟", W / 2 + 330, Y + 412, { sz: 54, c: "#7CF0B0", al: "right", st: 4 });
+      (d.what || []).slice(0, 2).forEach((s, i) => { const yy = Y + 500 + i * 112, ap = ease((ph - .5 - i * .45) / .4); if (ap <= 0) return; g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 70, 0); rr(g, X + 10, yy - 46, PW - 20, 92, 26); g.fillStyle = "rgba(20,24,72,.92)"; g.fill(); g.strokeStyle = "rgba(124,240,176,.45)"; g.lineWidth = 2; g.stroke();
+        g.beginPath(); g.arc(X + PW - 45, yy, 11, 0, 7); g.fillStyle = "#F2B705"; g.fill(); g.restore(); let sz = 40; const s2 = eSafe(s); g.font = "800 " + sz + "px " + FONT; while (sz > 30 && g.measureText(s2).width > PW - 130) { sz -= 2; g.font = "800 " + sz + "px " + FONT; } const ls = wrap(g, s2, PW - 130, sz, 800); g.save(); g.globalAlpha = a * ap; txt(g, ls[0] + (ls.length > 1 ? "…" : ""), X + PW - 75 + (1 - ap) * 70, yy, { sz, al: "right" }); g.restore(); }); return; }
+    if (Q === "baL") { card(g, X, Y + 40, PW, 650, a, "rgba(255,213,74,.4)"); txt(g, "🎓", W / 2, Y + 150, { sz: 100 }); txt(g, "الدرس", W / 2, Y + 265, { sz: 60, c: "#FFD54A", st: 4 });
+      const ls = wrap(g, eSafe(d.lesson || ""), PW - 140, 58, 800).slice(0, 2); ls.forEach((l, i) => { const ap = ease((ph - .25 - i * .3) / .4); g.save(); g.globalAlpha = a * ap; txt(g, l, W / 2, Y + 375 + i * 76, { sz: 58, w: 800 }); g.restore(); });
+      if (d.tip) { const tp = wrap(g, "💡 " + eSafe(d.tip), PW - 150, 36, 600).slice(0, 3), ap = ease((ph - 1) / .5); g.save(); g.globalAlpha = a * ap; tp.forEach((l, i) => txt(g, l, W / 2, Y + 375 + ls.length * 76 + 40 + i * 50, { sz: 36, w: 600, c: "#AEB3E0" })); g.restore(); } return; }
+    if (Q === "baC") { card(g, X, Y + 30, PW, 700, a, d.cta === "ig" ? "rgba(225,48,108,.55)" : "rgba(255,213,74,.5)"); const bob = Math.sin(t * 6) * 8, k = back((ph - .2) / .5);
+      if (d.cta === "ig") { txt(g, "💬", W / 2, Y + 140, { sz: 100 }); g.save(); g.translate(W / 2, Y + 285); g.scale(Math.max(0, k), Math.max(0, k)); pill("اكتب «ذهب» بالتعليقات", 0, bob, 60, "#F2B705", "#10131f"); g.restore();
+        txt(g, "📩 ونرسلك درس اليوم بالخاص", W / 2, Y + 420, { sz: 50, w: 800, c: "#fff" }); txt(g, "🔁 ننشر كل فكرة وقت تتكوّن… ونرجع بالنتيجة", W / 2, Y + 520, { sz: 34, w: 600, c: "#AEB3E0" }); }
+      else { txt(g, "🤔", W / 2, Y + 140, { sz: 100 }); txt(g, "شنو تتوقع بالفكرة القادمة؟", W / 2, Y + 275, { sz: 58, c: "#FFD54A", st: 5 }); g.save(); g.translate(W / 2, Y + 400); g.scale(Math.max(0, k), Math.max(0, k)); pill("👇 اكتب بالتعليقات", 0, bob, 54, "#F2B705", "#10131f"); g.restore();
+        txt(g, "➕ تابعنا علشان تلحق القادمة", W / 2, Y + 520, { sz: 38, w: 700, c: "#FFF3C4" }); }
+      txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي مو توصية", W / 2, Y + 615, { sz: 27, w: 600, c: "#8a8fb8", sh: false }); txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 665, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; }
+    DISC(); }
   function prPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, sp = d.stats || {}, ph = t - st;
     const pill = (s, cx, cy, sz, bg, fg, ap) => { g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s).width + sz * 1.6; rr(g, cx - bw / 2, cy - sz * .95, bw, sz * 1.9, sz * .95); g.fillStyle = bg; g.fill(); g.restore(); g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); txt(g, s, cx, cy + 2, { sz, c: fg, sh: false }); g.restore(); };
     const AI = () => txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false });
@@ -340,7 +393,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = S.intro ? ease((t - (S.intro.end - .5)) / .5) : ease(t / .6);   /* 🖼️ مع الغلاف: الهيدر يطلع بعده */ g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "ba" ? "🔁 قبل وبعد · فكرة حقيقية" + (S.data.date ? " · " + S.data.date : "") : S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 228, SX = 852, SC = 1.32;
@@ -417,6 +470,7 @@
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^pr[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);
+    if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
       txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 620, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); }
@@ -648,5 +702,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, promo, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, promo, ba, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
