@@ -527,14 +527,35 @@
     g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 2); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
   //--- 🪑 v15.71 (جاسم 10 ديسمبر «حلو الفيديو بس خل الكراسي ثابتة ونفس الطريقة الجديدة»): نفس قعدة اللايف الملفوفة (مقاطع Kling · h3/<k>_v_a_*)
   //    الكرسي نفسه بكل اللوحات (محاذاة الرجول ±1px) ← ما يتبدل بين «جنب» و«للكاميرا» · يسمع = a_idle · يتكلم لربعه = a_talk · للمتابعين = a_tcam · بدون زوم على اللي يتكلم · ANG_ON = false يرجّع القديم
-  const ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12] }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
+  const ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
   const angReady = () => !!(ANG_ON && ["m", "s"].every(k => Object.keys(AGM).every(n => IMG["a_" + k + "_" + n])));
-  function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const N = AGM[n][0]; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
+  function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const N = (AGN[k] && AGN[k][n]) || AGM[n][0]; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
     g.save(); g.imageSmoothingQuality = "high"; g.globalAlpha = Math.min(1, al); g.drawImage(im, (f % 10) * 400, Math.floor(f / 10) * 400, 400, 400, cx - 200 * sc, GY + 2 - AB[k] * sc, 400 * sc, 400 * sc); g.restore(); }
-  function angChar(g, k, cx, t) { const i = segAt(t), sg = i >= 0 ? S.segs[i] : null, off = k === "m" ? 0 : 3.7;
-    angFr(g, k, "idle", Math.floor((t + off) * 8), cx, 1);
-    if (sg && sg.who === k && sg.say && t >= sg.t0 && t <= sg.t1) { const n = gzT(k, i) >= 1 ? "tcam" : "talk", w = Math.min(1, (t - sg.t0) / .3, (sg.t1 - t) / .3);
-      angFr(g, k, n, Math.floor((t - sg.t0) * 12), cx, w); } }
+  //    🎥 v15.72 (جاسم «لفة الراس… جنه شخص عادي يلف ويرد · بروفيشنال»): يكلم المتابعين = يلف راسه (tin · يبدي قبل كلامه بـ 0.6 ث) ← يكلم الكاميرا (cam) ← بعد ما يخلص يرجع لربعه (tout)
+  //    جملتين ورا بعض للكاميرا = بدون لفة بينهم · يكلم ربعه = a_talk · الذوبان بين المقاطع بالخلط الصحيح (lighter على طبقة) ← الكرسي ما يشف ولا تطلع إيدين دبل
+  const angCam = (k, i) => gzT(k, i) >= 1 && !!IMG["a_" + k + "_cam"];
+  //    خطة لكل واحد (تنحسب مرة): «كلام لربعه» أو «فترة الكاميرا» (لفة ← يكلم الكاميرا ← لفة رجوع) · الجمل ورا بعض للكاميرا = فترة وحدة
+  //    السكوت والكلام للكاميرا = ذهاب وعودة (ping-pong) ← كل فترة تبدي وتخلص بنفس القعدة ← اللفة تبدي وتخلص بدون ظل
+  function angPlan(k) { const P = S._ag || (S._ag = {}); if (P[k]) return P[k]; const sg = []; S.segs.forEach((s, i) => { if (s.who === k && s.say) sg.push([s, i]); });
+    const NI = AGN[k].tin / 24, NO = AGN[k].tout / 24, ev = [];
+    for (let q = 0; q < sg.length; q++) { const [s, i] = sg[q], pe = ev[ev.length - 1], lo = pe ? pe.b : 0;
+      if (!angCam(k, i)) { ev.push({ ty: "talk", a: Math.max(lo, s.t0), b: s.t1 }); continue; }
+      let r = q; while (r + 1 < sg.length && angCam(k, sg[r + 1][1]) && sg[r + 1][0].t0 - sg[r][0].t1 < 1.2) r++;
+      const a = Math.max(lo, s.t0 - Math.min(NI, .6)), a1 = a + NI, b0 = Math.max(a1 + .4, sg[r][0].t1); ev.push({ ty: "cam", a, a1, b0, b: b0 + NO }); q = r; }
+    return P[k] = ev; }
+  function angPP(u, D, n, fps) { const L = n / fps, full = Math.floor(D / L); let f; if (u < full * L) f = (u % L) * fps; else { const v = u - full * L, r = D - full * L; f = (v < r / 2 ? v : r - v) * fps; } return Math.max(0, Math.min(n - 1, Math.floor(f))); }
+  function angLayers(k, t) { const E = angPlan(k), cl = v => v < 0 ? 0 : v > 1 ? 1 : v, off = k === "m" ? 0 : 3.7;
+    for (let q = 0; q < E.length; q++) { const e = E[q]; if (t < e.a || t > e.b) continue;
+      if (e.ty === "talk") return [["talk", Math.floor((t - e.a) * 12), cl(Math.min((t - e.a) / .3, (e.b - t) / .3))]];
+      if (t < e.a1) return [["tin", Math.floor((t - e.a) * 24), 1]];
+      const cf = u => angPP(u, e.b0 - e.a1, 100, 10);
+      if (t <= e.b0) return [["cam", cf(t - e.a1), 1]];   // tin يخلص بـ cam:0 (مورف) ← بدون ذوبان
+      return [["tout", Math.floor((t - e.b0) * 24), 1]]; }   // tout يبدي من cam:0
+    let A = 0, B = S.dur || 999; E.forEach(e => { if (e.b <= t) A = Math.max(A, e.b); if (e.a > t) B = Math.min(B, e.a); });   // فترة السكوت: تبدي وتخلص بالقعدة
+    return [["idle", angPP(t - A + (A === 0 ? off : 0), B - A + (A === 0 ? off : 0), 80, 8), 1]]; }
+  function angMix(g, k, cx, L) { L = L.filter(x => x[2] > .002); if (!L.length) return; if (L.length === 1) return angFr(g, k, L[0][0], L[0][1], cx, 1);
+    const tot = L.reduce((a, x) => a + x[2], 0), C = LYR(), c = C.g; c.clearRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; L.forEach(x => angFr(c, k, x[0], x[1], cx, x[2] / tot)); c.globalCompositeOperation = "source-over"; g.drawImage(C, 0, 0); }
+  function angChar(g, k, cx, t) { const O = angLayers(k, t), w = O.reduce((a, x) => a + x[2], 0); angMix(g, k, cx, w >= .999 ? O : [["idle", 0, 1 - w], ...O]); }   /* بين المقاطع: القعدة (فريم 0 من السكوت) */
   const visReady = () => !!(VIS_ON && VISM.m && VISM.s && IMG.v_m_base && IMG.v_s_base && IMG.v_m_mouth && IMG.v_s_mouth);
   function chip(g, s, x, y, c) { g.save(); g.font = "800 30px " + FONT; const w = g.measureText(s).width + 44; rr(g, x - w / 2, y - 24, w, 48, 24); g.fillStyle = c || "rgba(10,12,40,.85)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); txt(g, s, x, y + 1, { sz: 30, sh: false }); }
   function lipDraw(g, t, seg) { const d = S.data || {}, lay = d.layout || "close";
