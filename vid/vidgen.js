@@ -356,7 +356,7 @@
       else if (visReady()) visChar(g, "s", SX, SC * 1.035, true, t, seg); else spr(g, "s_sitface", talkF("s", t), SX, GY, SC * 1.035, true); };
     //--- 🎬 v15.62 (جاسم «يشوفون الكامره ويدون يشوفون بعض… نفس استديو»): FRONT_ON = الكل للكاميرا · GAZE_ON = مختلط (للمتابعين ← الكاميرا · لربعه ← يطالعون بعض) بلفّة ناعمة
     const spM = !!(seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0), spS = pose === "point" || pose === "clap";
-    [["m", MX, sideM], ["s", SX, sideS]].forEach(([k, X, side]) => { if (angReady() && !(k === "m" ? spM : spS)) return angChar(g, k, X, t);   /* 🪑 v15.71 */ const a = FRONT_ON ? (frontReady() ? 1 : 0) : gzAmt(k, t);
+    [["m", MX, sideM], ["s", SX, sideS]].forEach(([k, X, side]) => { if (angReady() && OLD_POSE !== true) return angChar(g, k, X, t);   /* 🪑 v15.71 · v15.73 (جاسم «نعتمدها حق كل الفيديوات والمقاطع»): حتى الاحتفال والعصا والتصفيق بالقعدة الملفوفة — OLD_POSE = true يرجّع الوقفات القديمة */ const a = FRONT_ON ? (frontReady() ? 1 : 0) : gzAmt(k, t);
       if (a <= 0) return side(); if (a >= 1) return frontChar(g, k, X, t, seg);
       const L = LYR(); L.g.clearRect(0, 0, W, H); const g0 = g; g = L.g; side(); g = g0; g.save(); g.globalAlpha = 1 - a; g.drawImage(L, 0, 0); g.restore();
       L.g.clearRect(0, 0, W, H); frontChar(L.g, k, X, t, seg); g.save(); g.globalAlpha = a; g.drawImage(L, 0, 0); g.restore(); });
@@ -527,7 +527,7 @@
     g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 2); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
   //--- 🪑 v15.71 (جاسم 10 ديسمبر «حلو الفيديو بس خل الكراسي ثابتة ونفس الطريقة الجديدة»): نفس قعدة اللايف الملفوفة (مقاطع Kling · h3/<k>_v_a_*)
   //    الكرسي نفسه بكل اللوحات (محاذاة الرجول ±1px) ← ما يتبدل بين «جنب» و«للكاميرا» · يسمع = a_idle · يتكلم لربعه = a_talk · للمتابعين = a_tcam · بدون زوم على اللي يتكلم · ANG_ON = false يرجّع القديم
-  const ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
+  const OLD_POSE = false, ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
   const angReady = () => !!(ANG_ON && ["m", "s"].every(k => Object.keys(AGM).every(n => IMG["a_" + k + "_" + n])));
   function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const N = (AGN[k] && AGN[k][n]) || AGM[n][0]; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
     g.save(); g.imageSmoothingQuality = "high"; g.globalAlpha = Math.min(1, al); g.drawImage(im, (f % 10) * 400, Math.floor(f / 10) * 400, 400, 400, cx - 200 * sc, GY + 2 - AB[k] * sc, 400 * sc, 400 * sc); g.restore(); }
