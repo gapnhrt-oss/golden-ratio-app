@@ -614,7 +614,7 @@
       if (zH > 0) { g.save(); g.translate(W / 2, GY - 420); g.scale(1 + zH, 1 + zH); g.translate(-W / 2, -(GY - 420)); } if (zk > 0) { g.save(); g.translate(zx, GY - 260); g.scale(1 + zk, 1 + zk); g.translate(-zx, -(GY - 260)); }
       const zI = S.intro && t < S.intro.end ? .07 * (1 - ease((t - .55) / (S.intro.end - .55))) : 0; if (zI > 0) { g.save(); g.translate(W / 2, GY - 300); g.scale(1 + zI, 1 + zI); g.translate(-W / 2, -(GY - 300)); }
       majlis(g, t, seg); if (zI > 0) g.restore(); if (zk > 0) g.restore(); if (zH > 0) g.restore(); rxB(g, t, seg); if (S.intro && t < S.intro.end) introCard(g, t); } if (!(o && o.nosub)) subtitle(g, t, seg);
-    const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 && !S.intro ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }   /* 🖼️ أول فريم = الغلاف (بدون سواد) */
+    const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }   /* 🖼️ أول فريم = الغلاف · v15.75: ولا فيديو يبدأ أسود (صورة الريلز بانستقرام) */
   //--- الصوت (موسيقى + مؤثرات) — OfflineAudioContext ← WAV
   function sched(ac, out, dur) { const bpm = 92, beat = 60 / bpm, CH = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
     const m = ac.createGain(); m.gain.value = .32; m.connect(out); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(m);
