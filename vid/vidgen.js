@@ -21,7 +21,7 @@
   const ld = n => !HQ[n] ? ld0(n) : new Promise(r => { const i = new Image(); i.onload = () => { IMG[n] = i; IMGK[n] = 2; r(i); }; i.onerror = () => ld0(n).then(r); i.src = BASE + "vid/hq/" + n + ".webp?v=1"; });
   let ready = null;
   const load = () => ready || (ready = (async () => {
-    await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy", "p_cupt", "p_cupt2"].map(ld));
+    await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy", "p_cupt", "p_cupt2", "p_tbl2", "p_ipad2"].map(ld));
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
     try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
@@ -418,7 +418,16 @@
     //--- الفم والعيون (لوحة *_sitface: 0 عادي · 1 A · 2 E · 3 O · 4 نص رمشة · 5 رمشة · 6 أسنان خفيفة) — يرمشون كل ~4 ثواني
     const talkF = (k, tt) => { if (sp === k && seg && seg.lip) { const j = Math.floor((tt - seg.t0 - .12) * 30); if (j >= 0 && j < seg.lip.mo.length) return seg.lip.mo[j]; }
       else if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1 - .25) return [6, 1, 2, 1, 3, 6, 2, 0][Math.floor(tt * 9) % 8]; const c = Math.floor(tt * 10) % 41 - (k === "m" ? 5 : 26); return c === 0 || c === 2 ? 4 : c === 1 ? 5 : 0; };
-    pimg(g, "p_tbl_dg", W / 2, GY + 2, angReady() && OLD_POSE !== true ? 180 : 212);
+    //--- 🪙 v16.01 (جاسم 11 ديسمبر «2 افضل وحده… ايبادين موجودين بشكل مرتب محطوين للشرح» ← «طبق 1 و 2»): طاولة كبيرة (الدلة + فنجانين) + آيبادين على ستاند (مردوف يسار · سبيچه يمين)
+    //    + آيباد اللي يتكلم: هالة ذهبية وراه + شاشته تنور (تدخل وتطلع بربع ثانية + نبض خفيف) · الفكرة 3 (من الآيباد للشارت) بعدين
+    if (angReady() && OLD_POSE !== true) { pimg(g, "p_tbl2", W / 2, GY + 2, TBLW);
+      [["m", -1, "p_ipad"], ["s", 1, "p_ipad2"]].forEach(([k, d, im]) => { const x = W / 2 + d * IPX, y = GY - IPY, cy = y - IPW * .38;
+        const a = sp === k && seg && seg.t1 > seg.t0 ? Math.max(0, Math.min(1, (t - seg.t0) / .25, (seg.t1 - t) / .25)) * (.85 + .15 * Math.sin(t * 4.5)) : 0;
+        if (a > 0) { g.save(); const gr = g.createRadialGradient(x, cy, 4, x, cy, IPW * .95); gr.addColorStop(0, "rgba(255,210,80," + (.75 * a).toFixed(3) + ")"); gr.addColorStop(.5, "rgba(255,200,60," + (.32 * a).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,200,60,0)");
+          g.fillStyle = gr; g.fillRect(x - IPW, cy - IPW, IPW * 2, IPW * 2); g.restore(); }   // هالة ذهبية ورا آيباد اللي يتكلم
+        pimg(g, im, x, y, IPW);
+        if (a > 0) { g.save(); g.globalCompositeOperation = "lighter"; pimg(g, im, x, y, IPW, 0, .38 * a); g.restore(); } }); }   // والشاشة نفسها تنور
+    else pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
     //--- مردوف (قاعد أو يحتفل)
     const sideM = () => { if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
       else if (visReady()) visChar(g, "m", MX, SC, false, t, seg); else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false); };   //--- 👄 v14.76 الوجه الجديد
@@ -432,8 +441,8 @@
       if (a <= 0) return side(); if (a >= 1) return frontChar(g, k, X, t, seg);
       const L = LYR(); L.g.clearRect(0, 0, W, H); const g0 = g; g = L.g; side(); g = g0; g.save(); g.globalAlpha = 1 - a; g.drawImage(L, 0, 0); g.restore();
       L.g.clearRect(0, 0, W, H); frontChar(L.g, k, X, t, seg); g.save(); g.globalAlpha = a; g.drawImage(L, 0, 0); g.restore(); });
-    //--- ☕ v15.97 (جاسم 11 ديسمبر «اعتمد هذي وضيف طاولتين القهوه»): القعدة الملفوفة + طاولة فنجان صغيرة جنب كل كرسي (من طاولة *_sitface) قدّام الكراسي
-    if (angReady() && OLD_POSE !== true) { pimg(g, "p_cupt", W / 2 - CUPX, GY + CUPB, CUPW); pimg(g, "p_cupt2", W / 2 + CUPX, GY + CUPB, CUPW); }
+    //--- ☕ v15.97 طاولتين الفنجان الصغار ← v16.01 انشالوا (الفناجين صارت على الطاولة الكبيرة) · CUPS_ON = true يرجعهم
+    if (CUPS_ON && angReady() && OLD_POSE !== true) { pimg(g, "p_cupt", W / 2 - CUPX, GY + CUPB, CUPW); pimg(g, "p_cupt2", W / 2 + CUPX, GY + CUPB, CUPW); }
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; const cy = frontReady() ? GY - 568 : GY - 560; rr(g, x - w / 2, cy, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, cy + 25, { sz: 30, sh: false }); g.restore(); }); }
   function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
@@ -602,6 +611,7 @@
     g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 2); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
   //--- 🪑 v15.71 (جاسم 10 ديسمبر «حلو الفيديو بس خل الكراسي ثابتة ونفس الطريقة الجديدة»): نفس قعدة اللايف الملفوفة (مقاطع Kling · h3/<k>_v_a_*)
   //    الكرسي نفسه بكل اللوحات (محاذاة الرجول ±1px) ← ما يتبدل بين «جنب» و«للكاميرا» · يسمع = a_idle · يتكلم لربعه = a_talk · للمتابعين = a_tcam · بدون زوم على اللي يتكلم · ANG_ON = false يرجّع القديم
+  const CUPS_ON = false, TBLW = 300, IPX = 100, IPY = 150, IPW = 78;   //--- 🪙 v16.01 الطاولة الكبيرة والآيبادين
   const CUPX = 146, CUPB = 6, CUPW = 76;   //--- ☕ v15.97 طاولتين القهوة: البعد عن النص · تحت/فوق الأرض · العرض
   const OLD_POSE = false, ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
   const angReady = () => !!(ANG_ON && ["m", "s"].every(k => Object.keys(AGM).every(n => IMG["a_" + k + "_" + n])));
