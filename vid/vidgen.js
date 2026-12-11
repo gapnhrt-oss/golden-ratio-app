@@ -27,7 +27,8 @@
     try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
     try { FRM = FRONT_ON || GAZE_ON ? await (await fetch(BASE + "vid/vis2/meta.json?v=2")).json() : {}; } catch (_) { FRM = {}; }   /* 🎥 v15.59 القعدة اللي تجابل الكاميرا */
     await Promise.all(["m", "s"].flatMap(k => ["base", "mouth", "eyes"].map(n => li("v_" + k + "_" + n, "vid/vis/" + k + "_" + n + ".webp?v=2"))));
-    if (ANG_ON) await Promise.all(["m", "s"].flatMap(k => Object.keys(AGM).map(n => li("a_" + k + "_" + n, "h3/" + k + "_v_a_" + n + ".webp?v=1"))));   /* 🪑 v15.71 القعدة الملفوفة */
+    if (ANG_ON) await Promise.all(["m", "s"].flatMap(k => Object.keys(AGM).map(n => li("a_" + k + "_" + n, "h3/" + k + "_v_a_" + n + ".webp?v=1"))));
+    if (ANG_ON && IP_ON) { try { AIPQ = await (await fetch(BASE + "h3/a_ipad_q.json?v=1")).json(); } catch (_) { AIPQ = {}; } if (AIPQ.m) await Promise.all(["m", "s"].flatMap(k => ["take", "explain"].map(n => li("a_" + k + "_" + n, "h3/" + k + "_v_a_" + n + ".webp?v=1")))); }   /* 📱 v16.02 يشيل الآيباد ويشرح */   /* 🪑 v15.71 القعدة الملفوفة */
     if (FRM.m) await Promise.all(["m", "s"].flatMap(k => ["body", "mouth", "eyes"].map(n => li("f_" + k + "_" + n, "vid/vis2/" + k + "_" + n + ".webp?v=1"))));   /* 👄 v14.76 وجوه الفم الجديدة */
     await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
     try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
@@ -421,11 +422,11 @@
     //--- 🪙 v16.01 (جاسم 11 ديسمبر «2 افضل وحده… ايبادين موجودين بشكل مرتب محطوين للشرح» ← «طبق 1 و 2»): طاولة كبيرة (الدلة + فنجانين) + آيبادين على ستاند (مردوف يسار · سبيچه يمين)
     //    + آيباد اللي يتكلم: هالة ذهبية وراه + شاشته تنور (تدخل وتطلع بربع ثانية + نبض خفيف) · الفكرة 3 (من الآيباد للشارت) بعدين
     if (angReady() && OLD_POSE !== true) { pimg(g, "p_tbl2", W / 2, GY + 2, TBLW);
-      [["m", -1, "p_ipad"], ["s", 1, "p_ipad2"]].forEach(([k, d, im]) => { const x = W / 2 + d * IPX, y = GY - IPY, cy = y - IPW * .38;
-        const a = sp === k && seg && seg.t1 > seg.t0 ? Math.max(0, Math.min(1, (t - seg.t0) / .25, (seg.t1 - t) / .25)) * (.85 + .15 * Math.sin(t * 4.5)) : 0;
+      [["m", -1, "p_ipad"], ["s", 1, "p_ipad2"]].forEach(([k, d, im]) => { const x = W / 2 + d * IPX, y = GY - IPY, cy = y - IPW * .38, ta = ipTblA(k, t); if (ta <= 0) return;
+        const a = ta * (sp === k && seg && seg.t1 > seg.t0 ? Math.max(0, Math.min(1, (t - seg.t0) / .25, (seg.t1 - t) / .25)) * (.85 + .15 * Math.sin(t * 4.5)) : 0);
         if (a > 0) { g.save(); const gr = g.createRadialGradient(x, cy, 4, x, cy, IPW * .95); gr.addColorStop(0, "rgba(255,210,80," + (.75 * a).toFixed(3) + ")"); gr.addColorStop(.5, "rgba(255,200,60," + (.32 * a).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,200,60,0)");
           g.fillStyle = gr; g.fillRect(x - IPW, cy - IPW, IPW * 2, IPW * 2); g.restore(); }   // هالة ذهبية ورا آيباد اللي يتكلم
-        pimg(g, im, x, y, IPW);
+        pimg(g, im, x, y, IPW, 0, ta);
         if (a > 0) { g.save(); g.globalCompositeOperation = "lighter"; pimg(g, im, x, y, IPW, 0, .38 * a); g.restore(); } }); }   // والشاشة نفسها تنور
     else pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
     //--- مردوف (قاعد أو يحتفل)
@@ -615,18 +616,32 @@
   const CUPX = 146, CUPB = 6, CUPW = 76;   //--- ☕ v15.97 طاولتين القهوة: البعد عن النص · تحت/فوق الأرض · العرض
   const OLD_POSE = false, ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
   const angReady = () => !!(ANG_ON && ["m", "s"].every(k => Object.keys(AGM).every(n => IMG["a_" + k + "_" + n])));
-  function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const N = (AGN[k] && AGN[k][n]) || AGM[n][0]; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
-    g.save(); g.imageSmoothingQuality = "high"; g.globalAlpha = Math.min(1, al); g.drawImage(im, (f % 10) * 400, Math.floor(f / 10) * 400, 400, 400, cx - 200 * sc, GY + 2 - AB[k] * sc, 400 * sc, 400 * sc); g.restore(); }
+  //--- 📱 v16.02 (جاسم 11 ديسمبر «يشيلون الايباد بيدهم ويشوفون الايباد ويشرحون ويشوفون الكامره والايباد… ويعرض بالشاشه الشرح»): مقاطع Kling (الدفعة 3)
+  //    take = يشيل الآيباد من الطاولة (بالعكس = يرجّعه) · explain = يطالع الآيباد ← الكاميرا ← يأشر (ذهاب وعودة) · الشاشة الخضرا شفافة + 4 زوايا لكل فريم (h3/a_ipad_q.json) ← اللوحة اللي فوق تنعرض عليها
+  //    مرة (أو مرتين لو الفيديو طويل) لكل واحد: أطول مجموعة جمل ورا بعض (مو الغلاف ولا الختام) · آيباد الطاولة اللي بجهته يختفي لحظة ما يمسكه ويرجع لما يحطه · IP_ON = false يطفيها
+  const IP_ON = true, AIP = { m: { take: [71, 480], explain: [91, 400] }, s: { take: [27, 480], explain: [75, 400] } }, IPF = { m: 22, s: 12 }, IPG = { m: 9, s: 10 }, ERV = { m: 1, s: 0 }, IPK = { ba: 1, ana: 1, ep: 1, epa: 1 }; let AIPQ = {};
+  const ipReady = k => !!(IP_ON && AIPQ[k] && IMG["a_" + k + "_take"] && IMG["a_" + k + "_explain"]);
+  function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const M = AIP[k] && AIP[k][n], N = M ? M[0] : (AGN[k] && AGN[k][n]) || AGM[n][0], CW = M ? M[1] : 400; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
+    g.save(); g.imageSmoothingQuality = "high"; g.globalAlpha = Math.min(1, al); g.drawImage(im, (f % 10) * CW, Math.floor(f / 10) * 400, CW, 400, cx - CW / 2 * sc, GY + 2 - AB[k] * sc, CW * sc, 400 * sc); g.restore(); }
+  //    مجموعات الآيباد: جمل نفس الشخص ورا بعض (بدون كلام الثاني بينهم) · تبدي بعد الغلاف · تنقص عند الختام/الوقفات
+  function ipBlocks(k) { if (!ipReady(k) || !IPK[S.kind]) return []; const R = [], I0 = S.intro ? S.intro.end + .3 : 0, bad = s => !!(s.pose || s.rx === "cheer" || /^(out|cta|cover|champ|tp)$/.test(s.p || ""));
+    let cur = null; S.segs.forEach((s, i) => { if (!s.who || !s.say) return; if (s.who !== k) { cur = null; return; }
+      if (s.t0 < I0 || bad(s)) { cur = null; if (bad(s)) cur = { dead: 1 }; return; } if (cur && cur.dead) return; if (!cur) R.push(cur = { i0: i, i1: i, t0: s.t0, t1: s.t1 }); else { cur.i1 = i; cur.t1 = s.t1; } });
+    const ok = R.filter(b => b.t1 - b.t0 >= 3.5).sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0)).slice(0, (S.dur || 0) > 45 ? 2 : 1); return ok.sort((a, b) => a.t0 - b.t0); }
   //    🎥 v15.72 (جاسم «لفة الراس… جنه شخص عادي يلف ويرد · بروفيشنال»): يكلم المتابعين = يلف راسه (tin · يبدي قبل كلامه بـ 0.6 ث) ← يكلم الكاميرا (cam) ← بعد ما يخلص يرجع لربعه (tout)
   //    جملتين ورا بعض للكاميرا = بدون لفة بينهم · يكلم ربعه = a_talk · الذوبان بين المقاطع بالخلط الصحيح (lighter على طبقة) ← الكرسي ما يشف ولا تطلع إيدين دبل
   const angCam = (k, i) => gzT(k, i) >= 1 && !!IMG["a_" + k + "_cam"];
   //    خطة لكل واحد (تنحسب مرة): «كلام لربعه» أو «فترة الكاميرا» (لفة ← يكلم الكاميرا ← لفة رجوع) · الجمل ورا بعض للكاميرا = فترة وحدة
   //    السكوت والكلام للكاميرا = ذهاب وعودة (ping-pong) ← كل فترة تبدي وتخلص بنفس القعدة ← اللفة تبدي وتخلص بدون ظل
   function angPlan(k) { const P = S._ag || (S._ag = {}); if (P[k]) return P[k]; const sg = []; S.segs.forEach((s, i) => { if (s.who === k && s.say) sg.push([s, i]); });
-    const NI = AGN[k].tin / 24, NO = AGN[k].tout / 24, ev = [];
+    const NI = AGN[k].tin / 24, NO = AGN[k].tout / 24, ev = [], IB = ipBlocks(k), TK = ipReady(k) ? AIP[k].take[0] / IPF[k] : 0;
     for (let q = 0; q < sg.length; q++) { const [s, i] = sg[q], pe = ev[ev.length - 1], lo = pe ? pe.b : 0;
+      const ib = IB.find(b => i >= b.i0 && i <= b.i1);   // 📱 يشيل الآيباد قبل كلامه بشوي ← يشرح ← يرجّعه بعد ما يخلص (قبل جملته الجاية)
+      if (ib) { let r = q; while (r + 1 < sg.length && sg[r + 1][1] <= ib.i1) r++; const nx = sg[r + 1] ? sg[r + 1][0].t0 : (S.dur || 999);
+        const a = Math.max(lo, s.t0 - .6 * TK, S.intro ? S.intro.end + .1 : 0); let p0 = Math.min(ib.t1 + .1, nx - .3 - TK, (S.dur || 999) - .6 - TK);
+        if (p0 - (a + TK) >= .8) { ev.push({ ty: "ipad", a, a1: a + TK, b0: p0, b: p0 + TK }); q = r; continue; } }
       if (!angCam(k, i)) { ev.push({ ty: "talk", a: Math.max(lo, s.t0), b: s.t1 }); continue; }
-      let r = q; while (r + 1 < sg.length && angCam(k, sg[r + 1][1]) && sg[r + 1][0].t0 - sg[r][0].t1 < 1.2) r++;
+      let r = q; while (r + 1 < sg.length && angCam(k, sg[r + 1][1]) && sg[r + 1][0].t0 - sg[r][0].t1 < 1.2 && !IB.some(b => sg[r + 1][1] >= b.i0 && sg[r + 1][1] <= b.i1)) r++;
       const a = Math.max(lo, s.t0 - Math.min(NI, .6)), a1 = a + NI, b0 = Math.max(a1 + .4, sg[r][0].t1); ev.push({ ty: "cam", a, a1, b0, b: b0 + NO }); q = r; }
     if (S.intro) { const I = S.intro.end, e0 = ev[0]; if (e0 && e0.ty === "cam" && e0.a <= I + 1.2) { e0.a = 0; e0.a1 = 0; e0.hold = I; } else { const b0 = Math.min(I, e0 ? e0.a - NO - .05 : I); if (b0 > .3) ev.unshift({ ty: "cam", a: 0, a1: 0, b0, b: b0 + NO, hold: b0 }); } }   // 🖼️ الغلاف: يطالعون الكاميرا (ثابتين) ← يلتفتون لبعض
     return P[k] = ev; }
@@ -634,6 +649,10 @@
   function angLayers(k, t) { const E = angPlan(k), cl = v => v < 0 ? 0 : v > 1 ? 1 : v, off = k === "m" ? 0 : 3.7;
     for (let q = 0; q < E.length; q++) { const e = E[q]; if (t < e.a || t > e.b) continue;
       if (e.ty === "talk") return [["talk", Math.floor((t - e.a) * 12), cl(Math.min((t - e.a) / .3, (e.b - t) / .3))]];
+      if (e.ty === "ipad") { const nT = AIP[k].take[0], nE = AIP[k].explain[0], X = .2, fx = f => ERV[k] ? nE - 1 - f : f, ef = u => fx(angPP(u, e.b0 - e.a1, nE, 10));   // ERV: مقطع مردوف يبدي من آخره (= نفس آخر فريم من الشيل) ← بدون ظل بالذوبان
+        if (t < e.a1) { const f = Math.min(nT - 1, Math.floor((t - e.a) * IPF[k])), w = cl((t - (e.a1 - X)) / X); return w > 0 ? [["take", f, 1 - w], ["explain", fx(0), w]] : [["take", f, 1]]; }
+        if (t < e.b0) return [["explain", ef(t - e.a1), 1]];
+        const f = Math.max(0, nT - 1 - Math.floor((t - e.b0) * IPF[k])), w = cl((t - e.b0) / X); return w < 1 ? [["explain", ef(e.b0 - e.a1), 1 - w], ["take", f, w]] : [["take", f, 1]]; }
       if (t < e.a1) return [["tin", Math.floor((t - e.a) * 24), 1]];
       if (e.hold && t <= e.hold) return [["cam", 0, 1]];   // الغلاف: صورة الكاميرا ثابتة (الفم مسكّر)
       const c0 = Math.max(e.a1, e.hold || 0), cf = u => angPP(u - (c0 - e.a1), e.b0 - c0, 100, 10);
@@ -643,7 +662,22 @@
     return [["idle", angPP(t - A + (A === 0 ? off : 0), B - A + (A === 0 ? off : 0), 80, 8), 1]]; }
   function angMix(g, k, cx, L) { L = L.filter(x => x[2] > .002); if (!L.length) return; if (L.length === 1) return angFr(g, k, L[0][0], L[0][1], cx, 1);
     const tot = L.reduce((a, x) => a + x[2], 0), C = LYR(), c = C.g; c.clearRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; L.forEach(x => angFr(c, k, x[0], x[1], cx, x[2] / tot)); c.globalCompositeOperation = "source-over"; g.drawImage(C, 0, 0); }
-  function angChar(g, k, cx, t) { const O = angLayers(k, t), w = O.reduce((a, x) => a + x[2], 0); angMix(g, k, cx, w >= .999 ? O : [["idle", 0, 1 - w], ...O]); }   /* بين المقاطع: القعدة (فريم 0 من السكوت) */
+  function angChar(g, k, cx, t) { const O = angLayers(k, t), w = O.reduce((a, x) => a + x[2], 0); ipScreen(g, k, cx, O); angMix(g, k, cx, w >= .999 ? O : [["idle", 0, 1 - w], ...O]); }
+  //    📱 شاشة الآيباد: اللوحة اللي فوق (لقطة من نفس الفريم) مقصوصة على مقاس الشاشة ← مثلثين (affine) على الزوايا الأربع · ورا صورة المذيع (الشاشة فيها شفافة)
+  let IPC = null; const ipSnap = (g, ar) => { if (!IPC) { IPC = document.createElement("canvas"); IPC.width = 640; IPC.height = 640; IPC.g = IPC.getContext("2d"); }
+    const RX = 70, RY = 270, RW = W - 140, RH = 820; let sw = RW, sh = RW / ar; if (sh > RH) { sh = RH; sw = RH * ar; } const w = 560, h = Math.round(w / ar); IPC.width = w; IPC.height = h; IPC.g = IPC.getContext("2d");
+    IPC.g.fillStyle = "#0b0f30"; IPC.g.fillRect(0, 0, w, h); IPC.g.drawImage(g.canvas, RX + (RW - sw) / 2, RY + (RH - sh) / 2, sw, sh, 0, 0, w, h); return IPC; };
+  function ipScreen(g, k, cx, O) { let L = null; O.forEach(x => { if ((x[0] === "take" || x[0] === "explain") && x[2] > .5) L = x; }); if (!L || !AIPQ[k]) return; const Qs = AIPQ[k][L[0]], N = Qs.length, q = Qs[((L[1] % N) + N) % N]; if (!q) return;
+    const sc = FH[k] / AH[k], CW = AIP[k][L[0]][1], ox = cx - CW / 2 * sc, oy = GY + 2 - AB[k] * sc, P = [0, 1, 2, 3].map(j => [ox + q[2 * j] * sc, oy + q[2 * j + 1] * sc]);
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), ar = Math.max(.4, Math.min(2.5, (d(P[0], P[1]) + d(P[3], P[2])) / Math.max(1, d(P[0], P[3]) + d(P[1], P[2])))), src = ipSnap(g, ar), sw = src.width, sh = src.height;
+    const tri = (A, B, C, m) => { g.save(); g.beginPath(); const c0 = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], ex = p => [p[0] + (p[0] - c0[0]) * .04, p[1] + (p[1] - c0[1]) * .04]; [A, B, C].map(ex).forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip(); g.transform(...m); g.drawImage(src, 0, 0); g.restore(); };
+    const [p0, p1, p2, p3] = P; g.save(); g.fillStyle = "#0b0f30"; g.beginPath(); P.forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.restore();
+    tri(p0, p1, p3, [(p1[0] - p0[0]) / sw, (p1[1] - p0[1]) / sw, (p3[0] - p0[0]) / sh, (p3[1] - p0[1]) / sh, p0[0], p0[1]]);
+    tri(p1, p2, p3, [(p2[0] - p3[0]) / sw, (p2[1] - p3[1]) / sw, (p2[0] - p1[0]) / sh, (p2[1] - p1[1]) / sh, p1[0] - p2[0] + p3[0], p1[1] - p2[1] + p3[1]]);
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .08; g.fillStyle = "#FFE7A0"; g.beginPath(); P.forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.restore(); }   // لمعة خفيفة = شاشة شغّالة
+  //    آيباد الطاولة: يختفي من لحظة ما يمسكه (IPG) لين يرجّعه
+  function ipTblA(k, t) { if (!ipReady(k) || !S.segs) return 1; const E = angPlan(k), e = E.find(x => x.ty === "ipad" && t >= x.a && t <= x.b); if (!e) return 1; const nT = AIP[k].take[0];
+    const f = t < e.a1 ? (t - e.a) * IPF[k] : t < e.b0 ? nT : nT - 1 - (t - e.b0) * IPF[k]; return Math.max(0, Math.min(1, (IPG[k] - f) / 2)); }   /* بين المقاطع: القعدة (فريم 0 من السكوت) */
   const visReady = () => !!(VIS_ON && VISM.m && VISM.s && IMG.v_m_base && IMG.v_s_base && IMG.v_m_mouth && IMG.v_s_mouth);
   function chip(g, s, x, y, c) { g.save(); g.font = "800 30px " + FONT; const w = g.measureText(s).width + 44; rr(g, x - w / 2, y - 24, w, 48, 24); g.fillStyle = c || "rgba(10,12,40,.85)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.7)"; g.lineWidth = 2; g.stroke(); g.restore(); txt(g, s, x, y + 1, { sz: 30, sh: false }); }
   function lipDraw(g, t, seg) { const d = S.data || {}, lay = d.layout || "close";
