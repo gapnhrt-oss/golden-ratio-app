@@ -21,7 +21,7 @@
   const ld = n => !HQ[n] ? ld0(n) : new Promise(r => { const i = new Image(); i.onload = () => { IMG[n] = i; IMGK[n] = 2; r(i); }; i.onerror = () => ld0(n).then(r); i.src = BASE + "vid/hq/" + n + ".webp?v=1"; });
   let ready = null;
   const load = () => ready || (ready = (async () => {
-    await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy"].map(ld));
+    await Promise.all(["m_sitface", "s_sitface", "s_point", "s_clap", "m_cheer", "p_tbl_dg", "p_ipad", "p_chair", "p_coins", "p_trophy", "p_cupt", "p_cupt2"].map(ld));
     const lg = new Image(); await new Promise(r => { lg.onload = r; lg.onerror = r; lg.src = BASE + "logo-80.webp"; }); IMG.logo = lg;
     const li = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = BASE + u; });   /* 📩😲 v13.79 الغلاف ووجوه ردّات الفعل */
     try { VISM = await (await fetch(BASE + "vid/vis/meta.json?v=2")).json(); } catch (_) { VISM = {}; }
@@ -413,12 +413,12 @@
     const sub = S.kind === "ba" ? (S.data.items ? "📊 ملخص الأسبوع · قبل وبعد" : "🔁 قبل وبعد · فكرة حقيقية") + (S.data.date ? " · " + S.data.date : "") : S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
-  const GY = 1640, MX = 228, SX = 852, SC = 1.32;
+  const GY = 1640, MX = 205, SX = 875, SC = 1.32;   //--- ☕ v15.97: الكراسي ابعد شوي (228/852 ← 205/875) عشان طاولتين القهوة
   function majlis(g, t, seg) { const sp = seg && seg.who, ph = seg ? t - seg.t0 : 9;
     //--- الفم والعيون (لوحة *_sitface: 0 عادي · 1 A · 2 E · 3 O · 4 نص رمشة · 5 رمشة · 6 أسنان خفيفة) — يرمشون كل ~4 ثواني
     const talkF = (k, tt) => { if (sp === k && seg && seg.lip) { const j = Math.floor((tt - seg.t0 - .12) * 30); if (j >= 0 && j < seg.lip.mo.length) return seg.lip.mo[j]; }
       else if (sp === k && seg && tt >= seg.t0 && tt <= seg.t1 - .25) return [6, 1, 2, 1, 3, 6, 2, 0][Math.floor(tt * 9) % 8]; const c = Math.floor(tt * 10) % 41 - (k === "m" ? 5 : 26); return c === 0 || c === 2 ? 4 : c === 1 ? 5 : 0; };
-    pimg(g, "p_tbl_dg", W / 2, GY + 2, 212);
+    pimg(g, "p_tbl_dg", W / 2, GY + 2, angReady() && OLD_POSE !== true ? 180 : 212);
     //--- مردوف (قاعد أو يحتفل)
     const sideM = () => { if (seg && seg.p === "champ" || S.kind === "tp" && seg && seg.p === "tp" && seg.who === "m" || S.kind === "photo" && S.data.net > 0) { pimg(g, "p_chair", MX - 10, GY + 4, 300); spr(g, "m_cheer", Math.floor(t * 7) % 6, MX + 40, GY, SC * .98, false); }
       else if (visReady()) visChar(g, "m", MX, SC, false, t, seg); else spr(g, "m_sitface", talkF("m", t), MX, GY, SC, false); };   //--- 👄 v14.76 الوجه الجديد
@@ -432,6 +432,8 @@
       if (a <= 0) return side(); if (a >= 1) return frontChar(g, k, X, t, seg);
       const L = LYR(); L.g.clearRect(0, 0, W, H); const g0 = g; g = L.g; side(); g = g0; g.save(); g.globalAlpha = 1 - a; g.drawImage(L, 0, 0); g.restore();
       L.g.clearRect(0, 0, W, H); frontChar(L.g, k, X, t, seg); g.save(); g.globalAlpha = a; g.drawImage(L, 0, 0); g.restore(); });
+    //--- ☕ v15.97 (جاسم 11 ديسمبر «اعتمد هذي وضيف طاولتين القهوه»): القعدة الملفوفة + طاولة فنجان صغيرة جنب كل كرسي (من طاولة *_sitface) قدّام الكراسي
+    if (angReady() && OLD_POSE !== true) { pimg(g, "p_cupt", W / 2 - CUPX, GY + CUPB, CUPW); pimg(g, "p_cupt2", W / 2 + CUPX, GY + CUPB, CUPW); }
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; const cy = frontReady() ? GY - 568 : GY - 560; rr(g, x - w / 2, cy, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, cy + 25, { sz: 30, sh: false }); g.restore(); }); }
   function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
@@ -574,7 +576,7 @@
     return v; }
   //--- 🎥 v15.59 (جاسم 9 ديسمبر «ليش مردوف وسبيچه مايشوفون الكامره لازم يجابلون الشاشه» ← «4 طبق أ و ب» + «ابي الشغل بيرفكت»)
   //    القعدة الجديدة تجابل الكاميرا: vid/vis2/<k>_body · _mouth (12) · _eyes (7) من tools/vid/front — نفس الفم والعيون (visAt) · FRONT_ON = false يرجّع القديم
-  const FRONT_ON = false, GAZE_ON = false;   //--- 🛋️ v15.96 (جاسم 11 ديسمبر «الكراسي كبيره… ضيف الطاولات الي فيهم قهوه… اعتمدهم بكل الفيديوهات · وحتى اشكالهم»): القعدة الجانبية بس (*_sitface: كراسي كبار + طاولة فنجان لكل واحد) — يكلمون بعض بدون لفة للكاميرا ·   //--- ↩️ 21:42 «لا خلهم نفس قبل» · 🎬 v15.62 GAZE_ON = مختلط «يكلمون بعض ويكلمون المتابعين»
+  const FRONT_ON = false, GAZE_ON = true;   //--- ↩️ 21:42 «لا خلهم نفس قبل» · 🎬 v15.62 GAZE_ON = مختلط «يكلمون بعض ويكلمون المتابعين»
   const GZ_CAM = /(يا جماعة|يا شباب|يا حلوين|متابعين|متابعينا|تابعونا|تابعوا|اكتبوا|علّقوا|علقوا|بالتعليقات|التعليقات|لايك|اشترك|الاشتراك|الرابط|البايو|القناة|حيّاكم|حياكم|نورتوا|نورتونا|ادخلوا|ادخل|شاركونا|شاركنا|وريّنا|ورينا|قولوا|خلّوكم|خلوكم|انتبهوا|إنتو|انتو|لكم|عليكم|معاكم|تبي|تبون)/,
     GZ_PAIR = /(شرايك|شرأيك|شنو رايك|شنو رأيك|صح كلامك|مثل ما قلت|معاك حق|معاج حق|يا خوي|يا ختي)/, GZ_RE = /^\s*(إي|اي|ايه|إيه|صح|بالضبط|أكيد|اكيد|لا|هه|والله|طيب|زين|أوكي|اوكي|تمام|عاد|يعني)/,
     GZ_HI = /^\s*(هلا|يا هلا|مرحبا|مرحباً|أهلاً|اهلا|السلام عليكم|مساء الخير|صباح الخير|حيّاكم|حياكم)/, GZ_BYE = /(نشوفكم|مع السلامة|في أمان الله|فمان الله|إلى اللقاء|الى اللقاء|تصبحون على خير)/;
@@ -600,7 +602,8 @@
     g.save(); g.imageSmoothingQuality = "high"; g.translate(cx, GY + 2); g.rotate(v.rot * .35); g.scale(1, br); g.drawImage(c, -w / 2, -h, w, h); g.restore(); return v; }
   //--- 🪑 v15.71 (جاسم 10 ديسمبر «حلو الفيديو بس خل الكراسي ثابتة ونفس الطريقة الجديدة»): نفس قعدة اللايف الملفوفة (مقاطع Kling · h3/<k>_v_a_*)
   //    الكرسي نفسه بكل اللوحات (محاذاة الرجول ±1px) ← ما يتبدل بين «جنب» و«للكاميرا» · يسمع = a_idle · يتكلم لربعه = a_talk · للمتابعين = a_tcam · بدون زوم على اللي يتكلم · ANG_ON = false يرجّع القديم
-  const OLD_POSE = false, ANG_ON = false, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
+  const CUPX = 146, CUPB = 6, CUPW = 76;   //--- ☕ v15.97 طاولتين القهوة: البعد عن النص · تحت/فوق الأرض · العرض
+  const OLD_POSE = false, ANG_ON = true, AGM = { base: [1, 8], idle: [80, 8], talk: [64, 12], tcam: [65, 12], tin: [20, 24], tout: [19, 24], cam: [100, 10] }, AGN = { m: { tin: 27, tout: 26 }, s: { tin: 42, tout: 29 } }, AH = { m: 370, s: 369 }, AB = { m: 394, s: 393 };
   const angReady = () => !!(ANG_ON && ["m", "s"].every(k => Object.keys(AGM).every(n => IMG["a_" + k + "_" + n])));
   function angFr(g, k, n, f, cx, al) { const im = IMG["a_" + k + "_" + n]; if (!im || al <= 0) return; const N = (AGN[k] && AGN[k][n]) || AGM[n][0]; f = ((f % N) + N) % N; const sc = FH[k] / AH[k];
     g.save(); g.imageSmoothingQuality = "high"; g.globalAlpha = Math.min(1, al); g.drawImage(im, (f % 10) * 400, Math.floor(f / 10) * 400, 400, 400, cx - 200 * sc, GY + 2 - AB[k] * sc, 400 * sc, 400 * sc); g.restore(); }
