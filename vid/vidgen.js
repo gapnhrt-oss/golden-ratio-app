@@ -133,7 +133,7 @@
   async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
-    const FX = { prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap" }, RX = { prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
+    const FX = { prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
     const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
       if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     segs.push({ who: "", say: "", p: B.end || "prE", d: 2.6 });
@@ -171,9 +171,9 @@
     if (Q === "baN") { const N = (d0.items || []).length; card(g, X, Y + 120, PW, 480, a, "rgba(255,213,74,.45)"); txt(g, "💡", W / 2, Y + 230, { sz: 96 });
       txt(g, "الفكرة " + ((IT || 0) + 1) + " من " + N, W / 2, Y + 350, { sz: 66, c: "#FFD54A", st: 5 }); txt(g, eSafe(d.name || ""), W / 2, Y + 440, { sz: 48, w: 800 });
       if (d.tB || d.date) txt(g, "📸 نشرناها " + (d.tB || "") + (d.date ? " · " + d.date : ""), W / 2, Y + 525, { sz: 36, w: 600, c: "#AEB3E0" }); return; }
-    if (Q === "baH") { txt(g, "🔁 قبل وبعد", W / 2, Y + 70, { sz: 84, c: "#FFD54A", st: 6 }); txt(g, eSafe(d.name || ""), W / 2, Y + 165, { sz: 46, w: 700, c: "#FFF3C4" });
+    if (Q === "baH") { txt(g, d.cta === "chal" ? "🎯 تحدّى مردوف" : "🔁 قبل وبعد", W / 2, Y + 70, { sz: 84, c: "#FFD54A", st: 6 }); txt(g, eSafe(d.name || ""), W / 2, Y + 165, { sz: 46, w: 700, c: "#FFF3C4" });
       const e1 = back((pi - .15) / .55), e2 = back((pi - .55) / .55), cw = 380, ch = 390, cy = Y + 425;
-      [[iB, cB, W / 2 + 215, .07, e1, "📸 قبل", "#FFD54A", 0], [iA, cA, W / 2 - 215, -.07, e2, "✅ بعد", "#7CF0B0", 1]].forEach(([im, c, cx, rot, e, lb, col, hid]) => { if (e <= 0) return; g.save(); g.translate(cx, cy + (1 - e) * 260); g.rotate(rot * e); g.scale(.6 + .4 * e, .6 + .4 * e);
+      [[iB, cB, W / 2 + 215, .07, e1, "📸 قبل", "#FFD54A", 0], [iA, cA, W / 2 - 215, -.07, e2, d.cta === "chal" ? "❓ بعدها" : "✅ بعد", "#7CF0B0", 1]].forEach(([im, c, cx, rot, e, lb, col, hid]) => { if (e <= 0) return; g.save(); g.translate(cx, cy + (1 - e) * 260); g.rotate(rot * e); g.scale(.6 + .4 * e, .6 + .4 * e);
         const R = [-cw / 2, -ch / 2, cw, ch]; frame(R, 1, hid ? "rgba(46,212,122,.5)" : "rgba(255,213,74,.5)"); const k = Math.max(cw / c[2], ch / c[3]), sw = cw / k, sh2 = ch / k; if (im) { g.save(); g.globalAlpha = a; rr(g, R[0], R[1], cw, ch, 22); g.clip(); if (hid) g.filter = "blur(18px) brightness(.55)"; g.drawImage(im, c[0] + (c[2] - sw) / 2, c[1] + (c[3] - sh2) / 2, sw, sh2, R[0], R[1], cw, ch); g.restore(); }
         if (hid) { const pz = 1 + .08 * Math.sin(t * 6); g.save(); g.scale(pz, pz); txt(g, "؟", 0, 0, { sz: 190, c: "#7CF0B0", st: 8 }); g.restore(); }
         g.restore(); pill(lb, cx, cy + ch / 2 + 52 + (1 - e) * 260, 38, "rgba(16,19,31,.85)", col, Math.min(1, e)); }); return; }
@@ -200,6 +200,8 @@
     if (Q === "baC") { card(g, X, Y + 30, PW, 700, a, d.cta === "ig" || d.cta === "tt2" ? "rgba(225,48,108,.55)" : d.cta === "yt" ? "rgba(255,80,80,.5)" : "rgba(255,213,74,.5)"); const bob = Math.sin(t * 6) * 8, k = back((ph - .2) / .5);
       if (d.cta === "ig") { txt(g, "💬", W / 2, Y + 140, { sz: 100 }); g.save(); g.translate(W / 2, Y + 285); g.scale(Math.max(0, k), Math.max(0, k)); pill("اكتب «ذهب» بالتعليقات", 0, bob, 60, "#F2B705", "#10131f"); g.restore();
         txt(g, "📩 ونرسلك درس اليوم بالخاص", W / 2, Y + 420, { sz: 50, w: 800, c: "#fff" }); txt(g, "🔁 ننشر كل فكرة وقت تتكوّن… ونرجع بالنتيجة", W / 2, Y + 520, { sz: 34, w: 600, c: "#AEB3E0" }); }
+      else if (d.cta === "chal") { txt(g, "🎯", W / 2, Y + 140, { sz: 100 }); txt(g, "شنو صار بعدها؟", W / 2, Y + 270, { sz: 80, c: "#FFD54A", st: 6 }); g.save(); g.translate(W / 2, Y + 395); g.scale(Math.max(0, k), Math.max(0, k)); pill("💬 اكتب توقعك بالتعليقات", 0, bob, 52, "#F2B705", "#10131f"); g.restore();
+        txt(g, "📊 النتيجة كاملة بالموقع — الرابط بالبايو", W / 2, Y + 515, { sz: 40, w: 800, c: "#7CF0B0" }); }   //--- 🎯 v16.04 «تحدّى مردوف» (جاسم 12 ديسمبر)
       else if (d.cta === "tt2") { txt(g, "👀", W / 2, Y + 140, { sz: 100 }); txt(g, "النتيجة؟", W / 2, Y + 270, { sz: 84, c: "#FFD54A", st: 6 }); g.save(); g.translate(W / 2, Y + 395); g.scale(Math.max(0, k), Math.max(0, k)); pill("📸 تنزل اليوم بإنستقرام", 0, bob, 56, "#F2B705", "#10131f"); g.restore();
         txt(g, "🔎 ابحث: GOLDEN RATIO", W / 2, Y + 510, { sz: 42, w: 800, c: "#FFF3C4" }); }
       else if (d.cta === "yt") { txt(g, "🔔", W / 2, Y + 140, { sz: 100 }); txt(g, "حلقة جديدة كل إثنين وخميس", W / 2, Y + 265, { sz: 56, c: "#FFD54A", st: 5 }); g.save(); g.translate(W / 2, Y + 380); g.scale(Math.max(0, k), Math.max(0, k)); pill("📸 إنستقرام · 🎵 تيك توك", 0, bob, 52, "#F2B705", "#10131f"); g.restore();
@@ -218,7 +220,7 @@
       if (gp > .95) txt(g, "؟", x1 + 30, y0 - 20 + Math.sin(t * 5) * 8, { sz: 70, c: "#FFF3C4" }); AI(); return; }
     if (seg.p === "prI") { card(g, X, Y + 40, PW, 700, a); txt(g, "👋", W / 2, Y + 160, { sz: 110 }); txt(g, "مردوف وسبيچه", W / 2, Y + 300, { sz: 92, c: "#FFD54A", st: 6 });
       txt(g, "من قولدن ريشيو", W / 2, Y + 410, { sz: 54, w: 700, c: "#FFF3C4" }); pill("تحليل الذهب بالكويتي 🇰🇼", W / 2, Y + 530, 40, "rgba(242,183,5,.18)", "#FFE38A", ease((ph - .5) / .4)); AI(); return; }
-    if (seg.p === "prF") { card(g, X, Y, PW, 730, a); txt(g, "📲 شنو تلقى بالقناة؟", W / 2, Y + 95, { sz: 56, c: "#FFD54A" });
+    if (seg.p === "prF") { card(g, X, Y, PW, 730, a); txt(g, d.fT || "📲 شنو تلقى بالقناة؟", W / 2, Y + 95, { sz: 56, c: "#FFD54A" });
       [["📊", "تحليل الذهب كل يوم"], ["🌏", "ملخص آسيا ولندن ونيويورك"], ["📚", "دروس سهلة للمبتدئين"], ["🎬", "فيديوهات مردوف وسبيچه"]].forEach(([e, s], i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .45) / .4); if (ap <= 0) return;
         g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 60, 0); rr(g, X + 50, yy - 52, PW - 100, 104, 30); g.fillStyle = "rgba(255,255,255,.07)"; g.fill(); txt(g, s, X + PW - 170, yy, { sz: 46, al: "right" }); txt(g, e, X + PW - 100, yy, { sz: 54 }); g.restore(); }); return; }
     if (seg.p === "prP") { card(g, X, Y + 40, PW, 660, a); txt(g, "📊 تصويت كل يوم", W / 2, Y + 140, { sz: 58, c: "#FFD54A" }); txt(g, "الذهب يسكّر صاعد ولا هابط؟", W / 2, Y + 250, { sz: 56, w: 800 });
@@ -237,6 +239,15 @@
       const k = back((ph - .6) / .5); g.save(); g.translate(W / 2, Y + 515); g.scale(k, k); g.translate(-W / 2, -(Y + 515)); pill("🎁 أسبوع مجاني", W / 2, Y + 515, 56, "#F2B705", "#10131f"); g.restore();
       txt(g, "التداول فيه مخاطرة", W / 2, Y + 640, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; }
     //--- 🏆 v16.04 (جاسم 12 ديسمبر «البوست ابي بس مردوف وسبيچه» · فكرة 6): مسابقة الأسبوع بفيديو — d.end = "ctE" · d.hdr
+    //--- 📌 v16.04 (جاسم 12 ديسمبر «3 طبق»): ريلز مثبتة «من إحنا» و«شلون تستفيد» — abE نهاية · hwA الجدول · hwD «ذهب» بالخاص
+    if (seg.p === "abE") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.45)"); const k = back(ph / .5); g.save(); g.translate(W / 2, Y + 175); g.scale(k, k); g.translate(-W / 2, -(Y + 175)); pill("➕ تابعنا", W / 2, Y + 175, 72, "#F2B705", "#10131f"); g.restore();
+      txt(g, "GOLDEN RATIO", W / 2, Y + 340, { sz: 84, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); txt(g, "📊 النتايج كاملة بالموقع — الرابط بالبايو", W / 2, Y + 470, { sz: 40, w: 700, c: "#7CF0B0" });
+      txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 560, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); AI(); return; }
+    if (seg.p === "hwA") { card(g, X, Y, PW, 730, a); txt(g, "📅 كل يوم عندنا", W / 2, Y + 95, { sz: 58, c: "#FFD54A" });
+      [["☀️", "9 الصبح — برنامج اليوم"], ["📊", "10:30 — تحليل الذهب اليوم"], ["📚", "7 المسا — درس اليوم"], ["🏆", "كل أحد — مسابقة الأسبوع"]].forEach(([e, s2], i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .45) / .4); if (ap <= 0) return;
+        g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 60, 0); rr(g, X + 50, yy - 52, PW - 100, 104, 30); g.fillStyle = "rgba(255,255,255,.07)"; g.fill(); txt(g, s2, X + PW - 170, yy, { sz: 44, al: "right" }); txt(g, e, X + PW - 100, yy, { sz: 54 }); g.restore(); }); return; }
+    if (seg.p === "hwD") { card(g, X, Y + 20, PW, 720, a, "rgba(56,170,240,.45)"); txt(g, "💬", W / 2, Y + 170, { sz: 120 }); txt(g, "اكتب «ذهب»", W / 2, Y + 320, { sz: 92, c: "#FFD54A", st: 6 }); txt(g, "بالتعليقات تحت أي ريل", W / 2, Y + 420, { sz: 48, w: 700 });
+      const k = back((ph - .5) / .5); g.save(); g.translate(W / 2, Y + 540); g.scale(k, k); g.translate(-W / 2, -(Y + 540)); pill("📩 يوصلك درس اليوم بالخاص", W / 2, Y + 540, 50, "#F2B705", "#10131f"); g.restore(); return; }
     if (seg.p === "ctH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.45)"); const k = back((ph - .1) / .5); g.save(); g.translate(W / 2, Y + 190); g.scale(k, k); g.translate(-W / 2, -(Y + 190)); txt(g, "🏆", W / 2, Y + 190, { sz: 150 }); g.restore();
       txt(g, "مسابقة الأسبوع", W / 2, Y + 380, { sz: 96, c: "#FFD54A", st: 6 }); pill("توقّع الذهب 👀", W / 2, Y + 520, 54, "rgba(242,183,5,.18)", "#FFE38A", ease((ph - .5) / .4)); AI(); return; }
     if (seg.p === "ctQ") { card(g, X, Y + 20, PW, 720, a); txt(g, "الذهب هالأسبوع", W / 2, Y + 115, { sz: 64, c: "#FFD54A" }); txt(g, "صاعد ولا هابط؟", W / 2, Y + 210, { sz: 74, w: 900 });
@@ -424,7 +435,7 @@
     const fl = g.createLinearGradient(0, H * .80, 0, H); fl.addColorStop(0, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(242,183,5,.16)"); g.fillStyle = fl; g.fillRect(0, H * .80, W, H * .2); }
   function header(g, t) { const a = S.intro ? ease((t - (S.intro.end - .5)) / .5) : ease(t / .6);   /* 🖼️ مع الغلاف: الهيدر يطلع بعده */ g.save(); g.globalAlpha = a;
     txt(g, "GOLDEN RATIO", W / 2, 120, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
-    const sub = S.kind === "ba" ? (S.data.items ? "📊 ملخص الأسبوع · قبل وبعد" : "🔁 قبل وبعد · فكرة حقيقية") + (S.data.date ? " · " + S.data.date : "") : S.kind === "promo" && S.data.hdr ? S.data.hdr : S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
+    const sub = S.kind === "ba" ? S.data.cta === "chal" ? "🎯 تحدّى مردوف · فكرة حقيقية" + (S.data.date ? " · " + S.data.date : "") : (S.data.items ? "📊 ملخص الأسبوع · قبل وبعد" : "🔁 قبل وبعد · فكرة حقيقية") + (S.data.date ? " · " + S.data.date : "") : S.kind === "promo" && S.data.hdr ? S.data.hdr : S.kind === "promo" ? "✈️ قناة تلغرام · تحليل الذهب" : S.kind === "lipt" ? "🧪 اختبار مزامنة الفم" : S.kind === "ana" && S.data.sub ? "💎 شروحات المشتركين" : S.kind === "ana" && S.data.hdr ? String(S.data.hdr) + (S.data.date ? " · " + S.data.date : "") : S.kind === "ana" ? "📊 تحليل الذهب اليوم" + (S.data.date ? " · " + S.data.date : "") : S.kind === "ep" ? "📺 استوديو مردوف وسبيچه" : S.kind === "tp" ? "🎯 لحظة الهدف" : S.kind === "photo" ? "📸 ختام اللايف" + (S.data.date ? " · " + S.data.date : "") : "🗓️ تقرير الأسبوع" + (S.data.range ? " · " + S.data.range : "");
     g.font = "700 40px " + FONT; const w = g.measureText(sub).width + 70; rr(g, W / 2 - w / 2, 178, w, 70, 35); g.fillStyle = "rgba(255,213,74,.14)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.6)"; g.lineWidth = 2; g.stroke();
     txt(g, sub, W / 2, 214, { sz: 40, w: 700, c: "#FFF3C4" }); g.restore(); }
   const GY = 1640, MX = 205, SX = 875, SC = 1.32;   //--- ☕ v15.97: الكراسي ابعد شوي (228/852 ← 205/875) عشان طاولتين القهوة
@@ -511,7 +522,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
-    if (/^(pr|ct)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
+    if (/^(pr|ct|ab|hw)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
     if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
