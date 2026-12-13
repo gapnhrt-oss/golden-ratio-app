@@ -1177,9 +1177,10 @@ const anDoors=[];
 function anOpen(a){ closeCard(); closeSheets(); $('anAv').textContent=a.emo; $('anNm').textContent=a.nm; $('anTt').textContent=a.tt; $('anNote').textContent='';
   const I=$('anInfo'); I.replaceChildren(); a.info.forEach(t=>{ const d=document.createElement('div'); d.textContent=t; I.append(d); });
   const Bx=$('anBtns'); Bx.replaceChildren(); const mk=(t,cls,f)=>{ const b=document.createElement('button'); b.textContent=t; if(cls) b.className=cls; b.onclick=f; Bx.append(b); };
-  a.btn.forEach(k=>{ if(k==='buy') mk('🎟️ اشترك بالمحاضرة','g',()=>{ Bx.replaceChildren(); mk('✅ احجز مكاني','g',()=>{ $('anNote').textContent='🎟️ تجربة: انحجز لك مكان مبدئي — الدفع الحقيقي وحصة المحلل نربطهم بالخطوة الجاية'; toast('🎟️ انحجز مكانك (تجربة)'); }); mk('→ رجوع','',()=>anOpen(a)); $('anNote').textContent='📌 '+a.info[0]+' · '+a.info[3]; });
+  const toSite=h=>{ if(window.parent!==window){ try{ window.parent.location.hash=h; return true; }catch(_){} } return false; };
+  a.btn.forEach(k=>{ if(k==='buy') mk('🎟️ اشترك بالمحاضرة','g',()=>{ if(toSite('#lectures')) return; Bx.replaceChildren(); mk('✅ احجز مكاني','g',()=>{ $('anNote').textContent='🎟️ تجربة: انحجز لك مكان مبدئي — الحجز الحقيقي من صفحة «🎤 المحاضرات» بالموقع'; toast('🎟️ انحجز مكانك (تجربة)'); }); mk('→ رجوع','',()=>anOpen(a)); $('anNote').textContent='📌 '+a.info[0]+' · '+a.info[3]; });
     if(k==='hall') mk('🎤 ادخل القاعة','',()=>{ if(window.parent!==window){ try{ window.parent.location.hash='#hall'; return; }catch(_){} } closeSheets(); toast('🎤 القاعة تنفتح من الموقع'); });
-    if(k==='lib') mk('📚 مكتبة المحاضرات','',()=>{ $('anNote').textContent='📚 كل محاضرة تنحفظ هني مع فصولها وملخصها — نربطها بالتسجيل بالخطوة الجاية'; });
+    if(k==='lib') mk('📚 مكتبة المحاضرات','',()=>{ if(toSite('#lectures')) return; $('anNote').textContent='📚 كل محاضرة تنحفظ هني مع فصولها وملخصها — تلقاها بصفحة «🎤 المحاضرات» بالموقع'; });
     if(k==='apply') mk('✋ قدّم كمحلل','g',()=>{ closeSheets(); $('bSug').click(); $('sugT').value='✋ أبي أصير محلل بقولدن ريشيو — تخصصي: '; }); });
   $('shAn').classList.add('on'); }
 // 🧭 plaza signpost
