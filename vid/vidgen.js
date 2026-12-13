@@ -30,7 +30,7 @@
     if (ANG_ON) await Promise.all(["m", "s"].flatMap(k => Object.keys(AGM).map(n => li("a_" + k + "_" + n, "h3/" + k + "_v_a_" + n + ".webp?v=1"))));
     if (ANG_ON && IP_ON) { try { AIPQ = await (await fetch(BASE + "h3/a_ipad_q.json?v=1")).json(); } catch (_) { AIPQ = {}; } if (AIPQ.m) await Promise.all(["m", "s"].flatMap(k => ["take", "explain"].map(n => li("a_" + k + "_" + n, "h3/" + k + "_v_a_" + n + ".webp?v=1")))); }   /* 📱 v16.02 يشيل الآيباد ويشرح */   /* 🪑 v15.71 القعدة الملفوفة */
     if (FRM.m) await Promise.all(["m", "s"].flatMap(k => ["body", "mouth", "eyes"].map(n => li("f_" + k + "_" + n, "vid/vis2/" + k + "_" + n + ".webp?v=1"))));   /* 👄 v14.76 وجوه الفم الجديدة */
-    await Promise.all([li("logoL", "icon-512.png"), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
+    await Promise.all([li("logoL", "icon-512.png"), ...["day", "edu", "ba", "con", "bul"].map(k => li("hl_" + k, "vid/hl/" + k + ".webp")), li("majbg", "vid/bg_majlis.webp?v=2"), li("cover", "vid/cover.webp?v=2"), ...["m_laugh", "m_shy", "m_shock", "m_think", "m_explain", "s_cheer", "s_think", "s_smirk", "s_doubt"].map(n => li(n, "hx/" + n + ".webp?v=2"))]);
     try { await Promise.all(["800 60px Vazirmatn", "800 60px Tajawal", "800 40px Montserrat"].map(f => document.fonts.load(f))); } catch (_) {}
   })());
   //--- أدوات رسم
@@ -278,7 +278,13 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة", W / 2, Y + 680, { sz: 27, w: 500, c: "#8a8fb8", sh: false }); return; } }
   //--- 🎣 v16.10 (جاسم 13 ديسمبر «طبق كل الافكار وافضل الافكار · نبي نوصل للعالميه»): شريط السؤال بلون القسم — نفس الشكل بكل الأقسام · أول لقطة = غلاف الريل بالشبكة
   const SECC = { day: ["#2563EB", "#fff"], edu: ["#F2B705", "#10131f"], ba: ["#16A34A", "#fff"], con: ["#7C3AED", "#fff"], bul: ["#E8C27A", "#10131f"] };
-  function hookBan(g, X, Y, PW, a, sec, tag, hook) { const SC = SECC[sec] || SECC.edu; g.save(); g.globalAlpha = a; rr(g, X + 22, Y + 20, PW - 44, 230, 30); g.fillStyle = SC[0]; g.shadowColor = SC[0]; g.shadowBlur = 30; g.fill(); g.restore();
+  //--- 👑 v16.11 (جاسم 11:03 «هذي احس شكلهم ارتب» — دوائر الأقسام): theme "gold" = نفس هوية الأقسام: كحلي + إطار ذهبي + دائرة القسم (نفس أيقونة الهايلايت) · بدون أزرق/أخضر/بنفسجي
+  const GOLD = () => !!(S && S.data && S.data.theme === "gold");
+  function hookGold(g, X, Y, PW, a, sec, tag, hook) { g.save(); g.globalAlpha = a; rr(g, X + 22, Y + 20, PW - 44, 230, 30); const gr = g.createLinearGradient(0, Y + 20, 0, Y + 250); gr.addColorStop(0, "#1f2678"); gr.addColorStop(1, "#0d1140"); g.fillStyle = gr; g.shadowColor = "rgba(242,183,5,.55)"; g.shadowBlur = 30; g.fill(); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = "#F2B705"; g.stroke(); g.restore();
+    const im = sec === "pin" ? IMG.logoL : IMG["hl_" + sec], bs = 196, bx = X + PW - 40 - bs, by = Y + 37; if (im) { g.save(); g.globalAlpha = a; g.beginPath(); g.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); g.clip(); g.drawImage(im, bx, by, bs, bs); g.restore(); g.save(); g.globalAlpha = a; g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.beginPath(); g.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); g.stroke(); g.restore(); }
+    const tw = PW - 100 - bs, tx = X + 44 + tw / 2; if (tag) txt(g, tag, tx, Y + 60, { sz: 28, w: 700, c: "#FFD54A", sh: false });
+    let sz = 58, HL = wrap(g, hook || "", tw, sz, 900); if (HL.length > 2) { sz = 50; HL = wrap(g, hook || "", tw, sz, 900); } HL = HL.slice(0, 2); HL.forEach((l, i) => txt(g, l, tx, Y + (HL.length > 1 ? 128 : 158) + i * (sz + 14), { sz, w: 900, c: "#fff", sh: false })); }
+  function hookBan(g, X, Y, PW, a, sec, tag, hook) { if (GOLD()) return hookGold(g, X, Y, PW, a, sec, tag, hook); const SC = SECC[sec] || SECC.edu; g.save(); g.globalAlpha = a; rr(g, X + 22, Y + 20, PW - 44, 230, 30); g.fillStyle = SC[0]; g.shadowColor = SC[0]; g.shadowBlur = 30; g.fill(); g.restore();
     if (tag) txt(g, tag, W / 2, Y + 58, { sz: 30, w: 700, c: SC[1], sh: false });
     const HL = wrap(g, hook || "", PW - 110, 64, 900).slice(0, 2); HL.forEach((l, i) => txt(g, l, W / 2, Y + (HL.length > 1 ? 122 : 150) + i * 76, { sz: 64, w: 900, c: SC[1], sh: false })); }
   function candl(g, C, x0, y0, x1, y1, a) { if (!C || C.length < 2) return; const n = C.length, cw = (x1 - x0) / n; let lo = Infinity, hi = -Infinity; C.forEach(c => { lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); }); const pad = (hi - lo) * .06; lo -= pad; hi += pad; const Yp = v => y1 - (y1 - y0) * (v - lo) / Math.max(1e-9, hi - lo);
@@ -295,7 +301,7 @@
       hookBan(g, X, Y, PW, a, "day", (d.hdr ? eSafe(d.hdr) : "📊 تحليل اليوم") + (d.date ? " · " + d.date : "") + (NUM ? " · 💎" : ""), eSafe(d.hook || "الذهب وين رايح اليوم؟"));
       candl(g, C, X + 44, Y + 290, X + PW - 44, Y + 600, a);
       const tn = END ? (NUM ? "💎 التحليل بالأرقام كل يوم بمنطقة المشتركين" : "🔔 تابعنا — تحليل الذهب كل يوم") : d.topic && d.topic.name ? (d.hdr ? "🕐 " : "🎯 موضوع اليوم: ") + eSafe(d.topic.name) : "";
-      if (tn) pillC(g, tn, Y + 650, END ? "#F2B705" : "rgba(37,99,235,.92)", END ? "#10131f" : "#fff", 36, a);
+      if (tn) pillC(g, tn, Y + 650, END ? "#F2B705" : GOLD() ? "rgba(242,183,5,.16)" : "rgba(37,99,235,.92)", END ? "#10131f" : GOLD() ? "#FFE38A" : "#fff", 36, a);
       txt(g, END ? "تعليم مو توصية — التداول فيه مخاطرة" : "🤖 شخصيات ذكاء اصطناعي · شموع حقيقية بدون أسعار", W / 2, Y + 715, { sz: 26, w: 600, c: "#8a8fb8", sh: false }); return; }
     if (seg.p === "anaH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.35)"); txt(g, "📊 تحليل الذهب اليوم", W / 2, Y + 110, { sz: 50, c: "#FFF3C4", w: 800 }); txt(g, (d.date ? d.date + " · " : "") + (NUM ? "💎 نسخة المشتركين بالأرقام" : "📅 متابعة يومية"), W / 2, Y + 175, { sz: 36, w: 600, c: "#AEB3E0" });
       const k = back((t - seg.t0 - .2) / .5); g.save(); g.translate(W / 2, Y + 330); g.scale(k, k); g.translate(-W / 2, -(Y + 330)); para(eSafe(d.hook || ""), Y + 300, 76, "#FFD54A", 2); g.restore();
