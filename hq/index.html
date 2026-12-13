@@ -831,7 +831,7 @@ function sendSug(){ const i=$('sugT'), t=i.value.trim(); if(t.length<4){ i.focus
   const m={t:t.length>40?t.slice(0,39)+'…':t,c:catSel,s:'📮 وصل'}; mySug.push(m); renderMySug(); IDEAS.push([m.t,1,true]); closeSheets(); toast('📮 وصل اقتراحك للإدارة — نبلغك إذا تنفذ');
   log('💡 اقتراح جديد بالصندوق: «'+m.t+'»'); packet(MBOX,P.rec,()=>{ say(P.rec,'اقتراح جديد وصل 📮',2.4); mailN++; counts(); packet(P.rec,P.sup,()=>{ say(P.sup,'اقتراح حلو 💡 أراجعه',2.6); m.s='👀 ينقرا'; renderMySug(); log('🧠 المشرف يقرا الاقتراح'); later(8,()=>{ m.s='✅ تنفذ'; renderMySug(); }); }); }); }
 $('sugB').onclick=sendSug; $('bSug').onclick=()=>{ closeCard(); closeSheets(); $('shSug').classList.add('on'); };
-$('liveB').onclick=()=>{ closeSheets(); closeCard(); touch(); focusFloor2(8); zoomT=2.4; };
+$('liveB').onclick=()=>{ if(window.parent!==window){ try{ window.parent.location.hash='#hall'; return; }catch(_){} } closeSheets(); closeCard(); touch(); focusFloor2(8); zoomT=2.4; };
 
 function later(t,f){ timers.push({t,f}); }
 t2.updateMatrixWorld(true); const DIWC={g:{position:t2.localToWorld(new THREE.Vector3(4.8,Y(1),0.7))},fn:1,id:'diw'};
