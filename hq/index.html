@@ -920,7 +920,7 @@ function renderAll(){ const L=$('allList'); L.replaceChildren(); $('allSub').tex
     box.innerHTML='<div class="flh"><i></i><b></b><small></small></div><div class="emps"></div>'; box.querySelector('i').textContent=f.lab; box.querySelector('b').textContent=f.nm; box.querySelector('small').textContent=ps.length+' موظف';
     const em=box.querySelector('.emps'); ps.forEach(p=>{ const r=document.createElement('div'); r.className='emp'; r.innerHTML='<span class="dot"></span><span></span>'; r.children[0].style.background=STC[p.st]; r.children[1].textContent=p.emo+' '+p.nm; r.onclick=()=>{ closeSheets(); openCard(p); focusP(p); }; em.appendChild(r); });
     L.appendChild(box); }); }
-function closeSheets(){ ['shAll','shBrain','shDiw'].forEach(i=>$(i).classList.remove('on')); }
+function closeSheets(){ ['shAll','shBrain','shDiw','shSug'].forEach(i=>$(i).classList.remove('on')); }
 $('tAll').onclick=()=>{ renderAll(); closeCard(); closeSheets(); $('shAll').classList.add('on'); };
 $('tDiw').onclick=()=>{ closeCard(); closeSheets(); renderDiw(); $('shDiw').classList.add('on'); focusDiw(); };
 $('tBrain').onclick=()=>{ closeCard(); closeSheets(); $('shBrain').classList.add('on'); focusFloor(8); };
