@@ -88,6 +88,7 @@ self.addEventListener('fetch', e => {
     if (url.pathname === SP || url.pathname === SP + 'index.html') { e.respondWith(shell(req)); return; }
     if (req.mode === 'navigate') return;
     if (/\/js\/\w+\.[0-9a-f]{10}\.js$/.test(url.pathname)) { e.respondWith(chunk(req)); return; }
+    if (/\/lib\/[\w.-]+\.js$/.test(url.pathname)) { e.respondWith(lib(req)); return; }   // 🛡️ v16.34 المكتبات من عندنا (الاسم فيه الإصدار) — من المحفوظ
     e.respondWith(caches.match(req).then(r => r || fetch(req)).catch(() => fetch(req)));
     return;
   }
