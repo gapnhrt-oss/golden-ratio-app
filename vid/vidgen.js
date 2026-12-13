@@ -99,10 +99,10 @@
   const eSafe = t => String(t || "").replace(/(^|[^؀-ۿ])((?:[وفبك]?ال)|لل|[وفبلك])?(خطوط|خطّ?|ترند)(ي|ه|ك|نا|كم|ها)?(?=[^؀-ۿ]|$)/g, (m, a, p, w, sf) => { w = w.replace("ّ", ""); return a + (p || "") + (sf && w === "خط" ? "رسمت" + sf : EW[w] + (sf || "")); })
     .replace(/(^|[^؀-ۿ])طالع(?=[^؀-ۿ]|$)/g, "$1صاعد").replace(/(^|[^؀-ۿ])الجاي(ة?)(?=[^؀-ۿ]|$)/g, "$1القادم$2").replace(/(^|[^؀-ۿ])البوت(?=[^؀-ۿ]|$)/g, "$1إحنا").replace(/(^|\D)(?!(?:19|20)\d\d(?!\d))\d{4}(?!\d)/g, "$1هالمستوى");
   function ep(d) { const B = d || {}, wk = B.fx === "wick" || (B.lines || []).some(x => /^الفتيل/.test(String(x.act || "")));
-    const segs = [{ who: "s", say: B.cover ? eSafe(B.cover) : "📺 استوديو مردوف وسبيچه… حلقة اليوم: «" + eSafe(B.title || "") + "»", p: "epCover", fx: "ok", d: 3.6 }];   /* 🔴 v15.31 B.cover/B.tag = لقطات اللايف */
+    const H1 = !!B.hook1, segs = H1 ? [] : [{ who: "s", say: B.cover ? eSafe(B.cover) : "📺 استوديو مردوف وسبيچه… حلقة اليوم: «" + eSafe(B.title || "") + "»", p: "epCover", fx: "ok", d: 3.6 }];   /* 🔴 v15.31 B.cover/B.tag = لقطات اللايف · 🎣 v16.09 B.hook1 = بدون غلاف: السؤال من أول ثانية على الشارت */
     (B.lines || []).slice(0, 16).forEach(x => { const a = String(x.act || ""), who = x.who === "s" ? "s" : "m", say = eSafe(x.text).trim(); if (!say) return;
       const p = x.ch && B.charts && B.charts[x.ch] && !/^القفلة/.test(a) ? "epR" : /^افتتاحية/.test(a) ? "epT" : /^الفتيل/.test(a) ? "epW" : /^تجميد|إجابة الجمهور/.test(a) ? "epQ" : /^كشف/.test(a) ? "epA" : /^القفلة/.test(a) ? "epE" : wk ? "epW" : "epC", o = { who, say, p };
-      if (p === "epR") { o.ch = x.ch; o.mk = Array.isArray(x.mk) ? x.mk : []; o.rv = x.rv; }   //--- 📊 v16.08 الشارت الحقيقي (جاسم 13 ديسمبر «حط الشموع الحقيقيه الي صارت… لازم كل شي حقيقي»)
+      if (p === "epR") { o.ch = x.ch; o.mk = Array.isArray(x.mk) ? x.mk : []; o.rv = x.rv; if (H1 && !segs.length) { o.hook = eSafe(B.cover || B.title || ""); o.sec = String(B.sec || ""); o.tag = eSafe(B.tag || ""); } }   //--- 📊 v16.08 الشارت الحقيقي (جاسم 13 ديسمبر «حط الشموع الحقيقيه الي صارت… لازم كل شي حقيقي»)
       if (p === "epW" && /^الفتيل/.test(a)) { o.grow = 1; o.fx = "whoosh"; o.force = 1; }
       if (p === "epQ") { o.d = Math.max(2.6, Math.min(7, 1.3 + say.length * .058)) + 4; o.fx = "news"; o.rx = who === "m" ? "s_think" : "m_think"; }
       if (p === "epA") { o.fx = "ok"; o.rx = who === "m" ? "s_smirk" : "m_shock"; }
@@ -557,11 +557,16 @@
     //--- 📊 v16.08 epR: شموع الذهب الحقيقية (chart_candles) — d.charts[ch] = {lab, d0, d1, c:[[t,o,h,l,c]…]} · بدون أي سعر على الشارت
     //    لكل جملة: rv = كم شمعة تبين (تطلع وحدة وحدة من الجملة اللي قبل) · mk = علامات محسوبة من البيانات:
     //    {k:"v", i, lab} خط عمودي · {k:"hl", i, j, lab} تظليل شموع · {k:"h", i, p, lab} خط أفقي منقط · {k:"o", i:[…], at:"l"|"h"} دواير · {k:"z", lo, hi, lab} منطقة · {k:"tag", lab, ok} شارة تحت
-    if (seg.p === "epR") { const CH = (d.charts || {})[seg.ch] || {}, C = CH.c || []; card(g, X, Y, PW, 740, a);
-      txt(g, CH.lab || "📊 شارت الذهب", X + PW - 46, Y + 60, { sz: 38, al: "right", c: "#FFD54A" }); txt(g, "شموع حقيقية · بدون أسعار", X + 46, Y + 62, { sz: 26, al: "left", w: 600, c: "#AEB3E0", sh: false });
+    if (seg.p === "epR") { const CH = (d.charts || {})[seg.ch] || {}, C = CH.c || [], HK = !!seg.hook; card(g, X, Y, PW, 740, a);
+      //--- 🎣 v16.09 (جاسم 13 ديسمبر «اوكي طبق»): أول جملة = السؤال كبير فوق الشارت بلون القسم (تحليل اليوم أزرق · الدروس ذهبي · قبل وبعد أخضر · المسابقة بنفسجي · السبائك ذهبي فاتح) — هذي اللقطة غلاف الريل بالشبكة
+      if (HK) { const SC = ({ day: ["#2563EB", "#fff"], edu: ["#F2B705", "#10131f"], ba: ["#16A34A", "#fff"], con: ["#7C3AED", "#fff"], bul: ["#E8C27A", "#10131f"] })[seg.sec] || ["#F2B705", "#10131f"];
+        g.save(); g.globalAlpha = a; rr(g, X + 22, Y + 20, PW - 44, 230, 30); g.fillStyle = SC[0]; g.shadowColor = SC[0]; g.shadowBlur = 30; g.fill(); g.restore();
+        if (seg.tag) txt(g, seg.tag, W / 2, Y + 58, { sz: 30, w: 700, c: SC[1], sh: false });
+        const HL = wrap(g, seg.hook, PW - 110, 64, 900).slice(0, 2); HL.forEach((l, i) => txt(g, l, W / 2, Y + (HL.length > 1 ? 122 : 150) + i * 76, { sz: 64, w: 900, c: SC[1], sh: false })); }
+      else { txt(g, CH.lab || "📊 شارت الذهب", X + PW - 46, Y + 60, { sz: 38, al: "right", c: "#FFD54A" }); txt(g, "شموع حقيقية · بدون أسعار", X + 46, Y + 62, { sz: 26, al: "left", w: 600, c: "#AEB3E0", sh: false }); }
       if (C.length < 2) return; let pv = null; for (let k = si - 1; k >= 0; k--) { const q = S.segs[k]; if (q.p === "epR" && q.ch === seg.ch) { pv = q; break; } if (q.p === "epR") break; }
-      const n = C.length, rvT = Math.max(1, Math.min(n, seg.rv || n)), rv0 = pv ? Math.max(1, Math.min(n, pv.rv || n)) : 1, kk = ease((t - seg.t0) / Math.max(.6, Math.min(2.4, (seg.t1 - seg.t0) * .7))), nS = Math.max(1, Math.round(rv0 + (rvT - rv0) * kk));
-      const px0 = X + 44, px1 = X + PW - 44, py0 = Y + 120, py1 = Y + 620, cw = (px1 - px0) / n; let lo = Infinity, hi = -Infinity; C.forEach(c => { lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); });
+      const n = C.length, rvT = Math.max(1, Math.min(n, seg.rv || n)), rv0 = pv ? Math.max(1, Math.min(n, pv.rv || n)) : 1, kk = HK ? 1 : ease((t - seg.t0) / Math.max(.6, Math.min(2.4, (seg.t1 - seg.t0) * .7))), nS = Math.max(1, Math.round(rv0 + (rvT - rv0) * kk));
+      const px0 = X + 44, px1 = X + PW - 44, py0 = Y + (HK ? 290 : 120), py1 = Y + 620, cw = (px1 - px0) / n; let lo = Infinity, hi = -Infinity; C.forEach(c => { lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); });
       const pad = (hi - lo) * .08; lo -= pad; hi += pad; const Yp = v => py1 - (py1 - py0) * (v - lo) / Math.max(1e-9, hi - lo), Xi = i => px0 + cw * i + cw / 2, M = seg.mk || [], ap = ease((t - seg.t0 - .25) / .5), pulse = .5 + .5 * Math.sin((t - seg.t0) * 5);
       const pill = (s2, x, y, bg, fg, sz) => { sz = sz || 28; g.save(); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s2).width + 30, xl = Math.max(X + 16, Math.min(X + PW - 16 - bw, x - bw / 2)); rr(g, xl, y - sz * .8, bw, sz * 1.6, sz * .8); g.fillStyle = bg; g.fill(); g.restore(); txt(g, s2, xl + bw / 2, y + 1, { sz, w: 800, c: fg || "#fff", sh: false }); };
       g.save(); g.globalAlpha = a; g.strokeStyle = "rgba(255,255,255,.06)"; g.lineWidth = 2; for (let k = 1; k < 5; k++) { const yy = py0 + (py1 - py0) * k / 5; g.beginPath(); g.moveTo(px0, yy); g.lineTo(px1, yy); g.stroke(); } g.restore();
