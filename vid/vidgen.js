@@ -572,7 +572,7 @@
     if (seg.p === "epZ") { const f = S.segs[0]; if (!f || f.p === "epZ") return; epPanel(g, t, Object.assign({}, f, { mk: (f.mk || []).filter(m => m.k !== "tag"), t0: seg.t0 - 9, t1: seg.t1 }), 0, st, a, X, Y, PW);
       pillC(g, d.sec === "edu" || !d.sec ? "🔔 تابعنا — درس جديد كل يوم 7 المسا" : "🔔 تابعنا — حلقات جديدة كل أسبوع", Y + 688, "#F2B705", "#10131f", 34, a); return; }
     if (seg.p === "epCover" && d.hook1) { card(g, X, Y, PW, 740, a); hookBan(g, X, Y, PW, a, d.sec || "edu", eSafe(d.tag || "📚 درس اليوم"), eSafe(d.hook || d.cover || d.title || ""));
-      txt(g, "📚", W / 2, Y + 400, { sz: 150 }); para(eSafe(d.title || ""), Y + 560, 56, "#FFD54A", 2, 800);
+      txt(g, d.icon || "📚", W / 2, Y + 400, { sz: 150 }); para(eSafe(d.title || ""), Y + 560, 56, "#FFD54A", 2, 800);   /* d.icon (v16.10b أغلفة الريلز القديمة) */
       txt(g, "🤖 مردوف وسبيچه · شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 712, { sz: 26, w: 600, c: "#8a8fb8", sh: false }); return; }
     if (seg.p === "epCover") { card(g, X, Y + 20, PW, 700, a, "rgba(255,213,74,.35)"); txt(g, d.tag || "📺 حلقة اليوم", W / 2, Y + 120, { sz: 48, c: "#FFF3C4", w: 700 }); const y = para(eSafe(d.title || ""), Y + 260, 90, "#FFD54A", 2, 800);
       if (d.topic) txt(g, "📚 " + eSafe(d.topic), W / 2, Math.max(y + 40, Y + 500), { sz: 42, w: 700, c: "#AEB3E0" }); txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 660, { sz: 30, w: 600, c: "#8a8fb8", sh: false }); }
