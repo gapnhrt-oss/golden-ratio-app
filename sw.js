@@ -82,7 +82,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.search && req.mode !== 'navigate') return;                // فحص النسخة (?v=) يروح للنت على طول
-    if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname)) { e.respondWith(shell(req)); return; }
+    // 🩹 v16.26: بس الصفحة الرئيسية من المحفوظ — الصفحات الثانية (hq/ البرج · about/ · privacy/ …) من النت على طول
+    //    (قبل: أي فتح صفحة كان ياخذ الموقع نفسه ← البرج داخل «🏢 الشركة» يطلع «ما قدرنا نحمّل الصفحة»)
+    const SP = new URL(self.registration.scope).pathname;
+    if (url.pathname === SP || url.pathname === SP + 'index.html') { e.respondWith(shell(req)); return; }
+    if (req.mode === 'navigate') return;
     if (/\/js\/\w+\.[0-9a-f]{10}\.js$/.test(url.pathname)) { e.respondWith(chunk(req)); return; }
     e.respondWith(caches.match(req).then(r => r || fetch(req)).catch(() => fetch(req)));
     return;
