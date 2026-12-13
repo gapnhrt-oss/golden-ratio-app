@@ -519,7 +519,7 @@
   function panel(g, t, seg, segIdx) { if (!seg) return; let i0 = segIdx; while (i0 > 0 && S.segs[i0 - 1].p === seg.p) i0--; const st = S.segs[i0].t0, k = back((t - st) / .5), a = ease((t - st) / .35), d = S.data;
     g.save(); g.translate(W / 2, 720); g.scale(.85 + .15 * k, .85 + .15 * k); g.translate(-W / 2, -720);
     const X = 90, Y = 330, PW = W - 180;
-    if (seg.p === "intro") { card(g, X, Y + 40, PW, 600, a); txt(g, "🗓️", W / 2, Y + 170, { sz: 120 }); txt(g, "تقرير الأسبوع", W / 2, Y + 330, { sz: 96, c: "#FFD54A", st: 6 }); if (d.range) txt(g, d.range, W / 2, Y + 450, { sz: 50, w: 700, c: "#FFF3C4" }); txt(g, "الذهب · نتايجنا · الأخبار القادمة", W / 2, Y + 545, { sz: 36, w: 600, c: "#AEB3E0" }); }
+    if (seg.p === "intro") { card(g, X, Y + 40, PW, 600, a); txt(g, "🗓️", W / 2, Y + 170, { sz: 120 }); txt(g, "تقرير الأسبوع", W / 2, Y + 330, { sz: 96, c: "#FFD54A", st: 6 }); if (d.range) txt(g, d.range, W / 2, Y + 450, { sz: 50, w: 700, c: "#FFF3C4" }); txt(g, d.nores ? "الذهب · الشمعة · الأخبار القادمة" : "الذهب · نتايجنا · الأخبار القادمة", W / 2, Y + 545, { sz: 36, w: 600, c: "#AEB3E0" }); }
     if (seg.p === "candle") { card(g, X, Y, PW, 730, a); const up = d.up, c = up ? "#2ED47A" : "#FF4D4D", gp = ease((t - st - .3) / 1.4);
       txt(g, "🕯️ شمعة الأسبوع", W / 2, Y + 80, { sz: 52, c: "#FFD54A" });
       const cx = W / 2 - 160, top = Y + 160, bot = Y + 650, mid = (top + bot) / 2, bh = (bot - top) * .62 * gp, by0 = up ? mid + (bot - top) * .31 : mid - (bot - top) * .31;
