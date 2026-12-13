@@ -279,7 +279,7 @@
   //--- 🎣 v16.10 (جاسم 13 ديسمبر «طبق كل الافكار وافضل الافكار · نبي نوصل للعالميه»): شريط السؤال بلون القسم — نفس الشكل بكل الأقسام · أول لقطة = غلاف الريل بالشبكة
   const SECC = { day: ["#2563EB", "#fff"], edu: ["#F2B705", "#10131f"], ba: ["#16A34A", "#fff"], con: ["#7C3AED", "#fff"], bul: ["#E8C27A", "#10131f"], pin: ["#0E0E14", "#FFD54A"], wht: ["#FFFFFF", "#141a52"] };
   //--- 👑 v16.11 (جاسم 11:03 «هذي احس شكلهم ارتب» — دوائر الأقسام): theme "gold" = نفس هوية الأقسام: كحلي + إطار ذهبي + دائرة القسم (نفس أيقونة الهايلايت) · بدون أزرق/أخضر/بنفسجي
-  const GOLD = () => !!(S && S.data && S.data.theme === "gold");
+  const GOLD = () => !(S && S.data && S.data.theme === "color");   //--- ✅ v16.12 (جاسم 11:19 «طبق»): الذهبي افتراضي لكل الفيديوهات · theme:"color" = ألوان v16.10
   function hookGold(g, X, Y, PW, a, sec, tag, hook) { g.save(); g.globalAlpha = a; rr(g, X + 22, Y + 20, PW - 44, 230, 30); const gr = g.createLinearGradient(0, Y + 20, 0, Y + 250); gr.addColorStop(0, "#1f2678"); gr.addColorStop(1, "#0d1140"); g.fillStyle = gr; g.shadowColor = "rgba(242,183,5,.55)"; g.shadowBlur = 30; g.fill(); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = "#F2B705"; g.stroke(); g.restore();
     const im = sec === "pin" ? IMG.logoL : IMG["hl_" + sec], bs = 196, bx = X + PW - 40 - bs, by = Y + 37; if (im) { g.save(); g.globalAlpha = a; g.beginPath(); g.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); g.clip(); g.drawImage(im, bx, by, bs, bs); g.restore(); g.save(); g.globalAlpha = a; g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.beginPath(); g.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); g.stroke(); g.restore(); }
     const tw = PW - 100 - bs, tx = X + 44 + tw / 2; if (tag) txt(g, tag, tx, Y + 60, { sz: 28, w: 700, c: "#FFD54A", sh: false });
