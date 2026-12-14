@@ -156,6 +156,10 @@ body.wk.wksit #wkChat{display:block}
 .anAv{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:34px;background:rgba(242,183,5,.15);border:2px solid var(--gold)}
 .anInfo{display:flex;flex-direction:column;gap:3px;font-size:13px}
 .anBtns{display:grid;gap:8px;margin-top:12px}
+/* ⚡ v16.37 اللي ما يبي يتمشى: أزرار على طول */
+#bQuick{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 140px);z-index:5;border:1.5px solid var(--gold);background:rgba(10,12,48,.88);color:#FFE08A;font:800 13px Tj;padding:7px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.qkG{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.qkG button{padding:12px 8px;border-radius:14px;font:800 14px Tj;text-align:center;line-height:1.35}.qkG button small{display:block;font:600 11px Tj;opacity:.75;margin-top:2px}
+#qkLive{grid-column:1/-1}
 .anBtns button{padding:11px;border-radius:14px;font:800 14px Tj}
 </style>
 </head><body>
@@ -279,6 +283,12 @@ body.wk.wksit #wkChat{display:block}
   <div class="anC"><div class="anAv" id="anAv">🎤</div><div class="anInfo" id="anInfo"></div></div>
   <div class="anBtns" id="anBtns"></div>
   <div class="note" id="anNote"></div>
+</div></div>
+<button id="bQuick">⚡ ما تبي تتمشى؟ روح على طول</button>
+<div class="sheet" id="shQuick"><div class="sbox">
+  <div class="sh"><div><b>⚡ روح على طول</b><small>بدون مشي ولا سوالف — اختار وين تبي تدخل</small></div><button class="x">✕</button></div>
+  <div class="qkG" id="qkG"></div>
+  <label class="note" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px"><input type="checkbox" id="qkAuto"> افتح هالقائمة على طول كل ما أدخل البرج</label>
 </div></div>
 <div class="sheet" id="shWalk"><div class="sbox">
   <div class="sh"><div><b>🚶 تمشّى بمدينة قولدن ريشيو</b><small>اختار شكلك واسمك المستعار</small></div><button class="x">✕</button></div>
@@ -997,11 +1007,28 @@ function renderAll(){ const L=$('allList'); L.replaceChildren(); $('allSub').tex
     box.innerHTML='<div class="flh"><i></i><b></b><small></small></div><div class="emps"></div>'; box.querySelector('i').textContent=f.lab; box.querySelector('b').textContent=f.nm; box.querySelector('small').textContent=ps.length+' موظف';
     const em=box.querySelector('.emps'); ps.forEach(p=>{ const r=document.createElement('div'); r.className='emp'; r.innerHTML='<span class="dot"></span><span></span>'; r.children[0].style.background=STC[p.st]; r.children[1].textContent=p.emo+' '+p.nm; r.onclick=()=>{ closeSheets(); openCard(p); focusP(p); }; em.appendChild(r); });
     L.appendChild(box); }); }
-function closeSheets(){ ['shAll','shBrain','shDiw','shSug','shWalk','shAn'].forEach(i=>$(i).classList.remove('on')); }
+function closeSheets(){ ['shAll','shBrain','shDiw','shSug','shWalk','shAn','shQuick'].forEach(i=>$(i).classList.remove('on')); }
 $('tAll').onclick=()=>{ renderAll(); closeCard(); closeSheets(); $('shAll').classList.add('on'); };
 $('tDiw').onclick=()=>{ closeCard(); closeSheets(); renderDiw(); $('shDiw').classList.add('on'); focusDiw(); };
 $('tBrain').onclick=()=>{ closeCard(); closeSheets(); $('shBrain').classList.add('on'); focusFloor(8); };
 document.querySelectorAll('.sheet .x').forEach(b=>b.onclick=closeSheets);
+// ⚡ v16.37 (جاسم «اللي ما يبي يدخل ويسولف مع الناس… أزرار الأشياء الموجودة ويدخل على طول»)
+function qkPaint(){ const G=$('qkG'); G.replaceChildren(); const inSite=window.parent!==window;
+  const go=h=>{ if(inSite){ try{ window.parent.location.hash=h; return; }catch(_){} } toast('⚡ تنفتح من الموقع'); };
+  const mk=(t,sub,h,cls,id)=>{ const b=document.createElement('button'); if(cls) b.className=cls; if(id) b.id=id; b.textContent=t; if(sub){ const s0=document.createElement('small'); s0.textContent=sub; b.append(s0); } b.onclick=()=>go(h); G.append(b); };
+  mk(ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين':'🎓 مجلس مردوف وسبيچه', ALS.live?ALS.title:(ALS.next?'⏳ القادم: '+ALS.next:'محاضرة ساعة كاملة 3 مرات باليوم'), '#hosts', 'g', 'qkLive');
+  mk('📚 مكتبة المحاضرات','أعد أي محاضرة من الـ12','#hosts/lib');
+  mk('📖 التعليم','كل الدروس والأدوات','#learn');
+  mk('🎤 قاعة المحلل','لايف المحللين بشاشتهم','#hall');
+  mk('🎟️ محاضرات المحللين','احجز مقعدك','#lectures');
+  mk('📈 الشارت والتوصيات','تحليل اليوم','#chart');
+  mk('📊 نتائجنا','الصفقات اللي سكّرت','#results');
+  mk('👑 الاشتراك','الباقات','#sub'); }
+function qkOpen(){ closeCard(); closeSheets(); qkPaint(); $('shQuick').classList.add('on'); }
+$('bQuick').onclick=qkOpen;
+try{ $('qkAuto').checked=localStorage.getItem('gr-hq-quick')==='1'; }catch(_){}
+$('qkAuto').onchange=e=>{ try{ localStorage.setItem('gr-hq-quick',e.target.checked?'1':'0'); }catch(_){} };
+try{ if(localStorage.getItem('gr-hq-quick')==='1') setTimeout(qkOpen,1200); }catch(_){}
 let follow=false; $('tFol').onclick=()=>{ follow=!follow; $('tFol').classList.toggle('g',follow); closeSheets(); };
 
 /* ---------- card ---------- */
@@ -1099,6 +1126,7 @@ function step(dt){ T+=dt; for(const k in acc) acc[k]-=dt; for(let i=timers.lengt
   const eo=ext>0.2; skyB.visible=eo; gsG.visible=eo; beam.visible=eo; liveS.visible=eo; plazaG.visible=cafeG.visible=ext>0.15; beam.material.opacity=0.16+Math.sin(T*4)*0.08; crown2.rotation.y=az-Math.PI; crown.visible=crown2.visible=ext>0.3||zoom<2;
   if(recFlash<=0){ gsK-=dt; if(gsK<=0){ gsK=1.2; const l=GC[GC.length-1]; if(Math.random()<0.4){ const v=l[1]; GC.push([v,v+(Math.random()-.46)*7]); GC.shift(); } else l[1]+=(Math.random()-.5)*2.2; if(Math.random()<0.3) hostLine=(hostLine+1)%HL.length; drawGS(null,false); } tkTm-=dt; if(tkTm<=0){ tkTm=6; drawTick(TKS[tkI++%TKS.length],false); } } gsG.rotation.y+=dt*0.05;
   if(hostLamp){ hostLamp.visible=ALS.live; if(ALS.live) hostLamp.scale.setScalar(1+0.3*Math.abs(Math.sin(T*4))); }
+  $('bQuick').style.opacity=document.querySelector('.sheet.on')?0:1; $('bQuick').style.pointerEvents=$('bQuick').style.opacity==='1'?'auto':'none';
   $('liveB').style.opacity=(hintT>0||toastT>0||document.querySelector('.sheet.on'))?0:1; $('liveB').style.pointerEvents=$('liveB').style.opacity==='1'?'auto':'none';
   updWalkers(dt); updExtras();
   crown.rotation.y=az; rwall.rotation.y=az+Math.PI/2; rrail.rotation.y=az-Math.PI/2;
