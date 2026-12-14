@@ -2039,7 +2039,7 @@ function cityNet(d){ const ev=d.ev;
   if(ev==='leave'){ CITY.list.delete(d.id); rpDrop(d.id); cityChip(); return; }
   if(ev==='p'){ const m=CITY.list.get(d.id); if(!m) return; let r=CITY.rp.get(d.id); if(!r){ r={o:rpMake(m,d.x,d.z,d.in?d.fl:0),m}; CITY.rp.set(d.id,r); } Object.assign(r,{tx:d.x,tz:d.z,th:d.h,ts:d.s,in:d.in,fl:d.fl,sit:d.sit,at:performance.now()}); return; }
   if(ev==='s'){ const r=CITY.rp.get(d.id); if(!r||!rpNear(r,14)) return; say(r.o,d.txt.length>26?d.txt.slice(0,25)+'…':d.txt,4); if(WK) wkLog('👤 '+r.o.rnick+': ',d.txt); return; }
-  if(ev==='e'){ const r=CITY.rp.get(d.id); if(r&&['👋','😂','🔥','👏','❤️','👍','🎉','😎'].includes(d.e)) say(r.o,d.e,2.4); return; }
+  if(ev==='e'){ const r=CITY.rp.get(d.id); if(r&&d.e==='⤴️'){ if(!r.jh) r.jh={h:0,v:4.3}; return; } if(r&&['👋','😂','🔥','👏','❤️','👍','🎉','😎'].includes(d.e)) say(r.o,d.e,2.4); return; }
   if(ev==='inv'){ invAsk(d); return; }
   if(ev==='invr'){ if(d.ok){ toast('🎮 '+(d.nick||'صاحبك')+' وافق — يلا!'); gmJoinOpen(d.g,CITY.me+'_'+d.id,0,{id:d.id,nick:d.nick}); } else toast('😅 '+(d.nick||'صاحبك')+' مشغول الحين'); return; } }
 function rpNear(r,R){ if(!WK) return true; const p=WK.o.g.position, q=r.o.g.position; return (r.in||0)===(WK.in||0)&&Math.hypot(p.x-q.x,p.z-q.z)<R; }
@@ -2568,6 +2568,29 @@ function ofClocks(){ if(!OFF.clk) return; const now=new Date(); const y=now.getU
     const hand=(a,l,w,c)=>{ g.strokeStyle=c; g.lineWidth=w; g.lineCap='round'; g.beginPath(); g.moveTo(128,128); g.lineTo(128+Math.sin(a)*l,128-Math.cos(a)*l); g.stroke(); }; hand(h/12*Math.PI*2,58,10,'#1a1430'); hand(mi/60*Math.PI*2,86,6,'#8a1426'); g.fillStyle='#F2B705'; g.beginPath(); g.arc(128,128,9,0,7); g.fill();
     g.fillStyle='#8a1426'; g.font='800 30px Tj'; g.textAlign='center'; g.direction='rtl'; g.fillText(k.n,128,184); k.t.needsUpdate=true; }); }
 
+//--- 🙈 v16.55 (جاسم 20:15 «القوائم الجانبيه حطلهم زر اخفاء · وحط جمب نقزه»): زر يخفي القوائم الجانبية (اليسار + اليمين) ويرجعها · وجنبه زر 🦘 نقزة وإنت تتمشى (بالمدينة والمكتب) — الناس الحقيقيين يشوفونك تنقز
+const SDH={h:false}; try{ SDH.h=localStorage.getItem('gr-hq-sd')==='1'; }catch(_){}
+const JH={h:0,v:0}, OJH={h:0,v:0};
+function sdSet(h){ SDH.h=!!h; document.body.classList.toggle('sdh',SDH.h); try{ localStorage.setItem('gr-hq-sd',SDH.h?'1':'0'); }catch(_){} document.querySelectorAll('.sdT').forEach(b=>{ b.textContent=SDH.h?'👁️':'🙈'; b.title=SDH.h?'رجّع القوائم':'إخفاء القوائم'; b.setAttribute('aria-label',b.title); }); }
+function wkJump(){ if(OFF.on){ if(OW.sit||OJH.h>0.01) return; OJH.v=4.3; return; } if(!WK||WK.sit||JH.h>0.01) return; JH.v=4.3; try{ brAsk('cityEmo',{e:'⤴️'}); }catch(_){} }
+{ const st=document.createElement('style'); st.textContent=`body.sdh #sRail,body.sdh .vc>:not(.sdT),body.sdh #wkSide,body.sdh #wkGift{display:none!important}
+.vc .sdT{opacity:.85}
+#wkJR{position:fixed;right:max(3vw,10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 44px);display:none;flex-direction:row-reverse;align-items:center;gap:10px;z-index:5}body.wk #wkJR{display:flex}body.office #wkJR{display:none!important}
+#wkJR button,#ofJump{border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45);font-family:Tj,system-ui}
+#wkJR .jp,#ofJump{width:64px;height:64px;border:0;background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;font-size:24px;line-height:1}#wkJR .jp small,#ofJump small{display:block;font:800 11px Tj,system-ui;margin-top:-2px}
+#wkJR .jp:active,#ofJump:active{transform:scale(.92)}
+#wkJR .sdT{width:44px;height:44px;font-size:18px;background:var(--pan);border:1px solid var(--ln)}
+#ofJump{position:fixed;right:max(3vw,10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:7;display:none}body.office #ofJump{display:grid}body:has(.sheet.on) #ofJump,body:has(#sigFull) #ofJump{display:none!important}`; document.head.append(st);
+  const t1=document.createElement('button'); t1.type='button'; t1.className='sdT'; t1.onclick=()=>sdSet(!SDH.h); $('vc').append(t1);
+  const R=document.createElement('div'); R.id='wkJR'; R.innerHTML='<button type="button" class="jp" aria-label="نقزة">🦘<small>نقزة</small></button><button type="button" class="sdT"></button>'; document.body.append(R);
+  R.querySelector('.jp').onclick=wkJump; R.querySelector('.sdT').onclick=()=>sdSet(!SDH.h);
+  const oj=document.createElement('button'); oj.type='button'; oj.id='ofJump'; oj.setAttribute('aria-label','نقزة'); oj.innerHTML='🦘<small>نقزة</small>'; oj.onclick=wkJump; document.body.append(oj);
+  addEventListener('keydown',e=>{ if(e.code!=='Space'||!(WK||OFF.on)||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return; e.preventDefault(); wkJump(); },true);
+  sdSet(SDH.h); }
+function jStep(J,dt){ if(J.h<=0&&J.v<=0) return 0; J.v-=11*dt; J.h+=J.v*dt; if(J.h<=0){ J.h=0; J.v=0; } return J.h; }
+{ const _ws=wkStep; wkStep=function(dt){ _ws(dt); if(WK&&WK.o&&!WK.sit){ const h=jStep(JH,dt); if(h>0) WK.o.g.position.y+=h; } else { JH.h=0; JH.v=0; } }; }
+{ const _rs=rpStep; rpStep=function(dt){ _rs(dt); CITY.rp.forEach(r=>{ if(r.jh){ const h=jStep(r.jh,dt); if(h>0) r.o.g.position.y+=h; else r.jh=null; } }); }; }
+{ const _os=ofStep; ofStep=function(dt){ _os(dt); const o=ofCtl(); if(!o) return; if(OW.sit){ OJH.h=0; OJH.v=0; return; } const h=jStep(OJH,dt); if(h>0||o.g.position.y>0) o.g.position.y=h; }; }
 { const _cc=curCam; curCam=function(){ return OFF.on?pcam:_cc(); }; const _st=step; step=function(dt){ _st(dt); if(OFF.on) try{ ofStep(dt); }catch(_){} }; }
 //--- 🏢 الأبواب: زر بالجنب + باب «المكاتب» ببرج 2
 { const R=$('sRail'); if(R){ const b=document.createElement('button'); b.type='button'; b.className='of'; b.dataset.k='of'; b.setAttribute('aria-label','مكتبي'); b.innerHTML='<i>🏢</i><span>مكتبي</span><b></b>'; R.prepend(b); b.onclick=()=>ofOpen(); } }
