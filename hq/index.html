@@ -254,13 +254,13 @@ body.wk.wksit #wkChat{display:block}
   </div>
 </div></div>
 <div class="sheet" id="shSug"><div class="sbox">
-  <div class="sh"><div><b>💡 اكتب اقتراحك — نطور قولدن ريشيو</b><small>يوصل للإدارة بالبرج 1 · ونبلغك إذا تنفذ</small></div><button class="x">✕</button></div>
+  <div class="sh"><div><b>💡 اكتب اقتراحك — نطور قولدن ريشيو</b><small>يوصل للإدارة على طول 📲 باسمك (بدون رقمك)</small></div><button class="x">✕</button></div>
   <div class="cats" id="cats"></div>
   <textarea id="sugT" maxlength="400" placeholder="شنو ودك نضيف أو نطور؟"></textarea>
   <button class="g" id="sugB" style="width:100%;margin-top:8px;padding:10px">📮 أرسل الاقتراح</button>
   <div class="g2" style="margin-top:10px">
     <div class="blk"><h4>📋 اقتراحاتي</h4><div id="mySug"><div class="note" style="text-align:right">لسه ما أرسلت شي</div></div></div>
-    <div class="blk"><h4>🛠️ جدار المطورين</h4><div class="lv"><i>✅</i>«مسابقة توقع إغلاق الأسبوع»<small>ذهبية</small></div><div class="lv"><i>✅</i>«درس عن الفيبوناتشي»<small>بو فهد</small></div><div class="note" style="text-align:right">اللي ينفذ اقتراحه ياخذ شارة «مطوّر قولدن ريشيو»</div></div>
+    <div class="blk"><h4>🛠️ جدار المطورين</h4><div class="note" style="text-align:right">لما يتنفذ اقتراح منكم يطلع هني ✨<br>واللي ينفذ اقتراحه ياخذ شارة «مطوّر قولدن ريشيو»</div></div>
   </div>
 </div></div>
 <div class="vc" id="vc"><button id="bWalk" class="g" title="تمشّى بالمدينة">🚶</button><button id="bSug" title="اقتراحك">💡</button><button id="bView" title="برّا أو داخل">🔍</button><button id="bSpin" class="g" title="لفّ تلقائي">⟳</button></div>
@@ -842,8 +842,8 @@ function gsChart(g,w,h){ g.fillStyle='#07102a'; g.fillRect(0,0,w,h); g.strokeSty
 function gsHosts(g,w,h){ g.fillStyle='#2a0e3a'; g.fillRect(0,0,w,h); HIMG.forEach((im,i)=>{ const x=i?w-380:60, y=110; g.fillStyle='#F2B705'; rr(g,x-8,y-8,336,416,28); g.fill(); if(im.complete&&im.naturalWidth){ g.save(); rr(g,x,y,320,400,22); g.clip(); const r=Math.max(320/im.naturalWidth,400/im.naturalHeight); g.drawImage(im,x+(320-im.naturalWidth*r)/2,y,im.naturalWidth*r,im.naturalHeight*r); g.restore(); } }); g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#FFE08A'; g.font='800 54px Tj'; g.fillText('🎙️ مردوف وسبيچه',w/2,60); g.fillStyle='#fff'; g.font='800 38px Tj'; g.fillText('لايف اليوم',w/2,250); g.font='800 64px Tj'; g.fillStyle='#FFE08A'; g.fillText('9:00 م',w/2,320); g.font='700 28px Tj'; g.fillStyle='#E6D8FF'; g.fillText('البرج 1 · الدور 4',w/2,390); g.fillText('☀️ والصبح 10:30',w/2,440); g.fillText('📰 وقبل الخبر القوي',w/2,485); }
 const GS=[['📈','','chart'],['🔴 لايف الحين','برج 2 · الدور 8 — مسرح المحللين','#7a0e0e'],['🎙️','','hosts'],['📰 الخبر القادم','بعد 25 دقيقة — تجمعوا هني','#1a2462'],['💡 سؤال الأسبوع','شنو أكثر شي تبي تتعلمه؟ اكتب اقتراحك','#3a2a00'],['قولدن ريشيو','تحليل الذهب اليومي · تعالوا الديوانية','#0d1038']];
 // 🎓 v16.36 الموقع يرسل حالة محاضرات مردوف وسبيچه (لايف الحين / القادم) ← باب المجلس ينوّر 🔴 · شاشة المسرح · «خذني»
-let ALS={live:false,title:'',next:''}, hostLamp=null, HQADM=false;   //--- 🔒 v16.38 البرج 1 (الشركة) للإدارة والمتميزين بس — الموقع يرسل {t:'me',admin,vip}
-addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.t==='me'){ HQADM=!!(d.admin||d.vip); if(!window.__hqMe1&&HQADM&&cur===2&&!(WK&&WK.in)){ cur=1; railBuild(); } window.__hqMe1=1; return; } if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
+let ALS={live:false,title:'',next:''}, hostLamp=null, HQADM=false, sugWait=null;   //--- 🔒 v16.38 البرج 1 (الشركة) للإدارة والمتميزين بس — الموقع يرسل {t:'me',admin,vip}
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.t==='sugr'){ const f=sugWait; sugWait=null; if(f) f(d); return; } if(d&&d.t==='sugs'){ window.__sugL=d.list; try{ sugList(d.list); }catch(_){} return; } if(d&&d.t==='me'){ HQADM=!!(d.admin||d.vip); if(!window.__hqMe1&&HQADM&&cur===2&&!(WK&&WK.in)){ cur=1; railBuild(); } window.__hqMe1=1; return; } if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
 let gsI=0, gsTm=0, gsCur=null, gsK=0;
 const HL=['هلا والله فيكم 👋','الذهب اليوم هادي… نشوف لندن','اكتبوا توقعكم بالشات 👇','الخبر القوي بعد شوي 📰','حياكم بالمدينة كلكم 🏙️']; let hostLine=0, tkI=0, tkTm=6;
 const TKS=['قولدن ريشيو ◆ تحليل الذهب اليومي ◆ تعال الديوانية','🎙️ مردوف وسبيچه مباشر الحين','🔴 لايف بمسرح المحللين — البرج 2','📰 الخبر القادم — تجمعوا عند الشاشة','💡 اكتب اقتراحك — زر 💡 بالزاوية'];
@@ -889,10 +889,16 @@ function walkChat(){ const c=walkers.filter(o=>!bubbles.some(b=>b.p===o)); const
 const CATS=['🎬 محتوى','📚 تعلم','📲 التوصيات','🌐 الموقع','🎉 فعاليات']; let catSel=0; const mySug=[];
 { const C0=$('cats'); CATS.forEach((c,i)=>{ const b=document.createElement('button'); b.textContent=c; if(!i) b.classList.add('on'); b.onclick=()=>{ catSel=i; [...C0.children].forEach((x,j)=>x.classList.toggle('on',j===i)); }; C0.appendChild(b); }); }
 function renderMySug(){ const L=$('mySug'); if(!mySug.length) return; L.replaceChildren(); mySug.slice().reverse().forEach(m=>{ const r=document.createElement('div'); r.className='idea'; r.innerHTML='<span></span><em class="st2"></em>'; r.children[0].textContent=CATS[m.c].split(' ')[0]+' '+m.t; r.children[1].textContent=m.s; if(m.s.includes('✅')) r.children[1].classList.add('ok'); L.appendChild(r); }); }
-function sendSug(){ const i=$('sugT'), t=i.value.trim(); if(t.length<4){ i.focus(); return; } if(BAD.test(t)){ i.value=''; i.placeholder='بدون روابط أو أرقام 🙏'; return; } i.value='';
-  const m={t:t.length>40?t.slice(0,39)+'…':t,c:catSel,s:'📮 وصل'}; mySug.push(m); renderMySug(); IDEAS.push([m.t,1,true]); closeSheets(); toast('📮 وصل اقتراحك للإدارة — نبلغك إذا تنفذ');
-  log('💡 اقتراح جديد بالصندوق: «'+m.t+'»'); packet(MBOX,P.rec,()=>{ say(P.rec,'اقتراح جديد وصل 📮',2.4); mailN++; counts(); packet(P.rec,P.sup,()=>{ say(P.sup,'اقتراح حلو 💡 أراجعه',2.6); m.s='👀 ينقرا'; renderMySug(); log('🧠 المشرف يقرا الاقتراح'); later(8,()=>{ m.s='✅ تنفذ'; renderMySug(); }); }); }); }
-$('sugB').onclick=sendSug; $('bSug').onclick=()=>{ closeCard(); closeSheets(); $('shSug').classList.add('on'); };
+//--- 💡 v16.38g (جاسم «الاقتراحات توصلي واتس اب»): الاقتراح ينحفظ بالسيرفر ويوصل جاسم واتساب (عن طريق الموقع: hq_sug_send) · «اقتراحاتي» حقيقية — انشالت الحالة الوهمية «✅ تنفذ» بعد 8 ثواني
+const SUGST={new:'📮 وصل للإدارة',seen:'👀 انقرا',done:'✅ تنفذ'};
+function sugSrv(c,t,cb){ if(window.parent===window){ cb({ok:false,e:'site'}); return; } sugWait=cb; try{ window.parent.postMessage({t:'sug',c,x:t},location.origin); }catch(_){ sugWait=null; cb({ok:false,e:'site'}); return; } setTimeout(()=>{ if(sugWait===cb){ sugWait=null; cb({ok:false,e:'net'}); } },12000); }
+function sugList(L){ if(!Array.isArray(L)) return; mySug.length=0; L.slice().reverse().forEach(r=>{ const t=String(r[1]||''); mySug.push({t:t.length>40?t.slice(0,39)+'…':t,c:Math.min(4,Math.max(0,+r[0]||0)),s:SUGST[r[2]]||SUGST.new}); }); renderMySug(); }
+const SUGE={sub:'🔒 الاقتراحات للمشتركين',bad:'🚫 بدون روابط أو أرقام',fast:'شوي شوي 🙂 جرّب بعد نص دقيقة',many:'وصلت حد اليوم 🙏 كمل بكرة',len:'الاقتراح قصير أو طويل وايد',site:'📮 افتح المدينة من الموقع علشان يوصل اقتراحك'};
+function sendSug(){ const i=$('sugT'), t=i.value.trim(), b=$('sugB'); if(t.length<4){ i.focus(); return; } if(BAD.test(t)){ i.value=''; i.placeholder='بدون روابط أو أرقام 🙏'; return; } if(b.disabled) return; b.disabled=true; b.textContent='⏳ يرسل…';
+  sugSrv(catSel,t,r=>{ b.disabled=false; b.textContent='📮 أرسل الاقتراح'; if(!r||!r.ok){ toast(SUGE[(r||{}).e]||'ما وصل — جرّب مرة ثانية'); return; }
+    i.value=''; sugList(r.list); const s=t.length>40?t.slice(0,39)+'…':t; IDEAS.push([s,1,true]); closeSheets(); toast('📮 وصل اقتراحك للإدارة على طول');
+    log('💡 اقتراح جديد بالصندوق: «'+s+'»'); packet(MBOX,P.rec,()=>{ say(P.rec,'اقتراح جديد وصل 📮',2.4); mailN++; counts(); packet(P.rec,P.sup,()=>{ say(P.sup,'اقتراح حلو 💡 أراجعه',2.6); log('🧠 المشرف يقرا الاقتراح'); }); }); }); }
+if(window.__sugL) sugList(window.__sugL); $('sugB').onclick=sendSug; $('bSug').onclick=()=>{ closeCard(); closeSheets(); $('shSug').classList.add('on'); };
 $('liveB').onclick=()=>{ if(ALS.live){ if(window.parent!==window){ try{ window.parent.location.hash='#hosts'; return; }catch(_){} } toast('🎓 المجلس ينفتح من الموقع'); return; } if(window.parent!==window){ try{ window.parent.location.hash='#hall'; return; }catch(_){} } closeSheets(); closeCard(); touch(); focusFloor2(8); zoomT=2.4; };
 
 function later(t,f){ timers.push({t,f}); }
@@ -945,8 +951,9 @@ function join(){ if(me){ closeSheets(); focusDiw(); return; } const n=$('nick'),
   me=arrive(nick,avSel,0,1,0,st,true); closeSheets(); focusDiw(); }
 function sendMsg(){ const i=$('msg'), t=i.value.trim(); if(!t) return; if(!me){ chatAdd('',0,'اختار شكلك وادخل الديوانية أول 👆','sys'); return; }
   if(BAD.test(t)){ chatAdd('',0,'🚫 ممنوع روابط أو أرقام أو أسعار — حماية للكل','sys'); i.value=''; return; } i.value=''; chatAdd(me.nick,me.lv,t,'me'); say(me,t.length>26?t.slice(0,25)+'…':t,3.5); }
-function sendIdea(){ const i=$('idea'), t=i.value.trim(); if(t.length<4) return; if(BAD.test(t)){ i.value=''; i.placeholder='بدون روابط أو أرقام 🙏'; return; } i.value='';
-  IDEAS.push([t,1,true]); renderIdeas(); if(recFlash<=0) redrawIdeas(); mailN++; counts(); say(P.rec,'فكرة جديدة وصلت 📮',2.6); log('📮 فكرة جديدة من '+(me?'«'+me.nick+'»':'مشترك')+' — راحت للإدارة'); }
+function sendIdea(){ const i=$('idea'), t=i.value.trim(); if(t.length<4) return; if(BAD.test(t)){ i.value=''; i.placeholder='بدون روابط أو أرقام 🙏'; return; }
+  sugSrv(0,t,r=>{ if(!r||!r.ok){ toast(SUGE[(r||{}).e]||'ما وصلت — جرّب مرة ثانية'); return; } i.value=''; sugList(r.list);   //--- v16.38g: الفكرة توصل جاسم واتساب بعد
+    IDEAS.push([t,1,true]); renderIdeas(); if(recFlash<=0) redrawIdeas(); mailN++; counts(); say(P.rec,'فكرة جديدة وصلت 📮',2.6); log('📮 فكرة جديدة من '+(me?'«'+me.nick+'»':'مشترك')+' — راحت للإدارة'); }); }
 function fillSub(p){ const L=p.lv>=0?LV[p.lv]:['','',p.lv===-2?'#F2B705':'#8C90C8']; $('kAv').textContent=(AV.find(a=>a[0]===p.kind)||AV[0])[1]; if(p.lv<0){ $('kNm').textContent=p.nick; $('kTt').textContent=p.title||'👀 زائر — يتفرج على المدينة'; $('kAv').style.setProperty('--st',L[2]); const z=$('kSt'); z.textContent='● '+(p.walker?'بالساحة':'بالبرج 2'); z.style.color='#3DD68C'; z.style.background='#3DD68C22'; $('kNow').textContent='💬 '+(p.now||'—'); $('kL1').textContent='المكان'; $('kRm').textContent=p.walker?'الساحة':'البرج 2'; $('kL2').textContent='الحين'; $('kNx').textContent=p.walker?'يتمشى':'بالشغل'; return; } $('kNm').textContent=p.nick+(p===me?' · إنت':''); $('kTt').textContent='مشترك · '+L[0]+' '+L[1]; $('kAv').style.setProperty('--st',L[2]);
   const s2=$('kSt'); s2.textContent='● '+(p.path.length?'داخل للديوانية':'بالديوانية'); s2.style.color='#3DD68C'; s2.style.background='#3DD68C22'; $('kNow').textContent='💬 '+(p.now||'—');
   $('kL1').textContent='🔥 أيام متواصلة'; $('kRm').textContent=p.streak+' يوم'; $('kL2').textContent='🤝 دعا'; $('kNx').textContent=p.inv?p.inv+' من ربعه':'لسه'; }
