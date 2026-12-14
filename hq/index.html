@@ -842,8 +842,8 @@ function gsChart(g,w,h){ g.fillStyle='#07102a'; g.fillRect(0,0,w,h); g.strokeSty
 function gsHosts(g,w,h){ g.fillStyle='#2a0e3a'; g.fillRect(0,0,w,h); HIMG.forEach((im,i)=>{ const x=i?w-380:60, y=110; g.fillStyle='#F2B705'; rr(g,x-8,y-8,336,416,28); g.fill(); if(im.complete&&im.naturalWidth){ g.save(); rr(g,x,y,320,400,22); g.clip(); const r=Math.max(320/im.naturalWidth,400/im.naturalHeight); g.drawImage(im,x+(320-im.naturalWidth*r)/2,y,im.naturalWidth*r,im.naturalHeight*r); g.restore(); } }); g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#FFE08A'; g.font='800 54px Tj'; g.fillText('🎙️ مردوف وسبيچه',w/2,60); g.fillStyle='#fff'; g.font='800 38px Tj'; g.fillText('لايف اليوم',w/2,250); g.font='800 64px Tj'; g.fillStyle='#FFE08A'; g.fillText('9:00 م',w/2,320); g.font='700 28px Tj'; g.fillStyle='#E6D8FF'; g.fillText('البرج 1 · الدور 4',w/2,390); g.fillText('☀️ والصبح 10:30',w/2,440); g.fillText('📰 وقبل الخبر القوي',w/2,485); }
 const GS=[['📈','','chart'],['🔴 لايف الحين','برج 2 · الدور 8 — مسرح المحللين','#7a0e0e'],['🎙️','','hosts'],['📰 الخبر القادم','بعد 25 دقيقة — تجمعوا هني','#1a2462'],['💡 سؤال الأسبوع','شنو أكثر شي تبي تتعلمه؟ اكتب اقتراحك','#3a2a00'],['قولدن ريشيو','تحليل الذهب اليومي · تعالوا الديوانية','#0d1038']];
 // 🎓 v16.36 الموقع يرسل حالة محاضرات مردوف وسبيچه (لايف الحين / القادم) ← باب المجلس ينوّر 🔴 · شاشة المسرح · «خذني»
-let ALS={live:false,title:'',next:''}, hostLamp=null;
-addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
+let ALS={live:false,title:'',next:''}, hostLamp=null, HQADM=false;   //--- 🔒 v16.38 البرج 1 (الشركة) للإدارة والمتميزين بس — الموقع يرسل {t:'me',admin,vip}
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.t==='me'){ HQADM=!!(d.admin||d.vip); return; } if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
 let gsI=0, gsTm=0, gsCur=null, gsK=0;
 const HL=['هلا والله فيكم 👋','الذهب اليوم هادي… نشوف لندن','اكتبوا توقعكم بالشات 👇','الخبر القوي بعد شوي 📰','حياكم بالمدينة كلكم 🏙️']; let hostLine=0, tkI=0, tkTm=6;
 const TKS=['قولدن ريشيو ◆ تحليل الذهب اليومي ◆ تعال الديوانية','🎙️ مردوف وسبيچه مباشر الحين','🔴 لايف بمسرح المحللين — البرج 2','📰 الخبر القادم — تجمعوا عند الشاشة','💡 اكتب اقتراحك — زر 💡 بالزاوية'];
@@ -1180,6 +1180,16 @@ const SEATS=[]; window.__wkSeat=null;
     OBR.push([kx-1.2,kx+1.2,kz-1.8,kz+1.8]); }); }
 [[-9,16],[9,16],[-9,33],[9,22]].forEach(([x,z])=>[-0.6,0.6].forEach(dx=>SEATS.push({x:x+dx,z:z+PZ,y:0,ry:Math.PI,h:0.15,tw:0,fl:0,kind:'bench',tbl:'b'+x+'_'+z,by:null})));
 seats.subs.forEach(st=>SEATS.push({x:-st[0],z:T2Z-st[1],y:Y(1),ry:Math.atan2(4.8-st[0],0.7-st[1])+Math.PI,h:-0.12,tw:2,fl:1,kind:'diw',tbl:'diw',ref:st,by:null}));
+// 🪑 v16.38 (جاسم 14 ديسمبر «طبق»): كراسي وكنب أكثر تجلس عليها — البرج 2: الألعاب 3 · الورشة 4 · التوصيات 5 · النتايج 7 · المسرح 8 · السفراء 9 — البرج 1 (للإدارة): ديوانية G + كنبة مكتب المدير · اللي عليها أحد تظل له
+{ const T2S=(x,z,fl,lry,h,kind)=>{ const occ=extras.some(o=>o.fy===fl&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<0.7); SEATS.push({x:-x,z:T2Z-z,y:Y(fl),ry:lry+Math.PI,h,tw:2,fl,kind,tbl:kind+fl,by:null,occ}); };   // occ = عليه أحد من الحين (يطلع «محجوز»)
+  for(let r=0;r<3;r++) for(let i=0;i<8;i++) T2S(-10.5+i*3,-0.6+r*2.1,8,Math.PI,r*0.4-0.02,'thr');
+  [-8,-4,0,4,8].forEach(x=>[1.4,4.2].forEach(z=>T2S(x,z,4,Math.PI,0,'desk')));
+  [[2,1.5],[4,2.8],[6.5,1.8]].forEach(([x,z])=>T2S(x,z,3,Math.PI,0.3,'bag'));
+  [[-1,6],[6,5]].forEach(([cx,len])=>[-1,0,1].forEach(k=>T2S(cx+k*(len/2-0.9),2.6,5,Math.PI,-0.12,'sofa')));
+  [-4,4].forEach(cx=>[-1,0,1].forEach(k=>T2S(cx+k*1.5,2.4,7,Math.PI,-0.12,'sofa')));
+  [-4,4].forEach(cx=>[-1,0,1].forEach(k=>T2S(cx+k*1.8,1.5,9,Math.PI,-0.12,'sofa')));
+  seats.subs.forEach(st=>SEATS.push({x:st[0],z:st[1],y:Y(0),ry:Math.atan2(4.8-st[0],0.7-st[1]),h:-0.12,tw:1,fl:0,kind:'diw1',tbl:'diw1',by:null}));
+  [-9.2,-8,-6.8].forEach(x=>SEATS.push({x,z:1.6,y:Y(9),ry:0,h:0.1,tw:1,fl:9,kind:'sofa',tbl:'boss9',by:null})); }
 // a few visitors already sitting at the east café
 [0,3,7].forEach((i,k)=>{ const w=walkers[i], q=SEATS.filter(z=>z.kind==='cafe')[k*4+(k%2)]; if(w&&q&&!q.by){ q.by=w; w.cafe=q; w.g.position.set(q.x,q.h,q.z-PZ); w.g.rotation.y=q.ry; w.wait=20+k*7; } });
 // full round walls while you walk inside tower 1
@@ -1234,17 +1244,21 @@ function anOpen(a){ closeCard(); closeSheets(); $('anAv').textContent=a.emo; $('
 B(0.15,3.2,0.15,frameM,-6.9,1.6,34.5,plazaG); B(0.15,3.2,0.15,frameM,-3.1,1.6,34.5,plazaG);
 scr2(-5,2.9,34.45,4.2,board('🧭 وين تروح؟',['🎤 المحللين ← البرج 2 · الدور 8','🏦 الأصوات والأفكار ← البرج 1 · تحت','☕ الكافيهات ← يمين ويسار الساحة','📮 الاقتراحات ← الصندوق الأحمر'],'#10144a'),Math.PI,false,plazaG);
 OBC.push([-6.9,34.5+PZ,0.25],[-3.1,34.5+PZ,0.25]); OBR.push([-6.9,-3.1,34.4+PZ,34.6+PZ]);
-const WZ=[{x:-2,z:RT+2,r:3,t:'🚪 ادخل البرج 1 — الاستقبال',f:()=>wkEnter(1)},
+const WZ=[{x:-2,z:RT+2,r:3,t:'🚪 ادخل البرج 1 — الاستقبال',f:()=>wkEnter(1),tw1:true},
   {x:0,z:T2Z-D2-1.4,r:3.2,t:'🚪 ادخل البرج 2 — البوابة',f:()=>wkEnter(2)},
   {x:7,z:30+PZ,r:2.6,t:'📮 اكتب اقتراحك',f:()=>$('bSug').click()}];
 const _wv=new THREE.Vector3(), WKR=['صج كلامك 👌','هههه 😂','الله يوفق الجميع 🤲','متى اللايف القادم؟ 🎤','نورت ✨','الذهب اليوم هادي 😴','شفت الشاشة الكبيرة؟ 📺','قهوتكم أحلى قهوة ☕'];
 function wkPose(o,sit){ if(!o.legL) return; o.legL.rotation.x=o.legR.rotation.x=sit?-1.45:0; o.armL.rotation.x=o.armR.rotation.x=sit?-0.4:-0.12; }
-function seatBusy(q){ if(q.by&&(!WK||q.by!==WK.o)) return true; return q.kind==='diw'&&subs.some(o=>o.seat===q.ref); }
-function wkSeatNear(){ if(!WK) return null; const p=WK.o.g.position; let best=null, bd=1.5; SEATS.forEach(q=>{ if(q.tw!==WK.in||(WK.in&&q.fl!==WK.fl)||seatBusy(q)) return; const d=Math.hypot(p.x-q.x,p.z-q.z); if(d<bd){ bd=d; best=q; } }); return best; }
-function wkMates(){ const q=WK&&WK.sit; if(!q) return []; if(q.kind==='diw') return subs.filter(o=>o.seated&&!o.path.length); if(q.kind==='cafe') return walkers.filter(o=>o.cafe&&o.cafe.tbl===q.tbl); return walkers.filter(o=>Math.hypot(o.g.position.x-q.x,o.g.position.z+PZ-q.z)<5); }
+function seatBusy(q){ if(q.occ) return true; if(q.by&&(!WK||q.by!==WK.o)) return true; return q.kind==='diw'&&subs.some(o=>o.seat===q.ref); }
+function wkSeatNear(busy,rmax){ if(!WK) return null; const p=WK.o.g.position; let best=null, bd=rmax||(busy?1.3:2.0); SEATS.forEach(q=>{ if(q.tw!==WK.in||(WK.in&&q.fl!==WK.fl)||(!busy&&seatBusy(q))||(busy&&!seatBusy(q))) return; const d=Math.hypot(p.x-q.x,p.z-q.z); if(d<bd){ bd=d; best=q; } }); return best; }   //--- v16.38: أبعد شوي (2م) · busy = أقرب كرسي عليه أحد
+function wkMates(){ const q=WK&&WK.sit; if(!q) return []; if(q.kind==='diw') return subs.filter(o=>o.seated&&!o.path.length); if(q.kind==='cafe') return walkers.filter(o=>o.cafe&&o.cafe.tbl===q.tbl);
+  if(q.tw===2){ const lx=-q.x, lz=T2Z-q.z; return [...subs,...extras].filter(o=>o.fy===q.fl&&!o.title&&Math.hypot(o.g.position.x-lx,o.g.position.z-lz)<7); }
+  if(q.tw===1) return people.filter(o=>o.fn===q.fl&&!o.bot&&!o.away);
+  return walkers.filter(o=>Math.hypot(o.g.position.x-q.x,o.g.position.z+PZ-q.z)<5); }
+const SITL={diw:'🛋️ اجلس بالديوانية',diw1:'🛋️ اجلس بالديوانية',cafe:'☕ اجلس',thr:'🎭 اجلس بالمسرح',desk:'✏️ اجلس بالورشة',bag:'🫘 اجلس',sofa:'🛋️ اجلس'};
 function wkLog(n,t){ const L=$('wkLog'), d=document.createElement('div'); if(n){ const b=document.createElement('b'); b.textContent=n; d.append(b); } d.append(document.createTextNode(t)); L.append(d); while(L.children.length>4) L.firstChild.remove(); }
 function wkSit(q){ if(!WK||seatBusy(q)) return; const g=WK.o.g; WK.sit=q; q.by=WK.o; window.__wkSeat=q.ref||null; g.position.set(q.x,q.y+q.h,q.z); g.rotation.set(0,q.ry,0); WK.hd=q.ry; WK.spd=0; WK.yaw=q.ry+Math.PI; WK.sitT=0; wkPose(WK.o,true); document.body.classList.add('wksit');
-  $('wkLog').replaceChildren(); wkLog('',q.kind==='diw'?'🛋️ جلست بالديوانية — سولف مع الربع':q.kind==='cafe'?'☕ جلست بالكافيه — سولف مع اللي جالسين':'🪑 جلست — سولف مع اللي حولك');
+  $('wkLog').replaceChildren(); wkLog('',q.kind==='diw'||q.kind==='diw1'?'🛋️ جلست بالديوانية — سولف مع الربع':q.kind==='cafe'?'☕ جلست بالكافيه — سولف مع اللي جالسين':q.kind==='thr'?'🎭 جلست بالمسرح — سولف مع اللي جنبك':'🪑 جلست — سولف مع اللي حولك');
   const ms=wkMates(); if(ms.length){ const m=ms[Math.floor(Math.random()*ms.length)]; later(1,()=>{ const t=['هلا فيك 👋','يا هلا ومرحبا ✨','حياك الله 🤝'][Math.floor(Math.random()*3)]; say(m,t,2.6); wkLog(m.nick,t); if(q.kind==='diw') chatAdd(m.nick,m.lv>=0?m.lv:0,t); }); } }
 function wkStand(){ if(!WK||!WK.sit) return; const q=WK.sit, g=WK.o.g, k=q.kind==='cafe'?-0.85:1.0; q.by=null; window.__wkSeat=null; WK.sit=null; document.body.classList.remove('wksit'); wkPose(WK.o,false); g.position.set(q.x+Math.sin(q.ry)*k,q.y,q.z+Math.cos(q.ry)*k); WK.in?wkColIn(g.position,0.45):wkCol(g.position,0.45); }
 function wkSay(){ const i=$('wkMsg'), t=i.value.trim(); if(!t||!WK) return; if(BAD.test(t)){ i.value=''; toast('🚫 ممنوع روابط أو أرقام أو أسعار — حماية للكل'); return; } i.value=''; const nk=WK.o.nick; say(WK.o,t.length>26?t.slice(0,25)+'…':t,3.6); wkLog(nk,t); if(WK.sit&&WK.sit.kind==='diw') chatAdd(nk,0,t,'me');
@@ -1270,7 +1284,7 @@ function wkStart(){ const old=WK, o0=old&&old.o, pos=o0?o0.g.position.clone():ne
 function wkTagReset(){ [...people,...subs,...extras,...walkers].forEach(q=>{ const t=q.tag, bs=t&&t.userData.b; if(bs) t.scale.set(bs[0],bs[1],1); }); bubbles.forEach(b=>{ const bs=b.s.userData.b; if(bs) b.s.scale.set(bs[0],bs[1],1); }); }
 function wkEnd(keep){ const tin=WK&&WK.in, tfl=WK?WK.fl:0; wkDrop(); wkTagReset(); WK=null; document.body.classList.remove('wk','wkin','wksit'); $('wkAct').classList.remove('on'); $('joyK').style.transform=''; for(const k in wkKeys) wkKeys[k]=0; quad=''; rwall2.visible=false; rrail.visible=true; if(keep) return;
   camT=null; if(tin){ tin===1?focusFloor(tfl):focusFloor2(tfl); zoomT=2.3; } else { target.set(0,30,T2Z/2); zoomT=ZEXT; } }
-function wkEnter(tw){ if(!WK) return; wkStand(); const g=WK.o.g, I=tw===1?{x:-2,z:RT-6,h:Math.PI}:{x:0,z:T2Z-D2+4.5,h:0}; WK.in=tw; WK.fl=0; g.position.set(I.x,Y(0),I.z); g.rotation.y=I.h; WK.hd=I.h; WK.yaw=I.h+Math.PI; WK.pitch=0.35; WK.dist=4.6; WK.cd=null; WK.spd=0; WK.push=0; WK.cool=1.2; WK.obs=wkObs(tw,0); wkColIn(g.position,0.45);
+function wkEnter(tw){ if(!WK) return; if(tw===1&&!HQADM){ WK.cool=2; WK.push=0; toast('🔒 البرج 1 للإدارة والمتميزين بس — البرج 2 مفتوح للكل 👉'); return; } wkStand(); const g=WK.o.g, I=tw===1?{x:-2,z:RT-6,h:Math.PI}:{x:0,z:T2Z-D2+4.5,h:0}; WK.in=tw; WK.fl=0; g.position.set(I.x,Y(0),I.z); g.rotation.y=I.h; WK.hd=I.h; WK.yaw=I.h+Math.PI; WK.pitch=0.35; WK.dist=4.6; WK.cd=null; WK.spd=0; WK.push=0; WK.cool=1.2; WK.obs=wkObs(tw,0); wkColIn(g.position,0.45);
   cur=tw; railBuild(); quad=''; document.body.classList.add('wkin'); const f=(tw===1?FL:FL2).find(q=>q.n===0); toast('🏢 داخل البرج '+tw+' — '+f.nm+' · 🛗 الأدوار يسار'); }
 function wkExit(){ if(!WK||!WK.in) return; wkStand(); const tw=WK.in, g=WK.o.g, O=tw===1?{x:-2,z:21,h:0}:{x:0,z:41.5,h:Math.PI}; WK.in=0; WK.fl=0; WK.obs=null; g.position.set(O.x,0,O.z); g.rotation.y=O.h; WK.hd=O.h; WK.yaw=O.h+Math.PI; WK.pitch=0.08; WK.dist=8.5; WK.cd=null; WK.spd=0; WK.push=0; WK.cool=1.2; quad=''; document.body.classList.remove('wkin'); rwall2.visible=false; rrail.visible=true; toast('🌴 رجعت للساحة'); }
 function wkFloor(n){ if(!WK||!WK.in) return; wkStand(); const tw=WK.in, e=tw===1?[11.4,-2.6]:[-11.4,T2Z+2.6], g=WK.o.g; WK.fl=n; g.position.set(e[0],Y(n),e[1]); const h=Math.atan2(-e[0],(tw===1?0:T2Z)-e[1]); g.rotation.y=h; WK.hd=h; WK.yaw=h+Math.PI; WK.cd=null; WK.spd=0; WK.obs=wkObs(tw,n); wkColIn(g.position,0.45); const f=(tw===1?FL:FL2).find(q=>q.n===n); toast('🛗 الدور '+f.lab+' — '+f.nm); }
@@ -1314,11 +1328,12 @@ function wkStep(dt){ const o=WK.o, g=o.g, IN=WK.in, fy=IN?Y(WK.fl):0; spin=false
   if(WK.sit){ act=wkStand; lab='🚶 قوم'; }
   else if(IN){ const ex=IN===1?[-2,RT-1.6]:[0,T2Z-D2+0.9], el=IN===1?[11.4,-2.6]:[-11.4,T2Z+2.6], de=Math.hypot(px-ex[0],pz-ex[1]);
     if(WK.fl===0&&de<2.2){ act=wkExit; lab='🚪 اطلع للساحة'; if(!(WK.cool>0)&&de<0.9&&WK.spd>0.6&&Math.cos(g.rotation.y-(IN===1?0:Math.PI))>0.6){ psh=true; WK.push+=dt; if(WK.push>0.25){ WK.push=0; wkExit(); return; } } }
+    else if(wkSeatNear(false,1.1)){ const q=wkSeatNear(false,1.1); act=()=>wkSit(q); lab=SITL[q.kind]||'🪑 اجلس'; }   //--- v16.38: لو لاصق بكرسي فاضي، الجلوس قبل باب الغرفة
     else if(IZ.some(z=>z.tw===IN&&z.fl===WK.fl&&Math.hypot(px-z.x,pz-z.z)<z.r)){ const z=IZ.find(z=>z.tw===IN&&z.fl===WK.fl&&Math.hypot(px-z.x,pz-z.z)<z.r); act=z.f; lab=z.t; } else if(Math.hypot(px-el[0],pz-el[1])<2){ act=()=>toast('🛗 اختار الدور من القائمة يسار'); lab='🛗 المصعد'; } }
-  else { for(const z of WZ){ if(Math.hypot(px-z.x,pz-z.z)<z.r){ act=z.f; lab=z.t; break; } }
+  else { for(const z of WZ){ if(Math.hypot(px-z.x,pz-z.z)<z.r){ act=z.f; lab=z.tw1&&!HQADM?'🔒 البرج 1 — للمتميزين بس':z.t; break; } }
     for(const [tw,x,z,hh] of [[1,-2,RT+1.1,Math.PI],[2,0,T2Z-D2-0.9,0]]){ if(!(WK.cool>0)&&Math.hypot(px-x,pz-z)<0.9&&WK.spd>0.6&&Math.cos(g.rotation.y-hh)>0.6){ psh=true; WK.push+=dt; if(WK.push>0.25){ WK.push=0; wkEnter(tw); return; } } } }
   if(!psh) WK.push=0;
-  if(!act){ const q=wkSeatNear(); if(q){ act=()=>wkSit(q); lab=q.kind==='diw'?'🛋️ اجلس بالديوانية':q.kind==='cafe'?'☕ اجلس':'🪑 اجلس'; } }
+  if(!act){ const q=wkSeatNear(); if(q){ act=()=>wkSit(q); lab=SITL[q.kind]||'🪑 اجلس'; } else if(wkSeatNear(true)){ act=()=>toast('🪑 هالكرسي عليه أحد — جرّب اللي جنبه'); lab='🪑 محجوز — جرّب اللي جنبه'; } }
   WK.act=act; const bt=$('wkAct'); if(lab!==WK.lab){ WK.lab=lab; if(lab){ bt.textContent=lab; bt.classList.add('on'); } else bt.classList.remove('on'); } }
 $('bWalk').onclick=()=>{ touch(); let sv=null; try{ sv=JSON.parse(localStorage.getItem('gr-hq-walk')||'null'); }catch(_){} if(sv&&sv.n) wkStart(); else wkPick(); };
 $('wkGo').onclick=()=>{ const n=$('wkNick'), v=n.value.trim().replace(/\s+/g,' '); if(v.length<2){ n.focus(); n.placeholder='اكتب اسم مستعار (حرفين على الأقل)'; return; } if(BAD.test(v)){ n.value=''; n.placeholder='بدون أرقام أو روابط 🙏'; return; }
@@ -1333,7 +1348,7 @@ $('wkHi').onclick=()=>{ if(!WK) return; WK.hi=1.6; say(WK.o,'هلا والله �
   const rel=e=>{ if(e.pointerId!==jid) return; jid=null; K.style.transform=''; if(WK){ WK.jx=WK.jy=0; } };
   J.addEventListener('pointerup',rel); J.addEventListener('pointercancel',rel); }
 const WKK={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'sh',ShiftRight:'sh'};
-addEventListener('keydown',e=>{ if(!WK||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return; const k=WKK[e.code]; if(k){ wkKeys[k]=1; e.preventDefault(); } if(e.code==='Escape') wkEnd(); });
+addEventListener('keydown',e=>{ if(!WK||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return; const k=WKK[e.code]; if(k){ wkKeys[k]=1; e.preventDefault(); } if(e.code==='Escape') wkEnd(); if(e.code==='KeyE'&&!e.repeat&&WK.act){ e.preventDefault(); WK.act(); } });   //--- v16.38: E = الزر الذهبي (اجلس/قوم/ادخل)
 addEventListener('keyup',e=>{ const k=WKK[e.code]; if(k) wkKeys[k]=0; }); addEventListener('blur',()=>{ for(const k in wkKeys) wkKeys[k]=0; });
 function frame(){ const dt=Math.min(0.05,clock.getDelta()); if(!window.__hqPause){ step(dt); if(WK) wkStep(dt); ren.render(scene,WK?pcam:cam); } requestAnimationFrame(frame); }
 const tick=()=>{ $('clk').textContent=kt(); }; tick(); setInterval(tick,15000);
