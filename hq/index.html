@@ -1087,7 +1087,7 @@ function chDraw0(g,w,h){ const S=Math.min(w,h*1.6)/1150, c=CHX.c, lec=CHX.lec; c
   g.textAlign='left'; const pill=lec?'🎓 المحاضرة الحين':NW?'📰 خبر قوي':SS?'🔔 افتتاح '+SS.nm:'● مباشر'; g.font='800 '+Math.round(28*S)+'px Tj'; const pw2=g.measureText(pill).width+34*S;
   g.fillStyle=lec?'#6b2a9a':SS&&!NW?'#1d4fa8':((Math.floor(Date.now()/700)%2)?(NW?'#e06a00':'#e02424'):'#a01010'); rr(g,18*S,hd/2-22*S,pw2,44*S,22*S); g.fill(); g.fillStyle='#fff'; g.textAlign='center'; g.fillText(pill,18*S+pw2/2,hd/2+1);
   if(lec&&lec.seg){ g.fillStyle='#E6D8FF'; g.font='700 '+Math.round(26*S)+'px Tj'; g.textAlign='center'; g.fillText(chClean(lec.seg).slice(0,30),w*0.5,hd/2); }
-  const bh=Math.round(h*(h>w?0.2:0.25)), cx1=w-150*S, sigH=SIGL.n>0?Math.round(50*S):0, top=hd+26*S+sigH, bot=h-bh-22*S, nCh=SCH.filter(m=>now0-m.at<180e3).slice(-3).length, chH=nCh?nCh*Math.round(36*S)+24*S:0, chIn=bot-top-chH>=150*S;
+  const hostOn=!!(lec||NW||SS), bh=hostOn?Math.round(h*(h>w?0.2:0.25)):0, cx1=w-150*S,   /* 🎙️ v16.53 (جاسم 19:35 «الكلام الي يطلع بالشاشات مال مردوف وسبيچه مالا داعي · بس يطلعون بالاوقات الي قلناها ووقت المحاضرات الرسميه»): الفقاعة بس وقت المحاضرة الرسمية · الخبر القوي (±30 د) · افتتاح الجلسة — غيرها الشارت ياخذ الشاشة كلها */ sigH=SIGL.n>0?Math.round(50*S):0, top=hd+26*S+sigH, bot=h-bh-22*S, nCh=SCH.filter(m=>now0-m.at<180e3).slice(-3).length, chH=nCh?nCh*Math.round(36*S)+24*S:0, chIn=bot-top-chH>=150*S;
   const pw=(NW||SS)?Math.round(Math.min(w*0.38,470*S)):0, cx0=20*S+(pw?pw+16*S:0), cy0=top, cy1=chIn?bot-chH:bot;   // 📰 v16.44 لوحة الخبر/الجلسة يسار · الشارت يمين · الشات تحت
   if(!c||c.length<3){ g.fillStyle='#9EA3D6'; g.textAlign='center'; g.font='700 '+Math.round(34*S)+'px Tj'; g.fillText('⏳ الشارت يجهز…',w/2,(cy0+cy1)/2); }
   else {
@@ -1107,11 +1107,12 @@ function chDraw0(g,w,h){ const S=Math.min(w,h*1.6)/1150, c=CHX.c, lec=CHX.lec; c
   if(pw) chOverNews(g,S,20*S,top,pw,(chIn?bot-chH:bot)-top,NW,SS);
   if(chH) chOverChat(g,w,S,h-bh-8*S);
   //--- فقاعة الشرح: وقت المحاضرة = كلام المحاضرة نفسه · غيرها مردوف وسبيچه يتبادلون الشرح كل 7 ث (📰 وقت الخبر/الجلسة = شرح الخبر/الجلسة)
-  let who='m', txt=''; if(lec&&lec.txt){ who=lec.who==='s'?'s':'m'; txt=chClean(lec.txt); } else { const L=NW?newsLines(NW):SS?sesLines(SS):chLines(); if(Date.now()-CHX.lt>7000){ CHX.lt=Date.now(); CHX.li++; } const q=L[CHX.li%L.length]; who=q[0]; txt=q[1]; }
+  if(!hostOn){ g.restore(); return; }
+  let who='m', txt=''; if(lec&&lec.txt){ who=lec.who==='s'?'s':'m'; txt=chClean(lec.txt); } else if(lec){ who='m'; txt='🎓 '+(chClean(lec.seg||'')||'المحاضرة شغالة الحين — تعال المجلس'); } else { const L=NW?newsLines(NW):sesLines(SS); if(Date.now()-CHX.lt>7000){ CHX.lt=Date.now(); CHX.li++; } const q=L[CHX.li%L.length]; who=q[0]; txt=q[1]; }
   const by=h-bh-6*S, bx0=16*S, bx1=w-16*S; g.fillStyle='rgba(255,255,255,.96)'; rr(g,bx0,by,bx1-bx0,bh-10*S,24*S); g.fill();
   const ar=Math.min(bh*0.38,90*S), ax=bx1-ar-20*S, ay=by+(bh-10*S)/2, im=HIMG[who==='s'?1:0]; g.save(); g.beginPath(); g.arc(ax,ay,ar,0,Math.PI*2); g.closePath(); g.fillStyle=who==='s'?'#ffd0e2':'#FFE08A'; g.fill(); g.clip(); if(im.complete&&im.naturalWidth){ const r=Math.max(2*ar/im.naturalWidth,2*ar/im.naturalHeight); g.drawImage(im,ax-im.naturalWidth*r/2,ay-ar,im.naturalWidth*r,im.naturalHeight*r); } g.restore();
   g.lineWidth=5*S; g.strokeStyle=who==='s'?'#d9608e':'#C67F0B'; g.beginPath(); g.arc(ax,ay,ar,0,Math.PI*2); g.stroke();
-  const tx1=ax-ar-22*S, tmw=tx1-bx0-24*S; g.textAlign='right'; g.fillStyle=who==='s'?'#c2185b':'#9a6a00'; g.font='800 '+Math.round(26*S)+'px Tj'; g.fillText((who==='s'?'سبيچه — تشرح':'مردوف — يشرح')+(lec?' بالمحاضرة':' الشارت'),tx1,by+30*S);
+  const tx1=ax-ar-22*S, tmw=tx1-bx0-24*S; g.textAlign='right'; g.fillStyle=who==='s'?'#c2185b':'#9a6a00'; g.font='800 '+Math.round(26*S)+'px Tj'; g.fillText((who==='s'?'سبيچه — تشرح':'مردوف — يشرح')+(lec?' بالمحاضرة':NW?' الخبر':' الجلسة'),tx1,by+30*S);
   let fs=Math.round(34*S); g.font='800 '+fs+'px Tj'; let ls=chWrap(g,txt,tmw); while(ls.length>2&&fs>18*S){ fs-=2; g.font='800 '+fs+'px Tj'; ls=chWrap(g,txt,tmw); } g.fillStyle='#10133a'; ls.slice(0,2).forEach((l,i)=>g.fillText(l,tx1,by+(ls.length>1?70:84)*S+i*fs*1.25));
   g.restore(); }
 //--- 📺 الشاشات الضخمة الثلاث (جنب البرج 2 · عند برج الكويت · عند برج المحلل) — نفس القناة · قدامها جلسات تجلس عليها · اضغط الشاشة ← تكبير على كل الجهاز
