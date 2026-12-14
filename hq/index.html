@@ -166,7 +166,8 @@ body.wk.wkin .rail button{width:140px}
 body.wk.wkin .rail button span{font-size:10.5px}
 body.wk.wkin .rail button span{opacity:1}
 #wkChat{position:fixed;left:max(4vw,14px,env(safe-area-inset-left,0px));right:72px;bottom:calc(env(safe-area-inset-bottom,0px) + 166px);display:none;z-index:5}
-body.wk.wksit #wkChat{display:block}
+body.wk.wksit #wkChat,body.wk.wkchat #wkChat{display:block}
+#wkMic.on{background:#c0392b;color:#fff;animation:gmglow 1s infinite}
 #wkLog{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
 #wkLog div{background:rgba(10,12,42,.85);border:1px solid var(--ln);border-radius:12px;padding:4px 10px;font-size:12.5px;align-self:flex-start;max-width:100%}
 #wkLog b{color:var(--gold2);margin-left:6px}
@@ -300,9 +301,9 @@ body.wk.wksit #wkChat{display:block}
   <div class="grid2"><div><span id="kL1">الدور</span><b id="kRm">—</b></div><div><span id="kL2">شغلته القادمة</span><b id="kNx">—</b></div></div>
 </div></div>
 <div id="joy"><div id="joyK"></div></div>
-<div id="wkSide"><button id="wkX" title="خلّص المشي">✖</button><button id="wkLook" title="غيّر شكلك">🎭</button><button id="wkHi" title="سلّم">👋</button></div>
+<div id="wkSide"><button id="wkX" title="خلّص المشي">✖</button><button id="wkLook" title="غيّر شكلك">🎭</button><button id="wkHi" title="سلّم">👋</button><button id="wkTalk" title="سولف">💬</button><button id="wkVox" title="صوت الردود">🔊</button></div>
 <button id="wkAct"></button>
-<div id="wkChat"><div id="wkLog"></div><div class="send"><input id="wkMsg" maxlength="80" placeholder="سولف مع اللي حولك… (الكلام ينحفظ علشان نطور)"><button class="g" id="wkSnd">أرسل</button></div></div>
+<div id="wkChat"><div id="wkLog"></div><div class="send"><input id="wkMsg" maxlength="80" placeholder="سولف مع اللي حولك… (الكلام ينحفظ علشان نطور)"><button id="wkMic" title="تكلم بصوتك">🎙️</button><button class="g" id="wkSnd">أرسل</button></div></div>
 <div class="sheet" id="shAn"><div class="sbox">
   <div class="sh"><div><b id="anNm">—</b><small id="anTt">—</small></div><button class="x">✕</button></div>
   <div class="anC"><div class="anAv" id="anAv">🎤</div><div class="anInfo" id="anInfo"></div></div>
@@ -1337,9 +1338,9 @@ function talkTo(m,t){ const id=++talkSeq, nm=m.nm||m.nick||'زائر', me=WK.o.g
   if(m.walker){ m.wait=Math.max(m.wait||0,7); m.tg=null; } if(!m.seated&&!m.path?.length) m.g.rotation.y=Math.atan2(me.x-w.x,me.z-w.z);
   m.hist=(m.hist||[]).slice(-6); m.hist.push({u:t.slice(0,160)}); say(m,'…',1.2);
   const done=r=>{ const fb=!r; if(fb) r=WKR[Math.floor(Math.random()*WKR.length)]; m.hist.push({a:r}); say(m,r.length>70?r.slice(0,68)+'…':r,4.5); wkLog(nm,r); if(WK&&WK.sit&&WK.sit.kind==='diw') chatAdd(nm,m.lv>=0?m.lv:0,r); };
-  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),who:{nm:String(nm).slice(0,30),role:String(m.tt||m.title||'').slice(0,60),look:String(m.kind||m.castK||''),place:WK.in?('داخل البرج '+WK.in):'الساحة'},hist:m.hist.slice(-6)});
+  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm:String(nm).slice(0,30),role:String(m.tt||m.title||'').slice(0,60),look:String(m.kind||m.castK||''),place:WK.in?('داخل البرج '+WK.in):'الساحة',fem:/hijab|suitw|wom|anw|crw|staffw|sbc/.test(String(m.kind||'')+String(m.castK||''))},hist:m.hist.slice(-6)});
   if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(8,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
-function talkBack(d){ const w=talkW[d.id]; if(!w) return; delete talkW[d.id]; const r=String(d.txt||'').trim(); w.done(d.err||!r?null:r); }
+function talkBack(d){ try{ if(d&&d.au&&!SND.off&&/^data:audio\/(mpeg|mp3|wav|ogg);base64,/.test(d.au)){ const a=new Audio(d.au); a.volume=0.9; a.play().catch(()=>{}); } }catch(_){} const w=talkW[d.id]; if(!w) return; delete talkW[d.id]; const r=String(d.txt||'').trim(); w.done(d.err||!r?null:r); }
 //=== 🚶 v16.38l مشي طبيعي (جاسم 12:46 «خلهم يمشون جنهم اشخاص عاديه والكامره تلحقهم»)
 // سرعة إنسان: كل شخص له خطوته (1.35–1.8 م/ث بدل 3 ثابتة) · يبدأ شوي شوي ويهدّي قبل ما يوقف · يلف بنعومة (مو لفة مكسورة)
 function gait(o){ if(!o.gsp) o.gsp=1.35+Math.random()*0.45; return o.gsp; }
@@ -1809,16 +1810,19 @@ function mindPaint(){ const d=BRN.d, B=$('mdBody'), T0=$('mdTabs'); const I=(d&&
   B.querySelectorAll('button[data-st]').forEach(b=>b.onclick=()=>{ const it=I.find(x=>x.id==b.dataset.id); if(it){ it.st=b.dataset.st; it.upd=new Date().toISOString(); } brAsk('brainSet',{id:+b.dataset.id,st:b.dataset.st}); toast(b.dataset.st==='go'?'✅ وصلت — Claude يطبقها بأول جلسة':b.dataset.st==='no'?'✖️ انشالت':'↩️ رجعت تنتظر'); mindPaint(); });
   B.querySelectorAll('button[data-goal]').forEach(b=>b.onclick=()=>{ const r=b.closest('.mdc'), tg=r.querySelector('[data-g=tg]').value, v=r.querySelector('[data-g=v]'); brAsk('brainGoal',{id:+b.dataset.goal,tg:+tg||0,v:v?v.value:null}); toast('💾 انحفظ الهدف'); });
   B.querySelectorAll('button[data-tld]').forEach(b=>b.onclick=()=>{ TLK.days=+b.dataset.tld; TLK.d=null; brAsk('talkLogGet',{days:TLK.days}); mindPaint(); });
+  B.querySelectorAll('button[data-teach]').forEach(b=>b.onclick=()=>{ const q=b.dataset.teach, box=b.closest('.mdc'); if(box.querySelector('.tch')) return; const w=document.createElement('div'); w.className='tch r'; w.innerHTML='<input maxlength="300" placeholder="الجواب الصح اللي تبي الموظفين يقولونه"><button class="ok">💾 احفظ</button>'; box.append(w); const i=w.querySelector('input'); i.focus(); w.querySelector('button').onclick=()=>{ const a=i.value.trim(); if(a.length<2) return; brAsk('teachSet',{q,a}); toast('✍️ انحفظ — الموظفين بيردون فيه'); w.remove(); setTimeout(()=>brAsk('talkLogGet',{days:TLK.days}),900); }; });
+  B.querySelectorAll('button[data-tdel]').forEach(b=>b.onclick=()=>{ brAsk('teachDel',{id:+b.dataset.tdel}); toast('🗑️ انشال'); setTimeout(()=>brAsk('talkLogGet',{days:TLK.days}),900); });
   const pb=$('mdPlay'); if(pb) pb.onclick=()=>mindPlay(); }
 //--- 💬 v16.39 (جاسم «اذا اي شخص كلم موظف لازم نعرف شنو ساله علشان نطور نفسنا ونعرف نرد على الكل»): كل كلام المشتركين مع الشخصيات (hq_talk_log · 90 يوم)
 const TLK={d:null,err:'',at:0,days:7};
 function talkLogHtml(){ const d=TLK.d; let h='<div class="r" style="margin-bottom:8px">'+[[1,'اليوم'],[7,'7 أيام'],[30,'30 يوم']].map(([n,l])=>'<button class="'+(TLK.days===n?'ok':'')+'" data-tld="'+n+'">'+l+'</button>').join('')+'</div>';
   if(!d) return h+'<div class="note">'+(TLK.err==='mfa'?'🔐 تحقق بكود الإدارة أول (⚙️ بالموقع)':TLK.err?'⚠️ ما قدرنا نجيبها — جرّب بعد شوي':'⏳ يجيب الكلام…')+'</div>';
   const st=d.st||{}, top=d.top||[], rows=d.rows||[];
-  h+='<div class="mdg">'+[['💬',st.n,'رسالة'],['👥',st.ppl,'شخص سأل'],['📅',st.today,'اليوم'],['🤐',st.noreply,'ما انرد عليها']].map(([i,v,l])=>'<div><b>'+i+' '+(v==null?'0':mEsc(v))+'</b><small>'+l+'</small></div>').join('')+'</div>';
+  h+='<div class="mdg">'+[['💬',st.n,'رسالة'],['👥',st.ppl,'شخص سأل'],['📅',st.today,'اليوم'],['🤐',st.noreply,'ما انرد عليها'],['🔊',st.voice||0,'رد بصوت اليوم']].map(([i,v,l])=>'<div><b>'+i+' '+(v==null?'0':mEsc(v))+'</b><small>'+l+'</small></div>').join('')+'</div>';
   if(top.length) h+='<div class="mdc"><b>🔁 أكثر شي يسألون عنه</b>'+top.map(t=>'<small>• '+mEsc(t.q)+' <i style="font-style:normal;color:#F2B705">×'+mEsc(t.n)+'</i>'+(t.ppl>1?' · '+mEsc(t.ppl)+' أشخاص':'')+'</small>').join('')+'</div>';
   if(!rows.length) return h+'<div class="note">ما في كلام للحين — أول ما أحد يكلم موظف أو أحد بالساحة يطلع هني ✨</div>';
-  return h+rows.slice(0,120).map(r=>'<div class="mdc"><b>❓ '+mEsc(r.msg)+'</b><small>'+(r.reply?'💬 '+mEsc(r.who||'')+': '+mEsc(r.reply):'🤐 ما رد'+(r.err==='filtered'?' (الرد انمنع بالفلتر)':''))+'</small><small class="mt">👤 '+mEsc(r.nm||'مشترك')+' ← '+mEsc(r.who||'')+' · '+mEsc(r.place||'')+' · '+mEsc(mDate(r.at))+'</small></div>').join('')+'<div class="note">🔐 لك بس · ينحفظ 90 يوم · المشتركين ينقال لهم إن الكلام ينحفظ علشان نطور</div>'; }
+  const tch=(d.teach||[]); h+='<div class="mdc"><b>✍️ اللي علّمته للموظفين ('+tch.length+')</b>'+(tch.length?tch.map(x=>'<small>❓ '+mEsc(x.q)+'<br>💬 '+mEsc(x.a)+' <button data-tdel="'+x.id+'">🗑️</button></small>').join(''):'<small>اضغط «✍️ علّم» تحت أي سؤال وتكتب الجواب الصح — الموظفين يردون فيه بعدين</small>')+'</div>';
+  return h+rows.slice(0,120).map(r=>'<div class="mdc"><b>❓ '+mEsc(r.msg)+' <button data-teach="'+mEsc(r.msg)+'">✍️ علّم</button></b><small>'+(r.reply?'💬 '+mEsc(r.who||'')+': '+mEsc(r.reply):'🤐 ما رد'+(r.err==='filtered'?' (الرد انمنع بالفلتر)':''))+'</small><small class="mt">👤 '+mEsc(r.nm||'مشترك')+' ← '+mEsc(r.who||'')+' · '+mEsc(r.place||'')+' · '+mEsc(mDate(r.at))+'</small></div>').join('')+'<div class="note">🔐 لك بس · ينحفظ 90 يوم · المشتركين ينقال لهم إن الكلام ينحفظ علشان نطور</div>'; }
 function mindPlay(){ const L=((BRN.d&&BRN.d.rep&&BRN.d.rep.lines)||[]).filter(l=>l.u); if(!L.length){ toast('⏳ الأصوات تتجهز — جرّب بعد شوي'); return; } if(BRN.au){ BRN.au.pause(); BRN.au=null; toast('⏹️ وقف'); return; } let i=0; const nx=()=>{ if(i>=L.length||!$('shMind').classList.contains('on')){ BRN.au=null; return; } const a=new Audio(L[i++].u); BRN.au=a; a.onended=nx; a.onerror=nx; a.play().catch(nx); }; nx(); }
 const _wv=new THREE.Vector3(), WKR=['صج كلامك 👌','هههه 😂','الله يوفق الجميع 🤲','متى اللايف القادم؟ 🎤','نورت ✨','الذهب اليوم هادي 😴','شفت الشاشة الكبيرة؟ 📺','قهوتكم أحلى قهوة ☕'];
 function wkPose(o,sit){ if(!o.legL) return; o.legL.rotation.x=o.legR.rotation.x=sit?-1.45:0; o.armL.rotation.x=o.armR.rotation.x=sit?-0.4:-0.12; }
@@ -2010,6 +2014,14 @@ boardsPaint(); setTimeout(()=>{ brAsk('cityWatch'); brAsk('boardGet'); },2500); 
 // 🏆 ليلة البطولة (الخميس 9–11 م بالكويت)
 setInterval(()=>{ const d=new Date(Date.now()+3*3600e3); if(d.getUTCDay()===4&&d.getUTCHours()===21&&d.getUTCMinutes()<2&&!CITY.tour){ CITY.tour=1; bell(1); toast('🏆 بطولة الدامة بدت الحين — برج الكويت 🎮'); try{ drawTick('🏆 بطولة الدامة الحين — برج الكويت · العب مع الناس 🎮',true); }catch(_){} } },60000);
 
+//--- 🔊🎙️ v16.42 (جاسم «طبق الكل»): الموظف يرد بصوت (المشتركين · حد يومي بالسيرفر) · تكلم بصوتك (المايك ← نص ← يرسل) · 💬 تسولف وإنت تمشي
+const VOX={on:true}; try{ VOX.on=localStorage.getItem('gr-hq-vox')!=='0'; }catch(_){}
+const voxIcon=()=>{ $('wkVox').textContent=VOX.on?'🔊':'🔈'; $('wkVox').style.opacity=VOX.on?1:0.6; }; voxIcon();
+$('wkVox').onclick=()=>{ VOX.on=!VOX.on; try{ localStorage.setItem('gr-hq-vox',VOX.on?'1':'0'); }catch(_){} voxIcon(); toast(VOX.on?'🔊 الموظفين يردون عليك بصوت':'🔈 الردود كتابة بس'); };
+$('wkTalk').onclick=()=>{ const on=!document.body.classList.contains('wkchat'); document.body.classList.toggle('wkchat',on); if(on) setTimeout(()=>{ try{ $('wkMsg').focus(); }catch(_){} },50); };
+$('wkMic').onclick=()=>{ const R=window.SpeechRecognition||window.webkitSpeechRecognition; if(!R){ toast('🎙️ جهازك ما يدعم الكلام بالصوت — اكتب'); return; } const r=new R(), inp=$('wkMsg'), mb=$('wkMic'); r.lang='ar-KW'; r.interimResults=true; r.maxAlternatives=1; mb.classList.add('on'); let fin=false;
+  r.onresult=e=>{ let t=''; for(const x of e.results) t+=x[0].transcript; inp.value=t.slice(0,80); if(e.results[e.results.length-1].isFinal&&!fin){ fin=true; try{ r.stop(); }catch(_){} setTimeout(()=>wkSay(),200); } };
+  r.onerror=e=>{ toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'🎙️ اسمح للمايك من المتصفح':'🎙️ ما سمعتك — جرّب مرة ثانية'); }; r.onend=()=>mb.classList.remove('on'); try{ r.start(); toast('🎙️ تكلم الحين…'); }catch(_){ mb.classList.remove('on'); } };
 window.__hq={city:()=>({me:CITY.me,n:CITY.list.size,rp:[...CITY.rp.values()].map(r=>({n:r.o.rnick,x:+r.o.g.position.x.toFixed(1),z:+r.o.g.position.z.toFixed(1),v:r.o.g.visible}))}),pts:()=>PTS,fr:()=>FR,rpOpen:id=>{ const r=CITY.rp.get(id)||[...CITY.rp.values()][0]; if(r) rpOpen(r.o); return !!r; },fx:()=>FX,dn:m=>{ DN.mode=m; dnApply(true); return DN.k; },tp:(k,u)=>tpDrop({k,usd:u}),sig:()=>sigFx(),life:()=>({fl:LIFE.fl.length,pg:LIFE.pg.length,cat:LIFE.cat.map(c=>c.st)}),fj:()=>FJ,scrZoom:()=>scrZoom(),games:g=>gmOpen(g),tlk:()=>TLK,tw:k=>twOpen(k),mindTab:k=>{ closeSheets(); BRN.tab=k; $('shMind').classList.add('on'); brAsk('brainGet'); if(k==='ask') brAsk('talkLogGet',{days:TLK.days}); mindPaint(); },step:dt=>{ step(dt); if(WK) wkStep(dt); castStep(dt,curCam()); },stf:()=>STF,emp:()=>({t:empSp&&empSp.userData.t,dots:Object.keys(STDOT).map(k=>k+':'+STDOT[k].userData.k)}),meet9:()=>meeting(true),noon:v=>{ noonForce=!!v; },welcome:t=>welcomeEmp(t||'ميزة تجربة'),talkNear:t=>{ const m=wkNear(); if(m) talkTo(m,t); return m?(m.nm||m.nick):null; },recDrop:()=>recDrop(),fol:()=>({on:follow,cine:FOL.cine,who:FOL.p?(FOL.p.nm||FOL.p.nick||'?'):null,mv:folMoving(FOL.p),cam:camT}),folOn:()=>$('tFol').click(),cast:()=>({n:castL.length,wait:castWait.length,px:+castPx.toFixed(1),tex:Object.keys(castTx).map(k=>k+':'+(castTx[k].ready?1:castTx[k].bad?'x':0)),L:castL}),render:()=>ren.render(scene,curCam()),walk:on=>{ if(on){ if(!WK) wkStart(); } else if(WK) wkEnd(); return !!WK; },enter:tw=>wkEnter(tw),floor:n=>wkFloor(n),exit:()=>wkExit(),sit:()=>{ const q=wkSeatNear(); if(q) wkSit(q); return !!q; },wsay:t=>{ $('wkMsg').value=t; wkSay(); },seats:()=>SEATS,joy:(x,y)=>{ if(WK){ WK.jx=x; WK.jy=y; } },wk:()=>WK,P,subs,t2,openCard,closeCard,focusFloor,focusP,focusDiw,recDrop,newSub,say,closeSheets,
   arrive:(n,k)=>{ me=arrive(n,k,0,1,0,freeSeat(),true); return me; }, me:()=>me, chat:t=>{ $('msg').value=t; sendMsg(); },
   set:(x,y,z,zz)=>{camT={x,y,z};zoomT=zz;}, jump:(x,y,z,zz)=>{target.set(x,y,z);camT=null;zoom=zoomT=zz;railUpd();}, tgt:target, zm:()=>zoom,
