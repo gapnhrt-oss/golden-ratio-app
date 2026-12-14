@@ -2578,13 +2578,13 @@ function wkJump(){ if(OFF.on){ if(OW.sit||OJH.h>0.01) return; OJH.v=4.3; return;
 #wkJR{position:fixed;right:max(3vw,10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 44px);display:none;flex-direction:row-reverse;align-items:center;gap:10px;z-index:5}body.wk #wkJR{display:flex}body.office #wkJR{display:none!important}
 #wkJR button,#ofJump{border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45);font-family:Tj,system-ui}
 #wkJR .jp,#ofJump{width:64px;height:64px;border:0;background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;font-size:24px;line-height:1}#wkJR .jp small,#ofJump small{display:block;font:800 11px Tj,system-ui;margin-top:-2px}
-#wkJR .jp:active,#ofJump:active{transform:scale(.92)}
+#wkJR .jp,#ofJump{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#wkJR .jp:active,#ofJump:active{transform:scale(.92)}
 #wkJR .sdT{width:44px;height:44px;font-size:18px;background:var(--pan);border:1px solid var(--ln)}
 #ofJump{position:fixed;right:max(3vw,10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:7;display:none}body.office #ofJump{display:grid}body:has(.sheet.on) #ofJump,body:has(#sigFull) #ofJump{display:none!important}`; document.head.append(st);
   const t1=document.createElement('button'); t1.type='button'; t1.className='sdT'; t1.onclick=()=>sdSet(!SDH.h); $('vc').append(t1);
   const R=document.createElement('div'); R.id='wkJR'; R.innerHTML='<button type="button" class="jp" aria-label="نقزة">🦘<small>نقزة</small></button><button type="button" class="sdT"></button>'; document.body.append(R);
-  R.querySelector('.jp').onclick=wkJump; R.querySelector('.sdT').onclick=()=>sdSet(!SDH.h);
-  const oj=document.createElement('button'); oj.type='button'; oj.id='ofJump'; oj.setAttribute('aria-label','نقزة'); oj.innerHTML='🦘<small>نقزة</small>'; oj.onclick=wkJump; document.body.append(oj);
+  /* v16.56 (جاسم 20:26 «واهو يمشي يسوي جمب»): بالآيفون الـ click ما يطلع لو صبع ثاني على الشاشة (الجويستك) ← النقزة على pointerdown فتشتغل وإنت تمشي */ const jDown=e=>{ e.preventDefault(); e.stopPropagation(); wkJump(); }; R.querySelector('.jp').addEventListener('pointerdown',jDown); R.querySelector('.sdT').onclick=()=>sdSet(!SDH.h);
+  const oj=document.createElement('button'); oj.type='button'; oj.id='ofJump'; oj.setAttribute('aria-label','نقزة'); oj.innerHTML='🦘<small>نقزة</small>'; oj.addEventListener('pointerdown',jDown); document.body.append(oj);
   addEventListener('keydown',e=>{ if(e.code!=='Space'||!(WK||OFF.on)||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return; e.preventDefault(); wkJump(); },true);
   sdSet(SDH.h); }
 function jStep(J,dt){ if(J.h<=0&&J.v<=0) return 0; J.v-=11*dt; J.h+=J.v*dt; if(J.h<=0){ J.h=0; J.v=0; } return J.h; }
