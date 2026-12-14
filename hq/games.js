@@ -225,7 +225,7 @@
   function mine(mv) { if (G.mode === 'p') ask('gmMv', { n: G.n + 1, mv }); play(mv, G.me); }
   function play(mv, s) { const E = ENG[G.g]; G.st = E.apply(G.st, mv, s); G.n++; G.turn = 1 - s; const w = G.g === 'dama' ? DM.win(G.st, G.turn) : E.win(G.st); if (w) { finish(w); return; } draw(); if (G.mode === 'ai' && G.turn !== G.me) aiGo(); }
   function aiGo() { G.think = true; draw(); setTimeout(() => { if (G.v !== 'play' || G.over) return; const s = 1 - G.me, mv = ENG[G.g].ai(G.st, s, G.lv); G.think = false; if (mv == null) return; play(mv, s); }, 420 + Math.random() * 380); }
-  function finish(w) { G.over = w; G.think = false; scAdd(G.g, w.w === 'd' ? 'd' : w.w === G.me ? 'w' : 'l'); draw(); }
+  function finish(w) { G.over = w; G.think = false; scAdd(G.g, w.w === 'd' ? 'd' : w.w === G.me ? 'w' : 'l'); draw(); ask('ptsHit', { k: 'game', nick }); if (w.w === G.me) setTimeout(() => ask('ptsHit', { k: 'win', nick }), 600); }   // 🎯 v16.41 مهام ونقاط
   function rematch() { if (G.mode === 'ai') { G.me = 1 - G.me; start(); return; } G.rm.me = true; ask('gmRm'); if (G.rm.op) { G.me = 1 - G.me; start(); } else draw(); }
   function leaveGame() { if (G.mode === 'p') ask('gmQuit'); G.v = 'home'; }
   function close() { if (G.v === 'play' && !G.over && G.mode === 'p' && !confirmQuit()) return; if (G.mode === 'p' || G.v === 'wait') ask('gmQuit'); X.classList.remove('on'); G.v = 'home'; window.__hqPause = false; ask('gmCount', { off: 1 }); }
@@ -245,5 +245,10 @@
     if (ev === 'left') { if (!G.over) { finish({ w: G.me }); toast('🚪 خصمك طلع — الفوز لك'); } else { G.rm.op = false; toast('🚪 خصمك طلع'); } G.mode = 'p'; return; }
   }
   function open(g) { if (g && GM[g]) G.g = g; X.classList.add('on'); window.__hqPause = true; ask('gmCount'); if (G.v === 'play' || G.v === 'wait') { G.v === 'play' ? draw() : find(); } else home(); }
-  window.GRG = { open, net, close, _G: G, _E: ENG };
+  // 🤝 v16.41 عزيمة من المدينة: الغرفة جاهزة (rid) — ننتظر hi من صاحبك
+  function join(g, rid, me, opp, nk) { if (nk && !BADN.test(nk)) nick = String(nk).slice(0, 16); G.g = GM[g] ? g : 'dama'; G.mode = 'p'; G.v = 'wait'; X.classList.add('on'); window.__hqPause = true;
+    W().innerHTML = '<div class="gmh"><div style="flex:1"><b>' + GM[G.g].ic + ' ' + GM[G.g].nm + '</b><small>🤝 مع ' + esc(opp && opp.nick || 'صاحبك') + '</small></div></div><div class="gmspin"></div><div class="gmnote">⏳ نوصلك بـ ' + esc(opp && opp.nick || 'صاحبك') + '…</div><div class="gmrow"><button class="gmbtn" id="gmCn">✖️ إلغاء</button></div>';
+    document.getElementById('gmCn').onclick = () => { ask('gmQuit'); home(); };
+    ask('gmJoin', { rid, me, opp, g: G.g, nick }); }
+  window.GRG = { open, net, close, join, _G: G, _E: ENG };
 })();
