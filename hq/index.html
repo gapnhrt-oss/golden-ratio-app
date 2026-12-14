@@ -97,7 +97,7 @@ button.g{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a13
 .note{font-size:10.5px;color:var(--mut);text-align:center;margin-top:4px}
 .vc{position:fixed;right:max(3vw,10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 132px);display:flex;flex-direction:column;gap:8px;z-index:5}
 .vc button{width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;display:grid;place-items:center;background:var(--pan);border:1px solid var(--ln);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.vc button.g{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.vc button.g{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold))}body.sky .dock,body.sky #hint{opacity:0!important;pointer-events:none!important}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);background:rgba(10,12,42,.85);border:1px solid var(--ln);color:var(--gold2);border-radius:999px;padding:6px 14px;font-size:12.5px;white-space:nowrap;pointer-events:none;transition:opacity .6s;z-index:3}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translate(-50%,-30px);opacity:0;transition:all .45s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1300;font:800 15px Tj;border-radius:999px;padding:10px 18px;box-shadow:0 10px 40px rgba(242,183,5,.55);z-index:8;white-space:nowrap;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -289,7 +289,7 @@ body.wk.wksit #wkChat,body.wk.wkchat #wkChat{display:block}
   </div>
 </div></div>
 <div class="scrz" id="scrZ" hidden><canvas id="scrZc"></canvas><button class="x" id="scrZx" aria-label="سكّر">✕</button><button class="xb" id="scrZx2">⬅️ اطلع من الشاشة</button></div><button id="scrZb" hidden>🔍 كبّر الشاشة</button>
-<div class="vc" id="vc"><button id="bWalk" class="g" title="تمشّى بالمدينة">🚶</button><button id="bSug" title="اقتراحك">💡</button><button id="bView" title="برّا أو داخل">🔍</button><button id="bSpin" class="g" title="لفّ تلقائي">⟳</button><button id="bMs" title="مهامي ونقاطي">🎯</button><button id="bDN" title="نهار / ليل">🌗</button><button id="bSnd" title="الأصوات">🔈</button></div>
+<div class="vc" id="vc"><button id="bWalk" class="g" title="تمشّى بالمدينة">🚶</button><button id="bSug" title="اقتراحك">💡</button><button id="bView" title="برّا أو داخل">🔍</button><button id="bSpin" class="g" title="لفّ تلقائي">⟳</button><button id="bSky" title="المدينة من فوق 360°">🛰️</button><button id="bMs" title="مهامي ونقاطي">🎯</button><button id="bDN" title="نهار / ليل">🌗</button><button id="bSnd" title="الأصوات">🔈</button></div>
 <div id="hint">👆 اسحب تلف · 🤏 قرّب تدخل · اضغط أي برج</div>
 <button id="liveB">🔴 لايف الحين بمسرح المحللين — خذني</button>
 <div id="toast"></div>
@@ -460,7 +460,7 @@ ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.localClippingEnabled=tru
 const scene=new THREE.Scene(); const cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,600);
 const DIR=new THREE.Vector3(); const target=new THREE.Vector3(0,20,0);
 const T2Z=52; let cur=1, railCur=0; let zoom=1,zoomT=1,camT=null, az=Math.PI/4, el=0.4, azV=0, spin=true, idle=0, ext=1, quad='', ZEXT=0.85, inMode=null, lastMv=0;
-const ZMIN=0.45;
+let ZMIN=0.45; const SKY={on:false,z:0.45,y:30,e:0,t:0.5};   /* 🛰️ v16.48 من فوق */
 function fit(){ const w=innerWidth,h=innerHeight,a=w/h; ren.setSize(w,h,false); const vh=Math.max(72,46/a), vw=vh*a; cam.left=-vw/2; cam.right=vw/2; cam.top=vh/2; cam.bottom=-vh/2; cam.updateProjectionMatrix(); ZEXT=Math.max(0.38,Math.min(0.66,vh/172)); }
 addEventListener('resize',fit);
 const hemi=new THREE.HemisphereLight(0xc8d4ff,0x3a2414,0.72); scene.add(hemi);
@@ -1268,6 +1268,12 @@ function updSubs(dt){ subs.forEach(o=>{ o.tag.visible=(zoom>1.9||o===card.p)&&ex
 $('join').onclick=join; $('snd').onclick=sendMsg; $('msg').onkeydown=e=>{ if(e.key==='Enter') sendMsg(); }; $('ideaB').onclick=sendIdea; $('idea').onkeydown=e=>{ if(e.key==='Enter') sendIdea(); };
 $('recB').onclick=()=>{ closeSheets(); focusDiw(); later(0.8,recDrop); };
 $('bView').onclick=()=>{ touch(); if(ext>0.5){ const n=Math.max(0,Math.min(9,Math.round((target.y-2.2)/H))); cur===2?focusFloor2(n):focusFloor(n); zoomT=2.3; } else { closeCard(); camT=null; zoomT=ZEXT; } };
+//--- 🛰️ v16.48 (جاسم 17:46 «خلني اشوف المدينه من الاعلى 360 واشوف العقل كامل»): الكاميرا تطلع فوق (45°) وتبعد لين تبين الجزيرة كاملة والعقل كامل · تلف 360° بروحها · اسحب يمين ويسار تلف · فوق وتحت تميل · قرّب أو اضغط برج تطلع
+function skyFit(){ const a=innerWidth/innerHeight, vh=Math.max(72,46/a), vw=vh*a, hf=a<1?0.25:0.18; SKY.z=Math.max(0.2,Math.min(vw/152,(1-hf)*vh/165)); SKY.y=(26+hf*vh/(2*SKY.z))/Math.cos(0.76); }   /* الجزيرة كاملة + الأبراج + العقل (مركزه Y(10)+32) تحت الشريط فوق */
+function skyGo(on){ if(on===SKY.on) return; SKY.on=on; if(on){ if(WK) wkEnd(); closeCard(); closeSheets(); skyFit(); ZMIN=Math.min(0.45,SKY.z*0.92); SKY.t=0.47; spin=true; idle=20; $('bSpin').classList.add('g'); camT=null; zoomT=SKY.z; hideHint(); toast('🛰️ المدينة من فوق — تلف 360° · اسحب تلفها بنفسك · قرّب ترجع'); }
+  else { ZMIN=0.45; if(zoomT<ZMIN) zoomT=ZEXT; } document.body.classList.toggle('sky',on); $('bSky').classList.toggle('g',on); }
+$('bSky').onclick=()=>{ touch(); skyGo(!SKY.on); };
+addEventListener('resize',()=>{ if(SKY.on){ skyFit(); zoomT=SKY.z; ZMIN=Math.min(0.45,SKY.z*0.92); } });
 $('bSpin').onclick=()=>{ spin=!spin; idle=spin?20:0; $('bSpin').classList.toggle('g',spin); hideHint(); };
 SUBS0.forEach((d,i)=>{ const o=avatar(d[0],d[1],d[2],d[3],d[4],0,0); sitAt(o,seats.subs[i]); });
 [['بو ناصر',3,'صباح الخير يا ربع ☕'],['ذهبية',2,'الدرس أمس فادني 👌'],['صقر الذهب',2,'متى اللايف القادم؟']].forEach(m=>chatAdd(m[0],m[1],m[2]));
@@ -1458,7 +1464,7 @@ cv.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; const 
   const k=(cam.right-cam.left)/innerWidth/zoom;
   if(ptrs.size>=2){ if(!pinch) return; const [a,b]=[...ptrs.values()]; zoomT=zoom=Math.max(ZMIN,Math.min(5,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)); const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; panBy(m.x-pinch.m.x,m.y-pinch.m.y,k); pinch.m=m; return; }
   if(down&&(down.b===2||e.shiftKey)){ panBy(dx,dy,k); return; }
-  azV=-dx*0.0085; az+=azV; lastMv=performance.now(); target.y=clampY(target.y+dy*k*1.25); camT=null; follow=false; $('tFol').classList.remove('g'); });
+  azV=-dx*0.0085; az+=azV; lastMv=performance.now(); if(SKY.on) SKY.t=Math.max(0.05,Math.min(0.95,SKY.t+dy*0.004)); else target.y=clampY(target.y+dy*k*1.25); camT=null; follow=false; $('tFol').classList.remove('g'); });
 cv.addEventListener('pointerup',e=>{ if(e.pointerId===FK.id){ FK.id=null; moved=99; } if(e.pointerId===FJ.id){ const was=FJ.on; fjEnd(); if(was) moved=99; } ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(performance.now()-lastMv>90) azV=0; if(moved<8&&down&&!ptrs.size) tap(e.clientX,e.clientY); if(!ptrs.size) down=null; });
 cv.addEventListener('pointercancel',e=>{ if(e.pointerId===FK.id) FK.id=null; if(e.pointerId===FJ.id) fjEnd(); ptrs.delete(e.pointerId); pinch=null; down=null; });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1497,13 +1503,15 @@ function step(dt){ T+=dt; try{ rpStep(dt); citySend(dt); }catch(_){} try{ lifeSt
   __tray.forEach((m,i)=>m.material.color.setHSL(0.13,1,0.58+Math.sin(T*4+i)*0.12)); beacon.material.color.setHSL(0,1,0.5+Math.sin(T*5)*0.2);
   platS.forEach(s=>{ const a=s.userData.a+T*0.5; s.position.set(Math.cos(a)*4,Math.sin(a*2)*0.4,Math.sin(a)*4); });
   tube.material.opacity=0.2+Math.sin(T*3)*0.05;
-  if(!ptrs.size){ az+=azV; azV*=Math.pow(0.9,dt*60); idle+=dt; if(!spin&&idle>9&&ext>0.5){ spin=true; $('bSpin').classList.add('g'); } if(spin) az+=dt*(ext>0.5?0.16:0.06); }
+  if(!ptrs.size){ az+=azV; azV*=Math.pow(0.9,dt*60); idle+=dt; if(!spin&&idle>9&&ext>0.5){ spin=true; $('bSpin').classList.add('g'); } if(spin) az+=dt*(SKY.on?0.11:ext>0.5?0.16:0.06); }
   zoom+=(zoomT-zoom)*Math.min(1,dt*2.4);
   { const u=Math.max(0,Math.min(1,(1.55-zoom)/0.35)); ext=u*u*(3-2*u); }
   if(ext>0.6&&zoomT<1.3) camT=null;
-  if(camT){ target.x+=(camT.x-target.x)*Math.min(1,dt*2.4); target.y+=(camT.y-target.y)*Math.min(1,dt*2.4); target.z+=(camT.z-target.z)*Math.min(1,dt*2.4); }
+  if(SKY.on&&(camT||WK||zoomT>SKY.z*1.9)) skyGo(false);
+  if(SKY.on){ const k=Math.min(1,dt*1.8); target.x+=(0-target.x)*k; target.y+=(SKY.y-target.y)*k; target.z+=(0-target.z)*k; }
+  else if(camT){ target.x+=(camT.x-target.x)*Math.min(1,dt*2.4); target.y+=(camT.y-target.y)*Math.min(1,dt*2.4); target.z+=(camT.z-target.z)*Math.min(1,dt*2.4); }
   else if(ext>0.3&&zoomT<1.3){ const k=Math.min(1,dt*1.6); target.x-=target.x*k; target.z+=(T2Z/2-target.z)*k; target.y+=(Math.max(16,Math.min(46,target.y))-target.y)*k; }
-  el=window.__hqEl!=null?window.__hqEl:0.34-0.05*ext; DIR.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(160);
+  SKY.e+=((SKY.on?SKY.t:0)-SKY.e)*Math.min(1,dt*1.6); el=window.__hqEl!=null?window.__hqEl:0.34-0.05*ext+SKY.e; DIR.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(160);
   cam.zoom=zoom; cam.updateProjectionMatrix(); cam.position.copy(target).add(DIR); cam.lookAt(target);
   if(ext<0.6&&!camT&&!ptrs.size){ const zc=cur===1?0:T2Z; if(Math.abs(target.z-zc)>6){ cur=target.z>T2Z/2?2:1; railBuild(); camT={x:0,y:target.y,z:cur===1?0:T2Z}; } }
   const sx=Math.sin(az)>=0?1:-1, sz=Math.cos(az)>=0?1:-1, ins=ext<0.5, q=sx+','+sz+','+ins+','+cur, in1=ins&&cur===1, in2=ins&&cur===2;
@@ -2293,7 +2301,7 @@ setTimeout(()=>brAsk('brainSzGet'),3000);
     bd('le',QD.d&&QD.d.ok&&!QD.d.done?'❓':''); };
   setInterval(tick,700); setTimeout(()=>{ if(HQMEM) brAsk('qdayGet'); },4500); tick(); }
 { const _ll=lesList; lesList=function(){ const r=_ll.apply(this,arguments); try{ if(LS.i<0){ const B=$('lesB'); B.insertAdjacentHTML('afterbegin','<div class="mdc lsr"><div><b>📖 قسم التعليم كامل</b><small>كل الدروس والمسارات بالموقع</small></div><button id="lesFull">افتح ←</button></div>'); $('lesFull').onclick=()=>{ closeSheets(); try{ window.parent.location.hash='#learn'; }catch(_){} }; } }catch(_){} return r; }; }
-window.__hq={shop:()=>SHOP,qd:()=>QD,feat:()=>FEAT,vote:()=>VOTE,brg:()=>BRG,thr:()=>THR,gphoto:()=>groupPhoto(),les:()=>lesOpen(),cert:()=>certMake(),tour:i=>tourGo(i||0),sch:()=>SCH,nws:()=>NWS,city:()=>({me:CITY.me,n:CITY.list.size,rp:[...CITY.rp.values()].map(r=>({n:r.o.rnick,x:+r.o.g.position.x.toFixed(1),z:+r.o.g.position.z.toFixed(1),v:r.o.g.visible}))}),pts:()=>PTS,fr:()=>FR,rpOpen:id=>{ const r=CITY.rp.get(id)||[...CITY.rp.values()][0]; if(r) rpOpen(r.o); return !!r; },fx:()=>FX,dn:m=>{ DN.mode=m; dnApply(true); return DN.k; },tp:(k,u)=>tpDrop({k,usd:u}),sig:()=>sigFx(),life:()=>({fl:LIFE.fl.length,pg:LIFE.pg.length,cat:LIFE.cat.map(c=>c.st)}),fj:()=>FJ,scrZoom:()=>scrZoom(),games:g=>gmOpen(g),tlk:()=>TLK,tw:k=>twOpen(k),mindTab:k=>{ closeSheets(); BRN.tab=k; $('shMind').classList.add('on'); brAsk('brainGet'); if(k==='ask') brAsk('talkLogGet',{days:TLK.days}); mindPaint(); },step:dt=>{ step(dt); if(WK) wkStep(dt); castStep(dt,curCam()); },stf:()=>STF,emp:()=>({t:empSp&&empSp.userData.t,dots:Object.keys(STDOT).map(k=>k+':'+STDOT[k].userData.k)}),meet9:()=>meeting(true),noon:v=>{ noonForce=!!v; },welcome:t=>welcomeEmp(t||'ميزة تجربة'),talkNear:t=>{ const m=wkNear(); if(m) talkTo(m,t); return m?(m.nm||m.nick):null; },recDrop:()=>recDrop(),fol:()=>({on:follow,cine:FOL.cine,who:FOL.p?(FOL.p.nm||FOL.p.nick||'?'):null,mv:folMoving(FOL.p),cam:camT}),folOn:()=>$('tFol').click(),cast:()=>({n:castL.length,wait:castWait.length,px:+castPx.toFixed(1),tex:Object.keys(castTx).map(k=>k+':'+(castTx[k].ready?1:castTx[k].bad?'x':0)),L:castL}),render:()=>ren.render(scene,curCam()),walk:on=>{ if(on){ if(!WK) wkStart(); } else if(WK) wkEnd(); return !!WK; },enter:tw=>wkEnter(tw),floor:n=>wkFloor(n),exit:()=>wkExit(),sit:()=>{ const q=wkSeatNear(); if(q) wkSit(q); return !!q; },wsay:t=>{ $('wkMsg').value=t; wkSay(); },seats:()=>SEATS,joy:(x,y)=>{ if(WK){ WK.jx=x; WK.jy=y; } },wk:()=>WK,P,subs,t2,openCard,closeCard,focusFloor,focusP,focusDiw,recDrop,newSub,say,closeSheets,
+window.__hq={sky:on=>{ if(on!=null) skyGo(!!on); return {on:SKY.on,z:SKY.z,e:SKY.e,zoom,el,ty:target.y}; },shop:()=>SHOP,qd:()=>QD,feat:()=>FEAT,vote:()=>VOTE,brg:()=>BRG,thr:()=>THR,gphoto:()=>groupPhoto(),les:()=>lesOpen(),cert:()=>certMake(),tour:i=>tourGo(i||0),sch:()=>SCH,nws:()=>NWS,city:()=>({me:CITY.me,n:CITY.list.size,rp:[...CITY.rp.values()].map(r=>({n:r.o.rnick,x:+r.o.g.position.x.toFixed(1),z:+r.o.g.position.z.toFixed(1),v:r.o.g.visible}))}),pts:()=>PTS,fr:()=>FR,rpOpen:id=>{ const r=CITY.rp.get(id)||[...CITY.rp.values()][0]; if(r) rpOpen(r.o); return !!r; },fx:()=>FX,dn:m=>{ DN.mode=m; dnApply(true); return DN.k; },tp:(k,u)=>tpDrop({k,usd:u}),sig:()=>sigFx(),life:()=>({fl:LIFE.fl.length,pg:LIFE.pg.length,cat:LIFE.cat.map(c=>c.st)}),fj:()=>FJ,scrZoom:()=>scrZoom(),games:g=>gmOpen(g),tlk:()=>TLK,tw:k=>twOpen(k),mindTab:k=>{ closeSheets(); BRN.tab=k; $('shMind').classList.add('on'); brAsk('brainGet'); if(k==='ask') brAsk('talkLogGet',{days:TLK.days}); mindPaint(); },step:dt=>{ step(dt); if(WK) wkStep(dt); castStep(dt,curCam()); },stf:()=>STF,emp:()=>({t:empSp&&empSp.userData.t,dots:Object.keys(STDOT).map(k=>k+':'+STDOT[k].userData.k)}),meet9:()=>meeting(true),noon:v=>{ noonForce=!!v; },welcome:t=>welcomeEmp(t||'ميزة تجربة'),talkNear:t=>{ const m=wkNear(); if(m) talkTo(m,t); return m?(m.nm||m.nick):null; },recDrop:()=>recDrop(),fol:()=>({on:follow,cine:FOL.cine,who:FOL.p?(FOL.p.nm||FOL.p.nick||'?'):null,mv:folMoving(FOL.p),cam:camT}),folOn:()=>$('tFol').click(),cast:()=>({n:castL.length,wait:castWait.length,px:+castPx.toFixed(1),tex:Object.keys(castTx).map(k=>k+':'+(castTx[k].ready?1:castTx[k].bad?'x':0)),L:castL}),render:()=>ren.render(scene,curCam()),walk:on=>{ if(on){ if(!WK) wkStart(); } else if(WK) wkEnd(); return !!WK; },enter:tw=>wkEnter(tw),floor:n=>wkFloor(n),exit:()=>wkExit(),sit:()=>{ const q=wkSeatNear(); if(q) wkSit(q); return !!q; },wsay:t=>{ $('wkMsg').value=t; wkSay(); },seats:()=>SEATS,joy:(x,y)=>{ if(WK){ WK.jx=x; WK.jy=y; } },wk:()=>WK,P,subs,t2,openCard,closeCard,focusFloor,focusP,focusDiw,recDrop,newSub,say,closeSheets,
   arrive:(n,k)=>{ me=arrive(n,k,0,1,0,freeSeat(),true); return me; }, me:()=>me, chat:t=>{ $('msg').value=t; sendMsg(); },
   set:(x,y,z,zz)=>{camT={x,y,z};zoomT=zz;}, jump:(x,y,z,zz)=>{target.set(x,y,z);camT=null;zoom=zoomT=zz;railUpd();}, tgt:target, zm:()=>zoom,
   az:v=>{ if(v!=null){ az=v; azV=0; } return az; }, spin:v=>{ spin=v; idle=v?20:0; $('bSpin').classList.toggle('g',v); }, zext:()=>ZEXT, ext:()=>ext, zt:v=>{ zoomT=v; }, camT:v=>{ camT=v; }, hint:hideHint, f2:focusFloor2, f1:focusFloor, cur:()=>cur, acc:(k,v)=>{acc[k]=v;}, sug:t=>{ $('sugT').value=t; sendSug(); }, scrs:()=>SCRS, chx:()=>CHX, scrZoom, scrG, skyBrain, brainTap, boss:()=>HQBOSS, brn:()=>BRN, mindPaint, twOpen:k=>twOpen(k), tws:()=>TWX};
