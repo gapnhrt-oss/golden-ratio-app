@@ -843,7 +843,7 @@ function gsHosts(g,w,h){ g.fillStyle='#2a0e3a'; g.fillRect(0,0,w,h); HIMG.forEac
 const GS=[['📈','','chart'],['🔴 لايف الحين','برج 2 · الدور 8 — مسرح المحللين','#7a0e0e'],['🎙️','','hosts'],['📰 الخبر القادم','بعد 25 دقيقة — تجمعوا هني','#1a2462'],['💡 سؤال الأسبوع','شنو أكثر شي تبي تتعلمه؟ اكتب اقتراحك','#3a2a00'],['قولدن ريشيو','تحليل الذهب اليومي · تعالوا الديوانية','#0d1038']];
 // 🎓 v16.36 الموقع يرسل حالة محاضرات مردوف وسبيچه (لايف الحين / القادم) ← باب المجلس ينوّر 🔴 · شاشة المسرح · «خذني»
 let ALS={live:false,title:'',next:''}, hostLamp=null, HQADM=false;   //--- 🔒 v16.38 البرج 1 (الشركة) للإدارة والمتميزين بس — الموقع يرسل {t:'me',admin,vip}
-addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.t==='me'){ HQADM=!!(d.admin||d.vip); return; } if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.t==='me'){ HQADM=!!(d.admin||d.vip); if(!window.__hqMe1&&HQADM&&cur===2&&!(WK&&WK.in)){ cur=1; railBuild(); } window.__hqMe1=1; return; } if(!d||d.t!=='alec') return; ALS={live:!!d.live,title:String(d.title||'').slice(0,80),next:String(d.next||'').slice(0,80)}; const b=document.getElementById('liveB'); if(b) b.textContent=ALS.live?'🔴 مردوف وسبيچه يحاضرون الحين — خذني':'🔴 لايف الحين بمسرح المحللين — خذني'; });
 let gsI=0, gsTm=0, gsCur=null, gsK=0;
 const HL=['هلا والله فيكم 👋','الذهب اليوم هادي… نشوف لندن','اكتبوا توقعكم بالشات 👇','الخبر القوي بعد شوي 📰','حياكم بالمدينة كلكم 🏙️']; let hostLine=0, tkI=0, tkTm=6;
 const TKS=['قولدن ريشيو ◆ تحليل الذهب اليومي ◆ تعال الديوانية','🎙️ مردوف وسبيچه مباشر الحين','🔴 لايف بمسرح المحللين — البرج 2','📰 الخبر القادم — تجمعوا عند الشاشة','💡 اكتب اقتراحك — زر 💡 بالزاوية'];
@@ -996,21 +996,23 @@ let RAILX=true; try{ RAILX=localStorage.getItem('gr-hq-railx')!=='0'; }catch(_){
 function railTog(){ RAILX=!RAILX; try{ localStorage.setItem('gr-hq-railx',RAILX?'1':'0'); }catch(_){} rail.classList.toggle('x',RAILX); railRT=''; railUpd(); }
 let railRT='';
 function railBuild(){ if(railCur===cur) return; railCur=cur; rail.replaceChildren(); { const t=document.createElement('button'); t.className='rt'; t.title='إخفاء / إظهار أرقام المصعد'; t.innerHTML='<span></span>'; t.onclick=e=>{ e.stopPropagation(); railTog(); }; rail.appendChild(t); rail.classList.toggle('x',RAILX); railRT=''; } [...(cur===1?FL:FL2)].reverse().forEach(f=>{ const b=document.createElement('button'); b.innerHTML='<i></i><span></span><b class="s"></b>'; b.children[0].textContent=f.lab; b.children[1].textContent=(f.nm.split(' ')[0]||'')+' '+f.sh; b.dataset.n=f.n; b.onclick=()=>{ if(WK&&WK.in) return wkFloor(f.n); cur===1?focusFloor(f.n):focusFloor2(f.n); }; rail.appendChild(b); }); }
+if(!HQADM) cur=2;   //--- v16.38e: المشترك يبدأ على البرج 2 (المدير يرجع للبرج 1 لما توصل رسالة الموقع)
 railBuild();
 function railUpd(){ const show=zoom>1.5; rail.style.opacity=show?1:0; rail.style.pointerEvents=show?'auto':'none'; const n=Math.round((target.y-2.2)/H);
   { const t=rail.querySelector('.rt'); if(t){ const fl=(WK&&WK.in)?WK.fl:n, F=(cur===1?FL:FL2).find(q=>q.n===fl), txt=RAILX?('🛗 '+(F?F.lab:'')+' ▸'):'🛗 المصعد ▾'; if(txt!==railRT){ railRT=txt; t.firstChild.textContent=txt; } } }
   [...rail.children].forEach(b=>{ if(b.classList.contains('rt')) return; const fn=+b.dataset.n; b.classList.toggle('on',fn===n && zoom>1.5); const fp=cur===1?people.filter(p=>p.fn===fn&&p.id!=='vis'):[]; b.children[2].style.background=cur===2?'#FFE08A':fp.some(p=>p.st==='wa')?'#FFB020':fp.some(p=>p.st==='on')?'#3DD68C':'#8C90C8'; }); }
 function focusFloor2(n){ cur=2; railBuild(); camT={x:0,y:Y(n)+2.4,z:T2Z}; zoomT=Math.max(zoomT,2.3); follow=false; $('tFol').classList.remove('g'); }
-function focusFloor(n){ cur=1; railBuild(); camT={x:-1,y:Y(n)+2.4,z:0}; zoomT=Math.max(zoomT,2.3); follow=false; $('tFol').classList.remove('g'); }
+function t1Lock(){ toast('🔒 البرج 1 (الشركة) للإدارة والمتميزين بس — البرج 2 مفتوح للكل 👉'); }   //--- 🔒 v16.38e المشتركين يدخلون المدينة: البرج 1 من برّا بس
+function focusFloor(n){ if(!HQADM){ t1Lock(); return; } cur=1; railBuild(); camT={x:-1,y:Y(n)+2.4,z:0}; zoomT=Math.max(zoomT,2.3); follow=false; $('tFol').classList.remove('g'); }
 function renderAll(){ const L=$('allList'); L.replaceChildren(); $('allSub').textContent=people.filter(p=>p.id!=='vis').length+' موظف ذكاء اصطناعي · 11 دور · المدير بالدور الأخير';
   [...FL].reverse().forEach(f=>{ const ps=people.filter(p=>p.fn===f.n&&p.id!=='vis'); const box=document.createElement('div'); box.className='fl';
     box.innerHTML='<div class="flh"><i></i><b></b><small></small></div><div class="emps"></div>'; box.querySelector('i').textContent=f.lab; box.querySelector('b').textContent=f.nm; box.querySelector('small').textContent=ps.length+' موظف';
     const em=box.querySelector('.emps'); ps.forEach(p=>{ const r=document.createElement('div'); r.className='emp'; r.innerHTML='<span class="dot"></span><span></span>'; r.children[0].style.background=STC[p.st]; r.children[1].textContent=p.emo+' '+p.nm; r.onclick=()=>{ closeSheets(); openCard(p); focusP(p); }; em.appendChild(r); });
     L.appendChild(box); }); }
 function closeSheets(){ ['shAll','shBrain','shDiw','shSug','shWalk','shAn','shQuick'].forEach(i=>$(i).classList.remove('on')); }
-$('tAll').onclick=()=>{ renderAll(); closeCard(); closeSheets(); $('shAll').classList.add('on'); };
+$('tAll').onclick=()=>{ if(!HQADM){ t1Lock(); return; } renderAll(); closeCard(); closeSheets(); $('shAll').classList.add('on'); };
 $('tDiw').onclick=()=>{ closeCard(); closeSheets(); renderDiw(); $('shDiw').classList.add('on'); focusDiw(); };
-$('tBrain').onclick=()=>{ closeCard(); closeSheets(); $('shBrain').classList.add('on'); focusFloor(8); };
+$('tBrain').onclick=()=>{ if(!HQADM){ t1Lock(); return; } closeCard(); closeSheets(); $('shBrain').classList.add('on'); focusFloor(8); };
 document.querySelectorAll('.sheet .x').forEach(b=>b.onclick=closeSheets);
 // ⚡ v16.37 (جاسم «اللي ما يبي يدخل ويسولف مع الناس… أزرار الأشياء الموجودة ويدخل على طول»)
 function qkPaint(){ const G=$('qkG'); G.replaceChildren(); const inSite=window.parent!==window;
@@ -1034,10 +1036,10 @@ let follow=false; $('tFol').onclick=()=>{ follow=!follow; $('tFol').classList.to
 /* ---------- card ---------- */
 const card={p:null};
 function fillCard(p){ if(p.sub) return fillSub(p); $('kL1').textContent='الدور'; $('kL2').textContent='شغلته القادمة'; $('kAv').textContent=p.emo; $('kNm').textContent=p.nm; $('kTt').textContent=p.tt; const c=STC[p.st]; $('kAv').style.setProperty('--st',c); const s=$('kSt'); s.textContent='● '+STN[p.st]; s.style.color=c; s.style.background=c+'22'; $('kNow').textContent=(p.st==='wa'?'⏳ ':'💬 ')+(p.now||'—'); $('kRm').textContent=FB[p.fn].lab+' · '+FB[p.fn].nm; $('kNx').textContent=p.nx||'—'; }
-function openCard(p){ card.p=p; fillCard(p); $('card').classList.add('on'); $('dock').style.opacity=0; }
+function openCard(p){ if(!HQADM&&people.includes(p)){ t1Lock(); return; } card.p=p; fillCard(p); $('card').classList.add('on'); $('dock').style.opacity=0; }
 function closeCard(){ card.p=null; $('card').classList.remove('on'); $('dock').style.opacity=1; }
 $('kX').onclick=closeCard;
-function focusP(p){ if(p.walker) return; const w=p.g.getWorldPosition(new THREE.Vector3()); cur=p.g.parent===t2?2:1; railBuild(); const zc=cur===1?0:T2Z; camT={x:w.x*0.5,y:w.y+1.8,z:zc+(w.z-zc)*0.5}; zoomT=Math.max(zoomT,3.4); }
+function focusP(p){ if(p.walker) return; if(!HQADM&&people.includes(p)) return; const w=p.g.getWorldPosition(new THREE.Vector3()); cur=p.g.parent===t2?2:1; railBuild(); const zc=cur===1?0:T2Z; camT={x:w.x*0.5,y:w.y+1.8,z:zc+(w.z-zc)*0.5}; zoomT=Math.max(zoomT,3.4); }
 
 /* ---------- events ---------- */
 let li=0, meet=false;
