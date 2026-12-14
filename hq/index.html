@@ -10,8 +10,8 @@
    COLOUR night navy #060820 ground, gold #F2B705 lead, mint #3DD68C working, amber #FFB020 waiting, violet #B388FF meeting
    TYPE Tajawal 800 titles + Tajawal 700 text
    LAYOUT full-bleed tower; floor rail on the right; slim header; bottom dock with live log and three tabs that open sheets */
-@font-face{font-family:Tj;src:url(../vid/fonts/Tajawal-Bold.ttf);font-weight:700}
-@font-face{font-family:Tj;src:url(../vid/fonts/Tajawal-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:Tj;src:url(../vid/fonts/Tajawal-Bold.ttf?v=2);font-weight:700}
+@font-face{font-family:Tj;src:url(../vid/fonts/Tajawal-ExtraBold.ttf?v=2);font-weight:800}
 :root{color-scheme:dark;--bg:#060820;--pan:rgba(9,12,42,.86);--ln:rgba(242,183,5,.38);--gold:#F2B705;--gold2:#FFE08A;--ink:#EEF0FF;--mut:#A3A8D6;--ok:#3DD68C;--wa:#FFB020;--er:#FF6B6B;--vi:#B388FF}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:700 15px/1.45 Tj,system-ui,sans-serif;overflow:hidden;direction:rtl;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -756,6 +756,7 @@ function folTags(){ // كاميرا السينما: أسماء اللي قريب
   if(!FOL.cine){ if(folTagOn){ folTagOn=false; try{ wkTagReset(); }catch(_){} } return; } folTagOn=true; const cp=pcam.position;
   const sc=(sp,me)=>{ if(!sp||!sp.visible) return; const bs=sp.userData.b||(sp.userData.b=[sp.scale.x,sp.scale.y]), d=cp.distanceTo(sp.getWorldPosition(_ftv)), k=Math.max(0.28,Math.min(1,d/10)); if(d<4.2&&!me){ sp.visible=false; return; } sp.scale.set(bs[0]*k,bs[1]*k,1); };
   [...walkers,...subs].forEach(q=>sc(q.tag,q===FOL.p)); bubbles.forEach(b=>sc(b.s,false)); }
+const BUSTV=0.44, BUSTS=0.29;   // 🪑 الورك بصورة الظهر (44% من تحت) · المقعد بصورة القعدة (29% من تحت)
 function castStep(dt,cm){ castPoll(dt); try{ folTags(); }catch(_){} if(!castL.length) return; cm.updateMatrixWorld(); _cr.setFromMatrixColumn(cm.matrixWorld,0); cm.getWorldDirection(_cd); _cq2.setFromAxisAngle(_cY,Math.atan2(-_cd.x,-_cd.z));
   for(let i=castL.length-1;i>=0;i--){ const o=castL[i], c=o.cast; if(!o.g.parent){ castL.splice(i,1); continue; }
     o.g.getWorldPosition(_cv);
@@ -767,13 +768,16 @@ function castStep(dt,cm){ castPoll(dt); try{ folTags(); }catch(_){} if(!castL.le
     if(c.dk==null) c.dk='w'; const side=Math.abs(lat), fb=Math.abs(dep);
     if(c.dk==='w'){ if(fb>side*1.35) c.dk=dep>0?'b':'f'; } else { if(side>fb*1.15) c.dk='w'; else c.dk=dep>0?'b':'f'; }
     const DW=(c.dk==='f'&&c.fw&&c.fw.ready)?c.fw:(c.dk==='b'&&c.bw&&c.bw.ready)?c.bw:c.w;
-    const S=(sit&&c.s&&c.s.ready)?c.s:(!mv&&c.i&&c.i.ready&&DW===c.w)?c.i:DW, m=S===c.s?'s':S===c.i?'i':S===c.fw?'f':S===c.bw?'b':'w', d=S.d;
-    if(c.m!==m){ c.m=m; c.ms.material=S.mat; c.f=-1; }
-    let f; if(m==='w'||m==='f'||m==='b'){ if(mv){ c.t+=dt*d.n*Math.max(.7,Math.min(5,c.sp))/1.5; f=Math.floor(c.t)%d.n; } else f=d.idle||0; } else { c.t+=dt*(d.fps||8); f=Math.floor(c.t)%d.n; }
+    // 🪑 v16.43 (جاسم 15:16 «الشخصيه المفروض يجابل الشاشه») — جالس وظهره للكاميرا ← صورة ظهره نفسها من الورك وفوق (الكنبة تغطي الباقي)
+    const bust=sit&&c.s&&c.s.ready&&c.dk==='b'&&c.bw&&c.bw.ready;
+    const S=bust?c.bw:(sit&&c.s&&c.s.ready)?c.s:(!mv&&c.i&&c.i.ready&&DW===c.w)?c.i:DW, m=bust?'t':S===c.s?'s':S===c.i?'i':S===c.fw?'f':S===c.bw?'b':'w', d=S.d;
+    if(c.m!==m){ c.m=m; c.ms.material=S.mat; c.f=-1; const v0=m==='t'?BUSTV:0; if(c.v0!==v0){ c.v0=v0; const uv=c.geo.attributes.uv; uv.setY(2,v0); uv.setY(3,v0); uv.needsUpdate=true; } }
+    let f; if(m==='t') f=d.idle||0; else if(m==='w'||m==='f'||m==='b'){ if(mv){ c.t+=dt*d.n*Math.max(.7,Math.min(5,c.sp))/1.5; f=Math.floor(c.t)%d.n; } else f=d.idle||0; } else { c.t+=dt*(d.fps||8); f=Math.floor(c.t)%d.n; }
     if(f!==c.f){ c.f=f; const uv=c.geo.attributes.uv, u0=f/d.n, u1=(f+1)/d.n; uv.setX(0,u0); uv.setX(2,u0); uv.setX(1,u1); uv.setX(3,u1); uv.needsUpdate=true; }
-    if(lat<-.15) c.fl=true; else if(lat>.15) c.fl=false; const flip=(m==='f'||m==='b')?false:c.fl;
-    const H=(m==='s'||m==='i')?c.H*d.ph/c.w.d.ph:c.H*(mv?1:1+Math.sin(T*2.2+c.t)*0.006), W=H*d.w/d.h;
-    c.ms.scale.set(flip?-W:W,H,1); c.ms.position.y=m==='s'?(o.castDy||0):0;
+    if(lat<-.15) c.fl=true; else if(lat>.15) c.fl=false; const flip=(m==='f'||m==='b'||m==='t')?false:c.fl;
+    if(m==='t'){ const Hf=c.H*(1+Math.sin(T*1.6+c.t)*0.004), W=Hf*d.w/d.h; c.ms.scale.set(W,Hf*(1-BUSTV),1); c.ms.position.y=(o.castDy||0)+BUSTS*c.H*c.s.d.ph/c.w.d.ph; }
+    else { const H=(m==='s'||m==='i')?c.H*d.ph/c.w.d.ph:c.H*(mv?1:1+Math.sin(T*2.2+c.t)*0.006), W=H*d.w/d.h;
+    c.ms.scale.set(flip?-W:W,H,1); c.ms.position.y=m==='s'?(o.castDy||0):0; }
     o.g.getWorldQuaternion(_cq); _cq.invert(); c.ms.quaternion.copy(_cq).multiply(_cq2); } }
 function tagT(e){ return tex(128,128,g=>{ g.fillStyle='rgba(10,12,40,.92)'; g.beginPath(); g.arc(64,64,58,0,7); g.fill(); g.lineWidth=6; g.strokeStyle='#F2B705'; g.stroke(); g.font='62px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,64,70); }); }
 function person(e,x,z,face){ const [id,emo,nm,tt,fn,says,nx,col]=e; const y=Y(fn); const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
@@ -930,9 +934,13 @@ function updExtras(){ const v=ext<0.5&&cur===2; extras.forEach(o=>{ o.tag.visibl
 
 // sky bridge «جسر الاقتراحات» (tower 1 ↔ tower 2, floor 5)
 const skyB=new THREE.Group(); skyB.userData.keep=true; scene.add(skyB);
-{ const z0=RT+0.6, z1=T2Z-D2-0.45, L=z1-z0, zc=(z0+z1)/2, yb=Y(7); B(3.4,0.3,L,M(0x2a2350),0,yb-0.15,zc,skyB,false); [-1.7,1.7].forEach(x=>{ const gw=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.6,L),glassM); gw.position.set(x,yb+1.3,zc); skyB.add(gw); B(0.12,0.1,L,goldM,x,yb+2.6,zc,skyB,false); });
-  for(let i=0;i<=8;i++){ const a=new THREE.Mesh(new THREE.TorusGeometry(1.75,0.07,6,20,Math.PI),goldM); a.position.set(0,yb+2.6,z0+i*L/8); skyB.add(a); }
-  const bs=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(512,110,(g,w,h)=>{ rr(g,6,6,w-12,h-12,40); g.fillStyle='rgba(8,10,34,.92)'; g.fill(); g.lineWidth=5; g.strokeStyle='#F2B705'; g.stroke(); g.fillStyle='#FFE08A'; g.font='800 46px Tj'; g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillText('🌉 جسر الاقتراحات',w/2,h/2+2); })})); bs.scale.set(8,1.7,1); bs.position.set(0,yb+5,zc); skyB.add(bs); }
+//   🌉 v16.43 (جاسم 15:16 «حط الجسور… حط حق باقي الابراج») — نفس الجسر لكل برج (المحلل والكويت) · كل جسر مجموعة تلف على زاوية برجها
+function skyBridge(a,nm,css){ const G=new THREE.Group(); G.rotation.y=a; skyB.add(G); const z0=RT+0.6, z1=T2Z-D2-0.45, L=z1-z0, zc=(z0+z1)/2, yb=Y(7);
+  B(3.4,0.3,L,M(0x2a2350),0,yb-0.15,zc,G,false); [-1.7,1.7].forEach(x=>{ const gw=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.6,L),glassM); gw.position.set(x,yb+1.3,zc); G.add(gw); B(0.12,0.1,L,goldM,x,yb+2.6,zc,G,false); B(0.12,0.1,L,goldM,x,yb+0.02,zc,G,false); });
+  for(let i=0;i<=8;i++){ const ar=new THREE.Mesh(new THREE.TorusGeometry(1.75,0.07,6,20,Math.PI),goldM); ar.position.set(0,yb+2.6,z0+i*L/8); G.add(ar); }
+  [0.32,0.68].forEach(t=>{ const lp=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),new THREE.MeshBasicMaterial({color:0xFFE08A})); lp.position.set(0,yb+2.45,z0+L*t); G.add(lp); });
+  const bs=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(512,110,(g,w,h)=>{ rr(g,6,6,w-12,h-12,40); g.fillStyle='rgba(8,10,34,.92)'; g.fill(); g.lineWidth=5; g.strokeStyle=css||'#F2B705'; g.stroke(); g.fillStyle='#FFE08A'; g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; fitFont(g,nm,w-40,46,800); g.fillText(nm,w/2,h/2+2); })})); bs.scale.set(8,1.7,1); bs.position.set(0,yb+5,zc); G.add(bs); return G; }
+skyBridge(0,'🌉 جسر الاقتراحات','#F2B705');
 
 // giant screen on tower 1, facing the plaza
 const gsC=document.createElement('canvas'); gsC.width=4096; gsC.height=512; const gsT=new THREE.CanvasTexture(gsC); gsT.encoding=THREE.sRGBEncoding; gsT.anisotropy=4; gsT.wrapS=THREE.RepeatWrapping;
@@ -1094,8 +1102,7 @@ Object.entries(TWD).forEach(([key,D])=>{ const a=D.a, g=new THREE.Group(); g.pos
   const ds=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(520,96,(q,w,h)=>{ rr(q,4,4,w-8,h-8,40); q.fillStyle='#F2B705'; q.fill(); q.fillStyle='#1a1300'; q.textAlign='center'; q.textBaseline='middle'; q.direction='rtl'; fitFont(q,'🚪 دليل '+D.nm+' — اضغط',w-40,44,800); q.fillText('🚪 دليل '+D.nm+' — اضغط',w/2,h/2+2); })})); ds.scale.set(7,1.3,1); ds.position.set(0,5.6,hz+0.8); g.add(ds);
   const hit=new THREE.Mesh(new THREE.BoxGeometry(hx*2+1,TH+3,hz*2+1),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=(TH+3)/2; hit.userData.tw=key; g.add(hit); twPick.push(hit);
   const fx=Math.sin(a)*(T2Z-hz-3.2), fz=Math.cos(a)*(T2Z-hz-3.2); TWX.push({key,x:g.position.x,z:g.position.z,fx,fz});
-  const A=new THREE.Vector3(Math.sin(a)*(RT+0.7),Y(7),Math.cos(a)*(RT+0.7)), Bv=new THREE.Vector3(Math.sin(a)*(T2Z-hz-0.5),Y(7),Math.cos(a)*(T2Z-hz-0.5));
-  const br=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(A,Bv),8,0.55,10,false),new THREE.MeshStandardMaterial({color:0x9fc8ff,transparent:true,opacity:.35,roughness:.1,metalness:.5,depthWrite:false})); ghostG.add(br); });
+  skyBridge(a,'🌉 جسر '+D.nm.replace('برج ',''),D.css); });   // 🌉 v16.43 بدل الأنبوب الشفاف
 function twOpen(key){ const D=TWD[key]; if(!D) return; closeCard(); closeSheets(); $('twT').textContent=D.ic+' '+D.nm+' — دليل البرج'; $('twS').textContent=D.sub+' · 10 أدوار';
   const toSiteT=h=>{ if(window.parent!==window){ try{ window.parent.location.hash=h; return true; }catch(_){} } toast('⚡ تنفتح من الموقع'); return false; };
   $('twL').innerHTML=D.fl.slice().reverse().map((f,i)=>'<div class="twf"><span class="n" style="background:'+D.css+'">'+f[0]+'</span><span class="t">'+f[1]+' '+f[2]+(f[3]==='soon'?'<small>🚧 الدور جاهز — المحتوى قريباً</small>':f[3]==='apply'?'<small>✋ قدّم وإحنا نرد عليك</small>':'')+'</span>'+(f[3]==='soon'?'<button class="soon" disabled>قريباً</button>':'<button data-i="'+(D.fl.length-1-i)+'">'+(f[3]==='apply'?'✋ قدّم':/^game/.test(f[3])?'🎮 العب':'ادخل')+'</button>')+'</div>').join('');
@@ -1377,19 +1384,19 @@ const touch=()=>{ idle=0; spin=false; $('bSpin').classList.remove('g'); hideHint
 const clampY=v=>Math.max(-4,Math.min(Y(10)+6,v));
 function panBy(dx,dy,k){ const r=new THREE.Vector3(Math.cos(az),0,-Math.sin(az)); target.addScaledVector(r,-dx*k); target.y=clampY(target.y+dy*k); target.x=Math.max(-16,Math.min(16,target.x)); const zc=cur===1?0:T2Z; target.z=ext>0.5?Math.max(-16,Math.min(T2Z+16,target.z)):Math.max(zc-16,Math.min(zc+16,target.z)); camT=null; }
 //--- 👆 v16.40 (جاسم «اي مكان بالشاشه احط صبعي اقدر احرك الشخصيه»): وإنت تتمشى — صبع وحد بأي مكان = جويستك ينحط تحت صبعك · صبعين = تلف الكاميرا وتقرّب · الماوس يسحب الكاميرا مثل قبل
-const FJ={id:null,x:0,y:0,on:false};
+const FJ={id:null,x:0,y:0,on:false,t:0}, FK={id:null};   // ✌️ v16.43 (جاسم 15:26 «صبع يتحكم بالمشي والصبع الثاني بالشاشه»): الصبع الأول جويستك · الثاني يلف الكاميرا (كل واحد بروحه) · صبعين مع بعض بنفس اللحظة = تقريب مثل قبل
 function fjMove(x,y){ const dx=x-FJ.x, dy=y-FJ.y, d=Math.hypot(dx,dy); if(!FJ.on){ if(d<8) return; FJ.on=true; const J=$('joy'); J.classList.add('fl'); J.style.left=(FJ.x-66)+'px'; J.style.top=(FJ.y-66)+'px'; }
   const R=58, k=d>R?R/d:1; $('joyK').style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)'; if(WK){ WK.jx=dx*k/R; WK.jy=dy*k/R; } }
 function fjEnd(){ FJ.id=null; if(FJ.on){ FJ.on=false; const J=$('joy'); J.classList.remove('fl'); J.style.left=J.style.top=''; $('joyK').style.transform=''; if(WK){ WK.jx=WK.jy=0; } } }
-cv.addEventListener('pointerdown',e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); down={x:e.clientX,y:e.clientY,b:e.button}; moved=0; azV=0; touch(); if(WK&&e.pointerType!=='mouse'){ if(ptrs.size===1){ FJ.id=e.pointerId; FJ.x=e.clientX; FJ.y=e.clientY; FJ.on=false; } else if(FJ.id!=null) fjEnd(); } if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoomT,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},wd:WK?WK.dist:0}; } });
+cv.addEventListener('pointerdown',e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); down={x:e.clientX,y:e.clientY,b:e.button}; moved=0; azV=0; touch(); if(WK&&e.pointerType!=='mouse'){ if(FJ.id==null&&(ptrs.size===1||FK.id!=null)){ FJ.id=e.pointerId; FJ.x=e.clientX; FJ.y=e.clientY; FJ.on=false; FJ.t=performance.now(); } else if(FK.id==null&&FJ.id!=null&&(FJ.on||performance.now()-FJ.t>280)) FK.id=e.pointerId; else if(FJ.id!=null) fjEnd(); } if(ptrs.size===2&&FK.id==null&&FJ.id==null){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoomT,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},wd:WK?WK.dist:0}; } });
 cv.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; const pr=ptrs.get(e.pointerId),dx=e.clientX-pr.x,dy=e.clientY-pr.y; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved+=Math.abs(dx)+Math.abs(dy);
-  if(WK){ if(ptrs.size>=2){ if(!pinch) return; const [a,b]=[...ptrs.values()]; WK.dist=Math.max(3,Math.min(18,pinch.wd*pinch.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)))); const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; WK.yaw-=(m.x-pinch.m.x)*0.0075; WK.pitch+=(m.y-pinch.m.y)*0.006; pinch.m=m; return; } if(e.pointerId===FJ.id){ fjMove(e.clientX,e.clientY); return; } WK.yaw-=dx*0.0075; WK.pitch+=dy*0.006; return; }
+  if(WK){ if(e.pointerId===FK.id){ WK.yaw-=dx*0.0085; WK.pitch+=dy*0.006; return; } if(e.pointerId===FJ.id){ fjMove(e.clientX,e.clientY); return; } if(ptrs.size>=2){ if(!pinch) return; const [a,b]=[...ptrs.values()]; WK.dist=Math.max(3,Math.min(18,pinch.wd*pinch.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)))); const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; WK.yaw-=(m.x-pinch.m.x)*0.0075; WK.pitch+=(m.y-pinch.m.y)*0.006; pinch.m=m; return; } if(e.pointerId===FJ.id){ fjMove(e.clientX,e.clientY); return; } WK.yaw-=dx*0.0075; WK.pitch+=dy*0.006; return; }
   const k=(cam.right-cam.left)/innerWidth/zoom;
   if(ptrs.size>=2){ if(!pinch) return; const [a,b]=[...ptrs.values()]; zoomT=zoom=Math.max(ZMIN,Math.min(5,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)); const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; panBy(m.x-pinch.m.x,m.y-pinch.m.y,k); pinch.m=m; return; }
   if(down&&(down.b===2||e.shiftKey)){ panBy(dx,dy,k); return; }
   azV=-dx*0.0085; az+=azV; lastMv=performance.now(); target.y=clampY(target.y+dy*k*1.25); camT=null; follow=false; $('tFol').classList.remove('g'); });
-cv.addEventListener('pointerup',e=>{ if(e.pointerId===FJ.id){ const was=FJ.on; fjEnd(); if(was) moved=99; } ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(performance.now()-lastMv>90) azV=0; if(moved<8&&down&&!ptrs.size) tap(e.clientX,e.clientY); if(!ptrs.size) down=null; });
-cv.addEventListener('pointercancel',e=>{ if(e.pointerId===FJ.id) fjEnd(); ptrs.delete(e.pointerId); pinch=null; down=null; });
+cv.addEventListener('pointerup',e=>{ if(e.pointerId===FK.id){ FK.id=null; moved=99; } if(e.pointerId===FJ.id){ const was=FJ.on; fjEnd(); if(was) moved=99; } ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(performance.now()-lastMv>90) azV=0; if(moved<8&&down&&!ptrs.size) tap(e.clientX,e.clientY); if(!ptrs.size) down=null; });
+cv.addEventListener('pointercancel',e=>{ if(e.pointerId===FK.id) FK.id=null; if(e.pointerId===FJ.id) fjEnd(); ptrs.delete(e.pointerId); pinch=null; down=null; });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{ e.preventDefault(); touch(); if(WK){ WK.dist=Math.max(3,Math.min(18,WK.dist*(e.deltaY<0?0.9:1.1))); return; } if(e.shiftKey){ target.y=clampY(target.y-e.deltaY*0.03); camT=null; } else { zoomT=Math.max(ZMIN,Math.min(5,zoomT*(e.deltaY<0?1.12:0.89))); } },{passive:false});
 const ray=new THREE.Raycaster();
@@ -1526,7 +1533,7 @@ const parkG=new THREE.Group(); parkG.userData.keep=true; scene.add(parkG); const
   const inLawn=(a,r)=>r>49&&r<68.4&&LAWN.some(([a1,a2])=>{ const x=((a-a1)%(Math.PI*2)+Math.PI*2)%(Math.PI*2); return x>0.02&&x<a2-a1-0.02; });
   // 🌳 الشجر: جذع + قبة ورق (InstancedMesh) — نوعين: كوناكاربس (عالي مدور) وسدر (عريض)
   const TR=[]; const tooNear=(x,z,d)=>TR.some(t=>Math.hypot(t.x-x,t.z-z)<d)||PALMS.some(([px,pz])=>Math.hypot(px-x,pz-z)<3.2);
-  for(let i=0;i<400&&TR.length<46;i++){ const a=rnd()*Math.PI*2, r=50+rnd()*17.5; if(!inLawn(a,r)) continue; const [s,c]=P2(a), x=s*r, z=c*r; if(tooNear(x,z,5.2)) continue; TR.push({x,z,k:rnd()<0.55?0:1,sc:0.85+rnd()*0.45,ry:rnd()*6}); }
+  for(let i=0;i<400&&TR.length<46;i++){ const a=rnd()*Math.PI*2, r=50+rnd()*17.5; if(!inLawn(a,r)||(r<56&&SCA.some(t=>angD(t,a)<17*DEG))) continue; const [s,c]=P2(a), x=s*r, z=c*r;   /* 📺 v16.43 لا شجر لاصق بالشاشة */ if(tooNear(x,z,5.2)) continue; TR.push({x,z,k:rnd()<0.55?0:1,sc:0.85+rnd()*0.45,ry:rnd()*6}); }
   const ISL=[90,150,210,270].map(d=>{ const [s,c]=P2(d*DEG); return {x:s*30,z:c*30}; });
   ISL.forEach(p=>TR.push({x:p.x,z:p.z,k:1,sc:1.35,ry:0,isl:1}));
   const trunkG=new THREE.CylinderGeometry(0.16,0.26,1,7); trunkG.translate(0,0.5,0);
@@ -1554,7 +1561,7 @@ const parkG=new THREE.Group(); parkG.userData.keep=true; scene.add(parkG); const
   // 💡 أعمدة إنارة حقيقية (عمود أسود + فانوس + نور على الأرض)
   const LP=[]; for(let i=0;i<18;i++){ const a=i/18*Math.PI*2+0.1; LP.push([Math.cos(a)*20.6,Math.sin(a)*20.6,0]); }
   [TWA[1],TWA[2]].forEach(a=>[24,33,42].forEach(r=>[-1,1].forEach(sd=>{ const [s,c]=P2(a); LP.push([s*r+c*sd*4.2,c*r-s*sd*4.2,1]); })));
-  for(let d=0;d<360;d+=15){ const a=d*DEG+7.5*DEG; if(TWA.some(t=>angD(t,a)<17*DEG)) continue; const [s,c]=P2(a); LP.push([s*47.9,c*47.9,1]); }
+  for(let d=0;d<360;d+=15){ const a=d*DEG+7.5*DEG; if(TWA.some(t=>angD(t,a)<17*DEG)||SCA.some(t=>angD(t,a)<16*DEG)) continue; const [s,c]=P2(a); LP.push([s*47.9,c*47.9,1]); }
   { const poleI=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.11,3.6,8),darkM,LP.length), headI=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2,0.3,0.5,6),darkM,LP.length), bulbI=new THREE.InstancedMesh(new THREE.SphereGeometry(0.2,10,8),new THREE.MeshBasicMaterial({color:0xFFE6A8}),LP.length);
     const poolT=tex(128,128,(g,w,h)=>{ const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(255,214,140,.55)'); gr.addColorStop(.45,'rgba(255,200,120,.18)'); gr.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
     const poolI=new THREE.InstancedMesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),LP.length);
@@ -1730,19 +1737,19 @@ const WZ=[{x:-2,z:RT+2,r:3,t:'🚪 ادخل البرج 1 — الاستقبال'
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(640,110,(q,w,h)=>{ rr(q,6,6,w-12,h-12,44); q.fillStyle='rgba(8,10,34,.94)'; q.fill(); q.lineWidth=5; q.strokeStyle='#F2B705'; q.stroke(); q.fillStyle='#FFE08A'; q.textAlign='center'; q.textBaseline='middle'; q.direction='rtl'; fitFont(q,'📺 '+nm,w-50,46,800); q.fillText('📺 '+nm,w/2,h/2+2); })})); sg.scale.set(13,2.24,1); sg.position.set(0,yb+SH+2.2,0); g.add(sg);
     const zb=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.05),new THREE.MeshBasicMaterial({map:tex(512,96,(q,w,h)=>{ rr(q,4,4,w-8,h-8,40); q.fillStyle='#F2B705'; q.fill(); q.fillStyle='#1a1300'; q.textAlign='center'; q.textBaseline='middle'; q.direction='rtl'; fitFont(q,'🔍 اضغط الشاشة — تكبير',w-40,46,800); q.fillText('🔍 اضغط الشاشة — تكبير',w/2,h/2+2); }),transparent:true})); zb.position.set(0,yb-1.25,0.25); zb.scale.setScalar(1.35); g.add(zb); scrPick.push(zb);
     for(let k=-5;k<=5;k++){ const [ox,oz]=W(k*SW/11,-0.35); OBC.push([x+ox,z+oz,1.3]); }
-    [[12,0],[16,0.45]].forEach(([d,hy],ri)=>[-2,-1,0,1,2].forEach(sx=>{ const lx=sx*4.2, [ox,oz]=W(lx,d), sf=new THREE.Group(); sf.position.set(x+ox,hy,z+oz); sf.rotation.y=ry+Math.PI; scrG.add(sf);
+    [[22,0],[26,0.45]].forEach(([d,hy],ri)=>[-2,-1,0,1,2].forEach(sx=>{ const lx=sx*4.2, [ox,oz]=W(lx,d), sf=new THREE.Group(); sf.position.set(x+ox,hy,z+oz); sf.rotation.y=ry+Math.PI; scrG.add(sf);
       if(hy>0) B(3.5,hy,1.7,M(0x2a2346),0,-hy/2,0.05,sf);
       B(3.1,0.42,1.0,sofaM,0,0.21,0,sf); B(3.1,0.75,0.25,sofaM,0,0.6,-0.45,sf); [-1,1].forEach(k=>B(0.25,0.62,1.0,sofaM,k*1.55,0.31,0,sf,false)); [-1,0,1].forEach(k=>B(0.92,0.12,0.86,cushM,k*0.98,0.48,0.03,sf,false));
       [-1,0,1].forEach(k=>{ const [sx2,sz2]=W(lx+k*0.98,d); SEATS.push({x:x+sx2,z:z+sz2,y:0,ry:ry+Math.PI,h:0.1+hy,tw:0,fl:0,kind:'scr',tbl:'scr'+SCRS.length+'-'+ri+sx,by:null,scr:SCRS.length}); OBC.push([x+sx2,z+sz2,0.42]); }); }));
     SCRS.push({x,z,ry,nm}); const [fx,fz]=W(0,3.5); WZ.push({x:x+fx,z:z+fz,r:4.5,t:'🔍 كبّر الشاشة',f:scrZoom}); };
   //--- 📺 v16.38m (جاسم 12:59 «خلهم بين المباني بالمنتصف») — كل شاشة بنص الفراغ بين برجين (60° · 180° · -60°) وتطالع البرج 1
-  [[60,'شاشة برج 2 والمحلل'],[180,'شاشة المحلل والكويت'],[-60,'شاشة الكويت وبرج 2']].forEach(([d,nm])=>{ const a=d*Math.PI/180; mk(Math.sin(a)*40,Math.cos(a)*40,0,0,nm); });
+  [[60,'شاشة برج 2 والمحلل'],[180,'شاشة المحلل والكويت'],[-60,'شاشة الكويت وبرج 2']].forEach(([d,nm])=>{ const a=d*Math.PI/180; mk(Math.sin(a)*50,Math.cos(a)*50,0,0,nm); });   // 📺 v16.43 (جاسم 15:16 «رجع الشاشات الثلاثه لي الخلف») 40 ← 50م · الكنب بنفس مكانه
   //--- 🏗️ v16.38i الأبراج الجديدة: الباب بالمشي ← دليل البرج · المبنى عائق (ما تطوف منه)
   TWX.forEach(t=>{ const D=TWD[t.key], ry=D.a+Math.PI, cs=Math.cos(ry), sn=Math.sin(ry); WZ.push({x:t.fx,z:t.fz,r:3.2,t:'🚪 دليل '+D.nm,f:()=>twOpen(t.key)}); for(let lx=-10;lx<=10;lx+=5) OBC.push([t.x+lx*cs,t.z-lx*sn,7]); });
   chPaint(); }
 //--- 🧠 v16.38h (جاسم «فوق البرج غيمة على شكل مخ او عقل طايرة فوق الابراج ويتوصل فيها الافكار وكل الاشياء الي نطبقها · محد يقدر يوصلها الا انا»)
 //    غيمة مخ (فصّين من كور ناعمة) بين البرجين فوق · خيوط ذهبية من سطح كل برج للعقل ونقاط ضوء (الأفكار) تطير له · اضغطها: جاسم (admin) ← «عقل الشركة» · غيره ← 🔒
-let HQBOSS=false; const skyBrain=new THREE.Group(), brainPick=[], BRP=[]; skyBrain.userData.keep=true; const BRY=Y(10)+21, BRZ=0;   /* ☁️ v16.38j (جاسم 12:10 «الغيمه خلها فوق بعد وخل الاشياء الي كانت موجوده قبل») — أعلى ← سطح البرج 1 (الهلال الذهبي) يبين مثل قبل */ skyBrain.position.set(0,BRY,BRZ); skyBrain.scale.setScalar(2.4); scene.add(skyBrain);   /* 🧠 v16.38i (جاسم «المخ خله بنص البرج الرئيسي») فوق نص البرج 1 */
+let HQBOSS=false; const skyBrain=new THREE.Group(), brainPick=[], BRP=[]; skyBrain.userData.keep=true; const BRY=Y(10)+32, BRZ=0, BRG={s:2.4,t:2.4,n:0,res:0,on:false};   /* 🧠 v16.43 (جاسم 15:16 «ارفع العقل بعد فوق… كل مازادت الافكار يكبر») +11م · الحجم من الأفكار المطبقة والنتايج */   /* ☁️ v16.38j (جاسم 12:10 «الغيمه خلها فوق بعد وخل الاشياء الي كانت موجوده قبل») — أعلى ← سطح البرج 1 (الهلال الذهبي) يبين مثل قبل */ skyBrain.position.set(0,BRY,BRZ); skyBrain.scale.setScalar(2.4); scene.add(skyBrain);   /* 🧠 v16.38i (جاسم «المخ خله بنص البرج الرئيسي») فوق نص البرج 1 */
 const BRM={};
 { const bm=new THREE.MeshStandardMaterial({color:0xf6d2ff,emissive:0x7a2bb8,emissiveIntensity:.5,roughness:.6,metalness:.02,transparent:true,opacity:.94}), fm=new THREE.MeshStandardMaterial({color:0xe9b6ff,emissive:0x5a1a90,emissiveIntensity:.4,roughness:.7}); BRM.bm=bm; BRM.fm=fm;
   let sd0=7; const rnd=()=>{ sd0=(sd0*16807)%2147483647; return sd0/2147483647; };
@@ -1770,7 +1777,7 @@ function brainVis(){ const d=BRN.d; if(!d||!HQBOSS) return; const p=d.pulse||{};
   [['👑',p.subs,'مشترك بالتوصيات'],['🏙️',p.members,'عضو بالموقع'],['🎓',p.att,'حضروا المجلس اليوم'],['🔔',p.sig,'توصية اليوم'],['💡',p.sug,'اقتراح جديد'],['📣',p.posts,'منشور اليوم']].forEach(([ic,v,lab],i)=>brPaint(BRS[i],ic,v==null?'—':v,lab));
   const g=(d.goals||[]).find(x=>x.tg>0)||(d.goals||[])[0]; if(g){ const pc=g.tg>0&&g.v!=null?Math.min(100,Math.round(g.v/g.tg*1000)/10):null; brPaint(brGoal,'',pc==null?(g.v==null?'—':g.v):pc+'%',g.t+(g.tg>0?' · الهدف '+(+g.tg).toLocaleString('en'):''),'#F2B705'); }
   brHalo.material.color.setHex({g:0x3DD68C,o:0xF2B705,r:0xFF5A5A}[brHealth(p)]); }
-function brainStep(dt){ const on=ext>0.2||(WK&&!WK.in); skyBrain.visible=on; skyBrain.position.y=BRY+Math.sin(T*0.6)*0.9; skyBrain.rotation.y+=dt*0.07;
+function brainStep(dt){ const on=ext>0.2||(WK&&!WK.in); skyBrain.visible=on; skyBrain.position.y=BRY+Math.sin(T*0.6)*0.9; BRG.s+=(BRG.t-BRG.s)*Math.min(1,dt*0.6); skyBrain.scale.setScalar(BRG.s); skyBrain.rotation.y+=dt*0.07;
   BRP.forEach(o=>{ if(o.tb){ o.tb.visible=on; return; } o.pt.visible=on; if(!on) return; o.t=(o.t+dt*0.12)%1; o.pt.position.copy(o.cv.getPoint(o.t)); o.pt.scale.setScalar(0.7+Math.sin(o.t*Math.PI)*0.6); });
   //--- 🌈 لون الغيمة من السوق: آخر 12 شمعة ربع (صاعد ذهبي · نازل أحمر · هادي بنفسجي) — للكل
   const c=CHX.c; let k='fl'; if(c&&c.length>12){ const mv=c[c.length-1][4]-c[c.length-13][4]; k=mv>2?'up':mv<-2?'dn':'fl'; } const [cc,ce]=BRCOL[k]; BRN.cc.lerp(new THREE.Color(cc),Math.min(1,dt*0.8)); BRN.col.lerp(new THREE.Color(ce),Math.min(1,dt*0.8)); if(BRM.bm){ BRM.bm.color.copy(BRN.cc); BRM.bm.emissive.copy(BRN.col); BRM.fm.emissive.copy(BRN.col).multiplyScalar(0.8); }
