@@ -410,9 +410,9 @@
     const hs = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = hs(xi, yi), b = hs(xi + 1, yi), cc = hs(xi, yi + 1), dd = hs(xi + 1, yi + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + dd) * u * v; };
     const fb = (x, y) => { let t = 0, a = .5, f = 1; for (let i = 0; i < 5; i++) { t += a * vn(x * f + i * 17.3, y * f); f *= 2.03; a *= .5; } return t; };
-    const Wh = kind === 'w', base = Wh ? [246, 243, 237] : [17, 18, 24], v1 = Wh ? [138, 134, 128] : [150, 140, 116], v2 = Wh ? [205, 160, 62] : [196, 152, 58];
+    const Wh = kind === 'w', base = Wh ? [246, 243, 237] : [40, 40, 47], v1 = Wh ? [138, 134, 128] : [238, 235, 228], v2 = Wh ? [205, 160, 62] : [222, 176, 72];   /* 🖤 v16.89 (جاسم 20:56 «خلهم شوي افتح · السواد يكون فيه نفس عروق بيضه وذهبيه») أسود أفتح شوي + عروق بيض وذهب */
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const nx = x / S, ny = y / S, n = fb(nx * 3.6, ny * 3.6), t1 = Math.abs(Math.sin((nx * 2.1 + ny * 1.2 + n * 2.8) * Math.PI)), t2 = Math.abs(Math.sin((nx * 1.2 - ny * 2.3 + n * 3.6 + .3) * Math.PI * 1.5));
-      const a1 = Math.pow(1 - t1, 26) * (Wh ? .8 : .42) + Math.pow(1 - t1, 6) * (Wh ? .16 : .05), a2 = Math.pow(1 - t2, 46) * (Wh ? .95 : .75), sh = (n - .5) * (Wh ? 16 : 12), i = (y * S + x) * 4;
+      const t3 = Wh ? 1 : Math.abs(Math.sin((nx * .7 + ny * 2.9 + n * 4.4 + .7) * Math.PI * 1.2)), a1 = Math.pow(1 - t1, 26) * (Wh ? .8 : .72) + Math.pow(1 - t1, 6) * (Wh ? .16 : .1) + (Wh ? 0 : Math.pow(1 - t3, 60) * .55), a2 = Math.pow(1 - t2, 46) * (Wh ? .95 : .9) + (Wh ? 0 : Math.pow(1 - t2, 9) * .12), sh = (n - .5) * (Wh ? 16 : 22), i = (y * S + x) * 4;
       for (let k = 0; k < 3; k++) { let col = base[k] + sh; col += (v1[k] - col) * a1; col += (v2[k] - col) * a2; d[i + k] = col < 0 ? 0 : col > 255 ? 255 : col; } d[i + 3] = 255; }
     g.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', .86); }
   const GEM = { y: ['#fff0a8', '#f2b705', '#7a5400'], r: ['#ffb3ad', '#d62828', '#5e0b0b'], b: ['#b5dcff', '#1f6fd6', '#0a2a63'], g: ['#b4f5c4', '#1f9e4a', '#0a4220'] };
