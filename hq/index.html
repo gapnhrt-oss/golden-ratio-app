@@ -1371,7 +1371,7 @@ function chDrawP(g,w,h){ const por=h>w*1.05, S=por?w/640:Math.min(w,h*1.6)/1150,
   if(pw&&por) chOverNews(g,S,(w-pw)/2,top,pw,pPh,NW,SS,NX,NK);
   if(!ok){ g.fillStyle='#9EA3D6'; g.textAlign='center'; g.font='700 '+Math.round(32*S)+'px Tj'; g.fillText('⏳ الشارت يجهز…',w/2,(top+bot)/2); }
   else {
-    const axW=Math.round(112*S), tlH=Math.round(30*S), cx0=14*S+(side?pw+12*S:0), cx1=w-axW, cy0=top+(pw&&por?pPh+10*S:0)+20*S, cyB=bot-tlH, volH=(cyB-cy0)*(LS&&/^(rsi|macd)$/.test(LS.tool)?0.27:0.15), cy1=cyB-volH-6*S;
+    const axW=Math.round((por?122:150)*S), tlH=Math.round(30*S), cx0=14*S+(side?pw+12*S:0), cx1=w-axW,   /* 💲 v16.83 (جاسم 18:02 «كبر سعر الذهب من جهة اليمين… نفس فكرة mt5») مسطرة السعر أعرض وأرقامها أكبر */ cy0=top+(pw&&por?pPh+10*S:0)+20*S, cyB=bot-tlH, volH=(cyB-cy0)*(LS&&/^(rsi|macd)$/.test(LS.tool)?0.27:0.15), cy1=cyB-volH-6*S;
     const per=TFS[CHX.tf]||900, RM=por?2:3, zf=Z?(CHX.zm||1):1, nFit=Math.max(Z?8:26,Math.min(Z?Math.max(30,Math.min(400,CA.length)):80,Math.floor((cx1-cx0)/((Z?15*zf:22)*S))-RM)),   /* 🔍 v16.79 زوم الشارت (قرص بإصبعين · عجلة الماوس · ➕➖) */ pan=Z?Math.max(0,Math.min(CA.length-nFit,Math.round(CHX.pan))):0, end=CA.length-pan, st=Math.max(0,end-nFit), C=CA.slice(st,end), N=C.length, cw=(cx1-cx0)/(nFit+RM);   /* 🕯️ v16.73 (جاسم 14:37 «الشموع على الشارت رجعهم شوي علشان يطلعون بشكل اوضح») شموع أقل وأعرض + فراغ يمين قبل السعر */ if(Z) CHX._cw=cw;
     const E20=chEma(CA,20).slice(st,end), E50=chEma(CA,50).slice(st,end);
     let lo=1e9, hi=-1e9; C.forEach(k=>{ lo=Math.min(lo,k[3]); hi=Math.max(hi,k[2]); }); E20.concat(E50).forEach(v=>{ if(v!=null&&v>lo-(hi-lo)*0.15&&v<hi+(hi-lo)*0.15){ lo=Math.min(lo,v); hi=Math.max(hi,v); } }); { const sg=LVS.sig; if(sg&&HQMEM&&!pan) [sgMid(sg),sg.sl,sg.tps[0]].forEach(v=>{ if(v&&v>lo-(hi-lo)*0.6&&v<hi+(hi-lo)*0.6){ lo=Math.min(lo,v); hi=Math.max(hi,v); } }); } const pad=(hi-lo)*0.08||1; lo-=pad; hi+=pad;
@@ -1379,8 +1379,10 @@ function chDrawP(g,w,h){ const por=h>w*1.05, S=por?w/640:Math.min(w,h*1.6)/1150,
     //🌗 الجلسات (للفريمات الصغيرة)
     if(per<=3600){ let i=0; while(i<N){ const k=sesK(C[i][0]); let j=i; while(j+1<N&&sesK(C[j+1][0])===k) j++; if(k){ const x0=X(i)-cw/2, x1=X(j)+cw/2; g.fillStyle=SESC[k][0]; g.globalAlpha=0.07; g.fillRect(x0,cy0-16*S,x1-x0,cyB-cy0+16*S); g.globalAlpha=0.75; if(x1-x0>70*S){ g.fillStyle=SESC[k][0]; g.font='700 '+Math.round(15*S)+'px Tj'; g.textAlign='right'; g.fillText(SESC[k][1],x1-6*S,cy0-6*S); } g.globalAlpha=1; } i=j+1; } }
     //📏 أرقام السعر المرتبة
-    const stp=nStep(hi-lo,Math.max(3,Math.floor((cy1-cy0)/(58*S)))), dec=stp>=1?0:stp>=0.1?1:2; g.lineWidth=1*S; g.font='600 '+Math.round(18*S)+'px Tj'; g.textAlign='left'; g.direction='ltr';
-    for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp){ const y=Yv(v); g.strokeStyle='rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(cx0,y); g.lineTo(cx1,y); g.stroke(); g.fillStyle='#8C90C8'; g.fillText(fN(v,dec),cx1+10*S,y); }
+    const stp=nStep(hi-lo,Math.max(4,Math.floor((cy1-cy0)/((por?46:32)*S)))); g.lineWidth=1*S;
+    g.fillStyle='rgba(4,6,24,.55)'; g.fillRect(cx1,cy0-10*S,axW,cy1-cy0+20*S); g.fillStyle='rgba(255,255,255,.22)'; g.fillRect(cx1,cy0-10*S,1.5*S,cy1-cy0+20*S);   //📏 مسطرة السعر مثل MT5
+    g.font='700 '+Math.round((por?21:24)*S)+'px Tj'; g.textAlign='left'; g.direction='ltr';
+    for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp){ const y=Yv(v); if(y<cy0-6*S||y>cy1+6*S) continue; g.strokeStyle='rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(cx0,y); g.lineTo(cx1,y); g.stroke(); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(cx1,y-0.75*S,7*S,1.5*S); g.fillStyle='#D5D9FF'; g.fillText((+v).toFixed(2),cx1+12*S,y); }
     //🕐 الوقت بتوقيت الكويت
     const ks=[1,2,3,4,6,8,12,16,24,32,48,96], kk=ks.find(k=>k*cw>=(per>=14400?120:86)*S)||96; g.fillStyle='#8C90C8'; g.font='600 '+Math.round(16*S)+'px Tj'; g.textAlign='center';
     C.forEach((k,i)=>{ if(Math.round(k[0]/per)%kk) return; const x=X(i); g.strokeStyle='rgba(255,255,255,.05)'; g.beginPath(); g.moveTo(x,cy0); g.lineTo(x,cyB); g.stroke(); g.fillText(kwLbl(k[0],CHX.tf),x,cyB+tlH/2+2*S); });
@@ -1400,14 +1402,15 @@ function chDrawP(g,w,h){ const por=h>w*1.05, S=por?w/640:Math.min(w,h*1.6)/1150,
     C.forEach((k,i)=>{ const x=X(i), up=k[4]>=k[1], col=up?'#3DD68C':'#FF5A5A'; g.strokeStyle=g.fillStyle=col; g.lineWidth=Math.max(1,1.6*S); g.beginPath(); g.moveTo(x,Yv(k[2])); g.lineTo(x,Yv(k[3])); g.stroke(); const yo=Yv(k[1]), yc=Yv(k[4]); g.fillRect(x-cw*0.36,Math.min(yo,yc),cw*0.72,Math.max(1.5*S,Math.abs(yc-yo))); });
     //⚡ السعر الحين + عداد القفلة
     if(!pan){ const last=C[N-1], up=last[4]>=last[1], yp=Yv(px), col=up?'#1e9e63':'#c0353f'; g.setLineDash([7*S,5*S]); g.strokeStyle=up?'rgba(61,214,140,.8)':'rgba(255,107,107,.8)'; g.lineWidth=1.6*S; g.beginPath(); g.moveTo(cx0,yp); g.lineTo(cx1,yp); g.stroke(); g.setLineDash([]);
-      const cd=mk.closed?'':chCnt(L), th=cd?52*S:32*S, ty=Math.max(cy0,Math.min(cy1-th,yp-16*S)); g.fillStyle=col; rr(g,cx1+3*S,ty,axW-6*S,th,7*S); g.fill(); g.fillStyle='#fff'; g.direction='ltr'; g.textAlign='center'; g.font='800 '+Math.round(19*S)+'px Tj'; g.fillText(fN(px,2),cx1+axW/2,ty+16*S); if(cd){ g.font='700 '+Math.round(15*S)+'px Tj'; g.fillStyle='rgba(255,255,255,.85)'; g.fillText('⏱ '+cd,cx1+axW/2,ty+38*S); } g.direction='rtl';
+      const cd=mk.closed?'':chCnt(L), ph=Math.round((por?40:44)*S), th=cd?ph+24*S:ph, ty=Math.max(cy0-8*S,Math.min(cy1-th+8*S,yp-ph/2)); g.fillStyle=col; g.beginPath(); g.moveTo(cx1-8*S,yp); g.lineTo(cx1+2*S,ty); g.lineTo(cx1+2*S,ty+ph); g.closePath(); g.fill(); rr(g,cx1+2*S,ty,axW-4*S,th,6*S); g.fill();
+      g.fillStyle='#fff'; g.direction='ltr'; g.textAlign='center'; g.font='800 '+Math.round((por?23:27)*S)+'px Tj'; g.fillText((+px).toFixed(2),cx1+axW/2,ty+ph/2+1); if(cd){ g.font='700 '+Math.round((por?14:16)*S)+'px Tj'; g.fillStyle='rgba(255,255,255,.88)'; g.fillText('⏱ '+cd,cx1+axW/2,ty+ph+11*S); } g.direction='rtl';   /* 💲 السعر الحين كبير مثل MT5 */
       if(Date.now()-PXS.at<4000&&!mk.closed){ const r=(5+3*Math.sin(Date.now()/160))*S; g.fillStyle=up?'#3DD68C':'#FF6B6B'; g.globalAlpha=0.35; g.beginPath(); g.arc(X(N-1),yp,r*2,0,Math.PI*2); g.fill(); g.globalAlpha=1; g.beginPath(); g.arc(X(N-1),yp,r*0.7,0,Math.PI*2); g.fill(); } }
     else { g.fillStyle='rgba(8,10,34,.85)'; g.font='700 '+Math.round(17*S)+'px Tj'; const t='⏪ شموع أقدم'+(Z&&(CHX.zm||1)!==1?' · 🔍 ×'+(CHX.zm||1).toFixed(1):'')+' — اضغط مرتين ترجع'; const tw=g.measureText(t).width+24*S; rr(g,(cx0+cx1)/2-tw/2,cy0+4*S,tw,30*S,15*S); g.fill(); g.fillStyle='#FFE08A'; g.textAlign='center'; g.fillText(t,(cx0+cx1)/2,cy0+19*S); }
     if(LS) lvDraw('over',g,LX);
     if(side) chOverNews(g,S,14*S,top,pw,bot-top,NW,SS,NX,NK); lecBadge(g,S,(side?pw+30*S:24*S),pw&&por?top+pPh+12*S:top+44*S);
   }
   if(hostOn&&!LST) chHost(g,w,S,by,bh,lec,NW,SS,PRE);
-  if(LST) liveStudio(g,w,h,S,por,lec,{irY:hd+6*S+sigH,irH:lvIR,top,bot,chatY,capH:lvCap,cx0:14*S,cx1:w-Math.round(112*S)});
+  if(LST) liveStudio(g,w,h,S,por,lec,{irY:hd+6*S+sigH,irH:lvIR,top,bot,chatY,capH:lvCap,cx0:14*S,cx1:w-Math.round((por?122:150)*S)});
   chChat(g,w,S,chatY,chatH,por);
   g.restore(); }
 chDraw0=chDrawP;
