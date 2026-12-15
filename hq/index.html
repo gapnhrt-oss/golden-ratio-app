@@ -2304,7 +2304,7 @@ function wkbOpen(){ closeCard(); closeSheets(); const d=kwDay(), ac=acadOn(), go
     [-1,1].forEach(k=>B(0.32,y0+BH,0.32,glowM,k*(BW/2+0.1),(y0+BH)/2,-0.12,g,false)); B(BW+0.5,BH+0.5,0.22,postM,0,y0+BH/2,-0.16,g,false);
     [0,Math.PI].forEach(r=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshBasicMaterial({map:WKB.t})); m.position.set(0,y0+BH/2,r?-0.29:0); m.rotation.y=r; g.add(m); WKB.pick.push(m); });
     const [fx,fz]=[Math.sin(ry)*2.6,Math.cos(ry)*2.6]; WZ.push({x:x+fx,z:z+fz,r:2.6,t:'🗓️ برنامج الأسبوع',f:wkbOpen}); OBC.push([x,z,1.2]); OBC.push([x+Math.cos(ry)*2.2,z-Math.sin(ry)*2.2,0.8]); OBC.push([x-Math.cos(ry)*2.2,z+Math.sin(ry)*2.2,0.8]); };
-  mk(-10,31,Math.PI/2);   // 🏙️ الساحة
+  // 🏙️ الساحة: شلناها (جاسم 17:21 «اللوحه الكبيره الي عند النافوره شيلها مالها داعي») — تظل عند أبواب الأبراج
   mk(-9.5,RT+3.4,0);   // 🏢 باب البرج 1
   mk(-8,T2Z-D2-2.2,Math.PI);   // 🏢 باب البرج 2
   TWX.forEach(t=>{ const a=TWD[t.key].a, tx=Math.cos(a), tz=-Math.sin(a), r=T2Z-D2-2.4; mk(Math.sin(a)*r+tx*7.8,Math.cos(a)*r+tz*7.8,a+Math.PI); });   // 🎤 المحلل · 🇰🇼 الكويت
