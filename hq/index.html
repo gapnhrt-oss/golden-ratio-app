@@ -2653,8 +2653,8 @@ addEventListener('message',e=>{ if(e.origin===location.origin&&e.data&&e.data.t=
   ao(0,0,(RT+7)*2,(RT+7)*2); ao(0,T2Z,W2*2+12,D2*2+12); TWX.forEach(t=>ao(t.x,t.z,W2*2+12,D2*2+12,Math.atan2(t.x,t.z))); }
 //--- 🧍 v16.59 (جاسم 20:49 «نفس الاشكال الي صممناهم جنهم اشخاص طبيعيه اهما خلهم 3D» · 06:09 «ابدأ»): مجسمات Meshy للشخصيات
 //    القريب منك (وإنت تتمشى أو بالمكتب، أقل من 30م، أقرب 10) = مجسم 3D بحركاته · البعيد يظل الصورة · الملف لكل شخصية: hq/m3d/<id>.glb (idle · sit · wave · jump · talk · clap · walk · run)
-const M3V='2', M3D={ids:{}, c:{}, ld:null, MAX:10, R:30, on:true};
-['man4','wom1','rob1'].forEach(k=>M3D.ids[k]=1);
+const M3V='3', M3D={ids:{}, c:{}, ld:null, MAX:10, R:30, on:true};
+['man4','wom1','rob1','man1','man2','man3','suitm1','suitm2','youth1','youth2','wom2','staffw','suitw1','suitw2','anm1','anm2','anw1','crm1','crw1','stm1','dvm1','mrd','sbc','rob2'].forEach(k=>M3D.ids[k]=1);   /* v16.60 الـ24 كلهم (جاسم 06:49 «سو 21 شخصيه كلهم») */
 try{ if(localStorage.getItem('gr-hq-3d')==='0') M3D.on=false; }catch(_){}
 function m3Lib(){ if(M3D.ld) return M3D.ld; const add=src=>new Promise((r,j)=>{ const s=document.createElement('script'); s.src=src; s.onload=r; s.onerror=j; document.head.append(s); });
   M3D.ld=add('../lib/three-r128-gltf.js?v=1').then(()=>add('../lib/three-r128-skel.js?v=1')); return M3D.ld; }
