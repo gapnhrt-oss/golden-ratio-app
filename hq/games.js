@@ -1,5 +1,5 @@
 /* 🎮 v16.39 صالة ألعاب برج الكويت (جاسم 14 ديسمبر «طبق الالعاب» · «العاب قديمه والعاب تفكير · يقدر يلعب مع ذكاء اصطناعي او مع شخص عادي اهو يختار»)
-   الألعاب: ❌⭕ إكس أو · 🔴🟡 أربعة بصف · ⚫⚪ الدامة الكويتية (التركية: مشي قدّام وجنب · الأكل غصب والأكثر أكل · الشيخ يطير)
+   الألعاب: ❌⭕ إكس أو · 🔴🟡 أربعة بصف · ⚫⚪ الدامة الكويتية · 🎴 جكارو · 🃏 الألوان (v16.84) (التركية: مشي قدّام وجنب · الأكل غصب والأكثر أكل · الشيخ يطير)
    🤖 ضد الذكاء: سهل / متوسط / صعب (كله بالمتصفح)
    👤 ضد شخص: الموقع يربط اثنين ينتظرون نفس اللعبة (Supabase Realtime) — الاسم المستعار بس · الرسايل: gmCount/gmFind/gmCancel/gmMv/gmSay/gmRm/gmQuit ← gmE */
 (function () {
@@ -158,12 +158,13 @@
     W().innerHTML = '<div class="gmh"><div style="flex:1"><b>🎮 صالة ألعاب برج الكويت</b><small>ألعاب قديمة وألعاب تفكير — العب مع 🤖 ذكاء اصطناعي أو مع 👤 شخص</small></div><button id="gmClose">✕</button></div>' +
       Object.entries(GM).map(([k, g]) => { const s = SC[k]; return '<div class="gmc' + (G.g === k ? ' on' : '') + '" data-g="' + k + '"><div class="i">' + g.ic + '</div><div class="t"><b>' + g.nm + '</b><small>' + g.d + '</small>' + (c[k] ? '<em>🟢 ' + c[k] + ' ينتظر خصم الحين</em> ' : '') + (s ? '<em style="color:#ffe08a">🏆 فزت ' + s.w + ' · خسرت ' + s.l + (s.d ? ' · تعادل ' + s.d : '') + '</em>' : '') + '</div></div>'; }).join('') +
       '<div class="gmnote">تلعب مع منو؟</div><div class="gmrow"><button class="gmbtn' + (G.mode === 'ai' ? ' sel' : '') + '" data-m="ai">🤖 ذكاء اصطناعي</button><button class="gmbtn' + (G.mode === 'p' ? ' sel' : '') + '" data-m="p">👤 شخص من المدينة</button></div>' +
-      (G.mode === 'ai' ? '<div class="gmrow">' + LV.map((l, i) => '<button class="gmbtn' + (G.lv === i ? ' sel' : '') + '" data-l="' + i + '">' + l + '</button>').join('') + '</div>'
+      (G.mode === 'ai' ? '<div class="gmrow">' + LV.map((l, i) => '<button class="gmbtn' + (G.lv === i ? ' sel' : '') + '" data-l="' + i + '">' + l + '</button>').join('') + '</div>' + (G.g === 'uno' ? '<div class="gmrow">' + [2, 3, 4].map(n => '<button class="gmbtn' + ((G.unoN || 3) === n ? ' sel' : '') + '" data-un="' + n + '">👥 ' + n + ' لاعبين</button>').join('') + '</div>' : G.g === 'jk' ? '<div class="gmnote">🤝 إنت و🤖 شريكك ضد 🤖🤖</div>' : '')
         : '<input class="gmin" id="gmNick" maxlength="16" placeholder="اسمك المستعار (يشوفه خصمك بس)" value="' + esc(nick) + '"><div class="gmnote">🔒 خصمك يشوف اسمك المستعار بس · ' + (G.on ? '🟢 ' + G.on + ' بالصالة الحين' : 'الصالة تفتح لك…') + '</div>') +
       '<div class="gmrow"><button class="gmbtn g" id="gmGo" style="font-size:16px;padding:12px">▶️ يلا نلعب ' + GM[G.g].ic + '</button></div>';
     W().querySelectorAll('[data-g]').forEach(e => e.onclick = () => { G.g = e.dataset.g; home(); });
     W().querySelectorAll('[data-m]').forEach(e => e.onclick = () => { G.mode = e.dataset.m; home(); });
     W().querySelectorAll('[data-l]').forEach(e => e.onclick = () => { G.lv = +e.dataset.l; home(); });
+    W().querySelectorAll('[data-un]').forEach(e => e.onclick = () => { G.unoN = +e.dataset.un; home(); });
     document.getElementById('gmClose').onclick = close;
     document.getElementById('gmGo').onclick = () => {
       if (G.mode === 'ai') { G.me = 0; G.round = 0; start(); return; }
@@ -178,13 +179,14 @@
     document.getElementById('gmCn').onclick = () => { ask('gmCancel'); home(); };
     document.getElementById('gmAi').onclick = () => { ask('gmCancel'); G.mode = 'ai'; G.me = 0; G.round = 0; start(); };
   }
-  function start() { const E = ENG[G.g]; G.st = E.init(); G.turn = 0; G.over = null; G.n = 0; G.path = []; G.sel = null; G.rm = { me: false, op: false }; G.v = 'play'; G.think = false; draw(); if (G.mode === 'ai' && G.turn !== G.me) aiGo(); }
+  function start() { if (CG[G.g]) return cgStart(); const E = ENG[G.g]; G.st = E.init(); G.turn = 0; G.over = null; G.n = 0; G.path = []; G.sel = null; G.rm = { me: false, op: false }; G.v = 'play'; G.think = false; draw(); if (G.mode === 'ai' && G.turn !== G.me) aiGo(); }
   const sideName = s => s === G.me ? 'إنت' : (G.mode === 'ai' ? '🤖 ' + LV[G.lv].split(' ')[1] : G.opp || 'خصمك');
   function stLine() {
     if (G.over) { const w = G.over.w; if (w === 'd') return ['🤝 تعادل', '']; return w === G.me ? ['🏆 فزت! كفو عليك', 'win'] : [(G.mode === 'ai' ? '🤖 الذكاء فاز — جرّب مرة ثانية 💪' : '😅 ' + esc(G.opp) + ' فاز — ردها عليه'), 'lose']; }
     if (G.think) return ['🤔 الذكاء يفكر…', '']; if (G.turn === G.me) return ['👉 دورك ' + GM[G.g].s[G.me], '']; return [(G.mode === 'ai' ? '🤖' : '⏳') + ' دور ' + esc(sideName(G.turn)), ''];
   }
   function draw() {
+    if (CG[G.g]) return cgDraw();
     const g = GM[G.g], [sl, sc] = stLine();
     W().innerHTML = '<div class="gmh"><button id="gmBk">➜</button><div style="flex:1"><b>' + g.ic + ' ' + g.nm + '</b><small>' + (G.mode === 'ai' ? '🤖 ضد الذكاء · ' + LV[G.lv] : '👤 ضد ' + esc(G.opp)) + '</small></div><button id="gmClose">✕</button></div>' +
       '<div class="gmvs"><div class="gmp' + (!G.over && G.turn === G.me ? ' turn' : '') + '" id="gmP0"><b>' + g.s[G.me] + ' إنت</b><small>' + esc(nick || 'إنت') + '</small></div><div style="font-size:13px;color:#9fb3e8">ضد</div><div class="gmp' + (!G.over && G.turn !== G.me ? ' turn' : '') + '" id="gmP1"><b>' + g.s[1 - G.me] + ' ' + esc(sideName(1 - G.me)) + '</b><small>' + (G.mode === 'ai' ? 'ذكاء اصطناعي' : 'من المدينة') + '</small></div></div>' +
@@ -238,7 +240,7 @@
     if (ev === 'requeue') { if (G.v === 'wait') find(); return; }
     if (ev === 'start') { if (G.v !== 'wait') { ask('gmQuit'); return; } G.mode = 'p'; G.g = GM[d.g] ? d.g : G.g; G.me = d.me === 1 ? 1 : 0; G.opp = String(d.opp || 'لاعب').replace(/[<>]/g, '').slice(0, 16); G.round = 0; start(); toast('🎮 لقينا لك خصم: ' + G.opp); return; }
     if (G.mode !== 'p' || G.v !== 'play') return;
-    if (ev === 'mv') { if (G.over || G.turn === G.me || +d.n !== G.n + 1) return; if (d.mv === 'resign') { finish({ w: G.me }); toast('🏳️ خصمك استسلم'); return; }
+    if (ev === 'mv') { if (CG[G.g]) { cgNet(d); return; } if (G.over || G.turn === G.me || +d.n !== G.n + 1) return; if (d.mv === 'resign') { finish({ w: G.me }); toast('🏳️ خصمك استسلم'); return; }
       const E = ENG[G.g]; const ok = G.g === 'dama' ? DM.legal(G.st, d.mv, G.turn) : E.legal(G.st, d.mv); if (!ok) return; play(G.g === 'dama' ? ok : d.mv, G.turn); return; }
     if (ev === 'say') { if (EMO.indexOf(d.e) >= 0) bubble('gmP1', d.e); return; }
     if (ev === 'rm') { G.rm.op = true; if (G.over && G.rm.me) { G.me = 1 - G.me; start(); } else if (G.over) draw(); return; }
@@ -250,5 +252,204 @@
     W().innerHTML = '<div class="gmh"><div style="flex:1"><b>' + GM[G.g].ic + ' ' + GM[G.g].nm + '</b><small>🤝 مع ' + esc(opp && opp.nick || 'صاحبك') + '</small></div></div><div class="gmspin"></div><div class="gmnote">⏳ نوصلك بـ ' + esc(opp && opp.nick || 'صاحبك') + '…</div><div class="gmrow"><button class="gmbtn" id="gmCn">✖️ إلغاء</button></div>';
     document.getElementById('gmCn').onclick = () => { ask('gmQuit'); home(); };
     ask('gmJoin', { rid, me, opp, g: G.g, nick }); }
-  window.GRG = { open, net, close, join, _G: G, _E: ENG };
+
+  /* ================= 🃏 v16.84 ألعاب الورق (جاسم 19:03 «وضيف لعبة جيكارو ولعبة اونو» · 19:12 «وجيكارو ضيفها بعد») =================
+     🎴 جكارو: 4 لاعبين فريقين (إنت وشريكك قبالك) · ورق 52 (5 ثم 4 ثم 4) · كل واحد 4 كرات
+        A: طلّع كرة أو 1 أو 11 · K: طلّع كرة أو 13 · Q: 12 · J: تبديل كرتك بأي كرة · 10: عشر · 7: تقسمها على كرتين · 5: تحرك أي كرة 5 (حتى كرة الخصم) · 4: ورا 4 · الباقي قدّام بعدده
+        تنزل على كرة ← ترجع بيتها · الكرة على خانة طلعتها محمية (محد يعديها ولا ياكلها) · البيت 4 خانات (بالضبط) · ما عندك حركة ← تحرق ورقة · خلصت كراتك ← تلعب بكرات شريكك
+     🃏 الألوان (على طريقة أونو): 108 ورقة · 7 لكل واحد · طابق اللون أو الرقم/الرمز · ⊘ تخطي · ⇄ عكس · +2 · 🌈 ملوّن · 🌈+4 · قول «أونو» قبل ما تنزل ورقتك قبل الأخيرة وإلا تسحب 2
+     🤖 الذكاء حتمي (نفس البذرة = نفس الحركات) ← أونلاين: كل جهاز يحسب حركات الذكاء بروحه ويوصل بس حركات الناس (أرقام بس) */
+  const CG = { jk: 1, uno: 1 };
+  GM.jk = { ic: '🎴', nm: 'جكارو', d: '4 لاعبين فريقين · ورق وكرات · وصّل كراتك الأربع البيت قبلهم', s: ['🟡', '🔴'] };
+  GM.uno = { ic: '🃏', nm: 'الألوان', d: 'على طريقة أونو · طابق اللون أو الرقم · أول واحد يخلّص ورقه يفوز', s: ['🃏', '🃏'] };
+  const rng = st => { let t = (st.rs = (st.rs + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const shuf = (st, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng(st) * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+  const cl = o => JSON.parse(JSON.stringify(o));
+
+  /* ---------- 🃏 الألوان ---------- */
+  const UC = []; for (let c = 0; c < 4; c++) { UC.push({ c, v: 0 }); for (let v = 1; v <= 12; v++) { UC.push({ c, v }); UC.push({ c, v }); } } for (let i = 0; i < 4; i++) { UC.push({ c: 4, v: 13 }); UC.push({ c: 4, v: 14 }); }
+  const UCOL = ['#e53935', '#f9b800', '#2e9e48', '#1e7be0'], UCN = ['أحمر', 'أصفر', 'أخضر', 'أزرق'], USYM = v => v <= 9 ? String(v) : v === 10 ? '⊘' : v === 11 ? '⇄' : v === 12 ? '+2' : v === 13 ? '🌈' : '+4';
+  const UN = {
+    init(n, seed) { const st = { g: 'uno', rs: seed >>> 0, n, hands: [], dp: [], dsc: [], col: 0, dir: 1, cur: 0, k: 0, drawn: null, win: null, msg: '', lastBy: -1 };
+      st.dp = shuf(st, UC.map((_, i) => i)); for (let p = 0; p < n; p++) st.hands.push(st.dp.splice(0, 7));
+      let i = st.dp.findIndex(id => UC[id].v <= 9); if (i < 0) i = 0; const top = st.dp.splice(i, 1)[0]; st.dsc.push(top); st.col = UC[top].c; st.cur = Math.floor(rng(st) * n); return st; },
+    top: st => st.dsc[st.dsc.length - 1],
+    ok(st, id) { const c = UC[id], t = UC[UN.top(st)]; return c.v >= 13 || c.c === st.col || c.v === t.v; },
+    nx(st, k) { return ((st.cur + st.dir * (k || 1)) % st.n + st.n * 4) % st.n; },
+    give(st, s, k) { for (let i = 0; i < k; i++) { if (!st.dp.length) { const t = st.dsc.pop(); st.dp = shuf(st, st.dsc); st.dsc = [t]; } if (!st.dp.length) break; st.hands[s].push(st.dp.pop()); } },
+    acts(st, s) { if (st.win != null || st.cur !== s) return []; const h = st.hands[s], A = [];
+      const add = id => { if (UC[id].v >= 13) { for (let c = 0; c < 4; c++) A.push([1, id, c, 1]); } else A.push([1, id, UC[id].c, 1]); };
+      if (st.drawn != null) { if (UN.ok(st, st.drawn)) add(st.drawn); A.push([3]); return A; }
+      h.forEach(id => { if (UN.ok(st, id)) add(id); }); A.push([2]); return A; },
+    legal(st, a, s) { if (!Array.isArray(a)) return false; if (a[0] === 1) { const h = st.hands[s]; if (!h.includes(a[1]) || !UN.ok(st, a[1])) return false; if (st.drawn != null && a[1] !== st.drawn) return false; return a[2] >= 0 && a[2] < 4 && (UC[a[1]].v >= 13 || a[2] === UC[a[1]].c); }
+      if (a[0] === 2) return st.drawn == null; if (a[0] === 3) return st.drawn != null; return false; },
+    apply(st0, a, s) { const st = cl(st0); st.k++; st.lastBy = s; const h = st.hands[s];
+      if (a[0] === 2) { UN.give(st, s, 1); const id = h[h.length - 1]; st.msg = 'سحب ورقة'; if (id != null && UN.ok(st, id)) { st.drawn = id; return st; } st.drawn = null; st.cur = UN.nx(st, 1); return st; }
+      if (a[0] === 3) { st.drawn = null; st.msg = 'عدّى'; st.cur = UN.nx(st, 1); return st; }
+      const id = a[1], c = UC[id]; h.splice(h.indexOf(id), 1); st.dsc.push(id); st.drawn = null; st.col = c.v >= 13 ? a[2] : c.c; st.msg = '';
+      if (!h.length) { st.win = s; return st; }
+      if (h.length === 1 && !a[3]) { UN.give(st, s, 2); st.msg = 'نسى يقول أونو — سحب 2'; }
+      let sk = 1; if (c.v === 10) sk = 2; else if (c.v === 11) { st.dir *= -1; if (st.n === 2) sk = 2; } else if (c.v === 12) { UN.give(st, UN.nx(st, 1), 2); sk = 2; } else if (c.v === 14) { UN.give(st, UN.nx(st, 1), 4); sk = 2; }
+      st.cur = UN.nx(st, sk); return st; },
+    ai(st, s, lv) { const A = UN.acts(st, s), h = st.hands[s], nxt = st.hands[UN.nx(st, 1)].length, cnt = [0, 0, 0, 0]; h.forEach(id => { if (UC[id].c < 4) cnt[UC[id].c]++; }); const best = cnt.indexOf(Math.max(...cnt));
+      const say = lv === 0 ? rng(st) < 0.6 : 1; let bv = -1e9, bm = null;
+      A.forEach(a => { let v; if (a[0] === 2) v = -20; else if (a[0] === 3) v = -25; else { const c = UC[a[1]]; v = c.v <= 9 ? 10 + c.v : c.v <= 12 ? (nxt <= 2 ? 40 : 14) : (nxt <= 2 ? 45 : h.length <= 2 ? 30 : -5); if (c.v >= 13) v += a[2] === best ? 6 : 0; else v += cnt[c.c] * 2; v += (lv === 2 ? 0 : (rng(st) - 0.5) * (lv ? 8 : 40)); }
+        if (v > bv) { bv = v; bm = a; } });
+      if (bm && bm[0] === 1) bm = [1, bm[1], bm[2], say ? 1 : 0]; return bm; }
+  };
+
+  /* ---------- 🎴 جكارو ---------- */
+  const JT = 72, JR = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], JS = ['♠', '♥', '♦', '♣'], JCOL = ['#F2B705', '#e53935', '#2e9e48', '#1e7be0'], JNM = ['أصفر', 'أحمر', 'أخضر', 'أزرق'];
+  const jRank = id => id % 13 + 1, jAbs = (m, p) => (Math.floor(m / 4) * 18 + p) % JT;
+  const JK = {
+    init(seed, hum) { const st = { g: 'jk', rs: seed >>> 0, mb: Array(16).fill(-1), hands: [[], [], [], []], deck: [], rd: 0, cur: 0, start: 0, k: 0, win: null, msg: '', last: null, hum: hum || [0] }; JK.deal(st); return st; },
+    deal(st) { if (st.rd % 3 === 0) st.deck = shuf(st, Array.from({ length: 52 }, (_, i) => i)); const n = st.rd % 3 === 0 ? 5 : 4; for (let p = 0; p < 4; p++) st.hands[p] = st.deck.splice(0, n).sort((a, b) => jRank(a) - jRank(b)); st.cur = st.start = st.rd % 4; st.rd++; },
+    occ(st, abs) { for (let m = 0; m < 16; m++) { const p = st.mb[m]; if (p >= 0 && p < JT && jAbs(m, p) === abs) return m; } return -1; },
+    prot(st, m) { return st.mb[m] === 0; },
+    done: (st, o) => [0, 1, 2, 3].every(i => st.mb[o * 4 + i] >= JT),
+    ctl(st, s) { return JK.done(st, s) ? (s + 2) % 4 : s; },
+    // حركة كرة m خطوات k لقدّام (أو ورا لو back) ← الحالة الجديدة أو null
+    step(st, m, k, back) { const p = st.mb[m], o = Math.floor(m / 4); if (p < 0) return null;
+      if (back) { if (p >= JT) return null; for (let i = 1; i <= k; i++) { const q = ((p - i) % JT + JT) % JT, oc = JK.occ(st, jAbs(m, q)); if (oc >= 0 && oc !== m && JK.prot(st, oc) && i < k) return null; }
+        const np = ((p - k) % JT + JT) % JT, oc = JK.occ(st, jAbs(m, np)); if (oc >= 0 && oc !== m) { if (JK.prot(st, oc) || Math.floor(oc / 4) === o) return null; } const s2 = cl(st); if (oc >= 0 && oc !== m) s2.mb[oc] = -1; s2.mb[m] = np; s2.cap = oc >= 0 && oc !== m ? oc : -1; return s2; }
+      const np = p + k; if (np > JT + 3) return null;
+      for (let i = 1; i <= k; i++) { const q = p + i; if (q < JT) { const oc = JK.occ(st, jAbs(m, q)); if (oc >= 0 && oc !== m && JK.prot(st, oc)) return null; } else { for (let j = 0; j < 4; j++) if (o * 4 + j !== m && st.mb[o * 4 + j] === q) return null; } }
+      let cap = -1; if (np < JT) { const oc = JK.occ(st, jAbs(m, np)); if (oc >= 0 && oc !== m) { if (Math.floor(oc / 4) === o) return null; cap = oc; } }
+      const s2 = cl(st); if (cap >= 0) s2.mb[cap] = -1; s2.mb[m] = np; s2.cap = cap; return s2; },
+    out(st, o) { const m = [0, 1, 2, 3].map(i => o * 4 + i).find(x => st.mb[x] === -1); if (m == null) return null; const oc = JK.occ(st, o * 18); if (oc >= 0 && Math.floor(oc / 4) === o) return null; const s2 = cl(st); if (oc >= 0) s2.mb[oc] = -1; s2.mb[m] = 0; s2.cap = oc; s2.outM = m; return s2; },
+    swap(st, a, b) { const pa = st.mb[a], pb = st.mb[b]; if (pa < 0 || pa >= JT || pb < 0 || pb >= JT || a === b || JK.prot(st, b)) return null; const A = jAbs(a, pa), B = jAbs(b, pb), s2 = cl(st); s2.mb[a] = ((B - Math.floor(a / 4) * 18) % JT + JT) % JT; s2.mb[b] = ((A - Math.floor(b / 4) * 18) % JT + JT) % JT; s2.cap = -1; return s2; },
+    // كل الحركات: [ورقة, نوع, كرة1, خطوات1, كرة2, خطوات2] · النوع: 0 طلعة · 1 قدّام · 2 ورا · 3 تبديل · 4 سبعة مقسومة · 5 حرق
+    acts(st, s) { if (st.win != null || st.cur !== s) return []; const o = JK.ctl(st, s), mine = [0, 1, 2, 3].map(i => o * 4 + i), A = [], seen = new Set();
+      st.hands[s].forEach(id => { const r = jRank(id), push = a => { const key = r + ':' + a.slice(1).join(','); if (!seen.has(key)) { seen.add(key); A.push(a); } };
+        if ((r === 1 || r === 13) && JK.out(st, o)) push([id, 0, -1, 0, -1, 0]);
+        const fw = r === 1 ? [1, 11] : r === 13 ? [13] : r === 12 ? [12] : r === 10 ? [10] : [2, 3, 6, 8, 9].includes(r) ? [r] : [];
+        fw.forEach(k => mine.forEach(m => { if (JK.step(st, m, k)) push([id, 1, m, k, -1, 0]); }));
+        if (r === 4) mine.forEach(m => { if (st.mb[m] >= 0 && st.mb[m] < JT && JK.step(st, m, 4, true)) push([id, 2, m, 4, -1, 0]); });
+        if (r === 5) for (let m = 0; m < 16; m++) { const p = st.mb[m]; if (p < 0 || (p >= JT && Math.floor(m / 4) !== o)) continue; if (JK.step(st, m, 5)) push([id, 1, m, 5, -1, 0]); }
+        if (r === 11) mine.forEach(a => { if (st.mb[a] < 0 || st.mb[a] >= JT) return; for (let b = 0; b < 16; b++) if (Math.floor(b / 4) !== o && JK.swap(st, a, b)) push([id, 3, a, 0, b, 0]); });
+        if (r === 7) mine.forEach(a => { if (JK.step(st, a, 7)) push([id, 4, a, 7, -1, 0]); for (let x = 1; x <= 6; x++) { const s1 = JK.step(st, a, x); if (!s1) continue; mine.forEach(b => { if (b !== a && JK.step(s1, b, 7 - x)) push([id, 4, a, x, b, 7 - x]); }); } }); });
+      if (!A.length) st.hands[s].forEach(id => A.push([id, 5, -1, 0, -1, 0])); return A; },
+    legal(st, a, s) { if (!Array.isArray(a) || a.length !== 6) return false; const k = a.join(','); return JK.acts(st, s).some(x => x.join(',') === k); },
+    apply(st0, a, s) { let st = st0; const [id, t, m1, a1, m2, a2] = a, o = JK.ctl(st0, s); let cap = [];
+      if (t === 0) { st = JK.out(st, o); cap.push(st.cap); } else if (t === 1) { st = JK.step(st, m1, a1); cap.push(st.cap); } else if (t === 2) { st = JK.step(st, m1, 4, true); cap.push(st.cap); } else if (t === 3) st = JK.swap(st, m1, m2);
+      else if (t === 4) { st = JK.step(st, m1, a1); cap.push(st.cap); if (m2 >= 0) { st = JK.step(st, m2, a2); cap.push(st.cap); } } else st = cl(st);
+      const h = st.hands[s]; h.splice(h.indexOf(id), 1); st.k++; st.last = { s, id, t, m1, m2, cap: cap.filter(x => x != null && x >= 0) }; delete st.cap; delete st.outM;
+      st.msg = t === 5 ? 'حرق ' + JR[jRank(id) - 1] : t === 0 ? 'طلّع كرة' : t === 3 ? 'بدّل' : t === 2 ? 'رجع 4 لورا' : '';
+      for (const tm of [0, 1]) if (JK.done(st, tm) && JK.done(st, tm + 2)) { st.win = tm; return st; }
+      let nx = s; for (let i = 1; i <= 4; i++) { const q = (s + i) % 4; if (st.hands[q].length) { nx = q; break; } } if (!st.hands.some(x => x.length)) JK.deal(st); else st.cur = nx; return st; },
+    val(st, tm) { let v = 0; for (let m = 0; m < 16; m++) { const p = st.mb[m], me = Math.floor(m / 4) % 2 === tm; let x = p < 0 ? 0 : p >= JT ? 120 + (p - JT) * 3 : 18 + p; if (me && p >= 0 && p < JT) { const ab = jAbs(m, p); for (let q = 0; q < 16; q++) { const pq = st.mb[q]; if (Math.floor(q / 4) % 2 === tm || pq < 0 || pq >= JT) continue; const d = ((ab - jAbs(q, pq)) % JT + JT) % JT; if (d >= 1 && d <= 13 && p > 0) { x -= 9; break; } } } v += me ? x : -x; } return v; },
+    ai(st, s, lv) { const A = JK.acts(st, s), tm = s % 2; if (A.length === 1) return A[0]; if (A[0][1] === 5) { const kv = id => ({ 1: 20, 13: 19, 11: 18, 7: 17, 5: 16, 4: 15 })[jRank(id)] || jRank(id); return A.reduce((b, a) => kv(a[0]) < kv(b[0]) ? a : b, A[0]); }
+      let bv = -1e9, bm = A[0]; A.forEach(a => { const s2 = JK.apply(st, a, s); let v = s2.win === tm ? 1e6 : JK.val(s2, tm); const r = jRank(a[0]); if ([1, 13, 11, 7].includes(r) && a[1] === 1) v -= 6; v += (lv === 2 ? 0 : (rng(st) - 0.5) * (lv ? 14 : 70)); if (v > bv) { bv = v; bm = a; } }); return bm; }
+  };
+
+  /* ---------- الحالة والواجهة ---------- */
+  const CGS = { sent: [], sel: null, m1: null, a1: null, wild: null, unoSay: false, timer: 0, q: [], seedT: 0, acked: false, pend: null };
+  const isAI = s => G.g === 'jk' ? (G.mode === 'ai' ? s !== 0 : s > 1) : (G.mode === 'ai' ? s !== 0 : false);
+  const mySeat = () => G.mode === 'ai' ? 0 : G.me;
+  const seed32 = () => (Math.floor(Math.random() * 65536) << 16 | Math.floor(Math.random() * 65536)) >>> 0;
+  function cgInit(seed) { G.st = G.g === 'jk' ? JK.init(seed) : UN.init(G.mode === 'ai' ? (G.unoN || 3) : 2, seed); G.n = 0; CGS.sel = CGS.m1 = CGS.a1 = CGS.wild = null; CGS.unoSay = false; CGS.pend = null; cgFlush(); draw(); cgNext(); }
+  function cgStart() { G.over = null; G.v = 'play'; G.think = false; G.rm = { me: false, op: false }; G.st = null; CGS.q = []; CGS.acked = false; clearInterval(CGS.seedT);
+    clearInterval(CGS.rsT); CGS.sent = []; CGS.lastRx = Date.now(); if (G.mode === 'p') CGS.rsT = setInterval(() => { if (G.v !== 'play' || G.over || G.mode !== 'p') { clearInterval(CGS.rsT); return; } const st = G.st; if (st && CGS.sent.length && Date.now() - CGS.lastRx > 3000) { CGS.sent.forEach(m => ask('gmMv', m)); CGS.lastRx = Date.now(); } }, 1000);   // 🔁 لو ضاعت حركتي بالطريق نرسلها مرة ثانية (المكرر ينتجاهل)
+    if (G.mode === 'ai') { cgInit(seed32()); return; }
+    if (G.me === 0) { const sd = seed32(); CGS.seed = sd; const send = () => ask('gmMv', { n: 0, mv: [9, sd >>> 16, sd & 65535] }); send(); CGS.seedT = setInterval(() => { if (CGS.acked || G.v !== 'play' || G.over) { clearInterval(CGS.seedT); return; } send(); }, 1500); cgInit(sd); }
+    else draw(); }
+  function cgSeed(mv) { if (G.st) return; ask('gmMv', { n: 0, mv: [8] }); cgInit(((mv[1] << 16) | mv[2]) >>> 0); }
+  const E2 = () => G.g === 'jk' ? JK : UN;
+  function cgAct(a, s) { const E = E2(); G.st = E.apply(G.st, a, s); G.n = G.st.k; CGS.sel = CGS.m1 = CGS.a1 = CGS.wild = null; if (s === mySeat()) CGS.unoSay = false;
+    if (G.st.win != null) { const w = G.g === 'jk' ? G.st.win === mySeat() % 2 : G.st.win === mySeat(); finish({ w: w ? G.me : 1 - G.me }); return; } draw(); cgFlush(); cgNext(); }
+  function mineCG(a) { if (G.mode === 'p') { const m = { n: G.st.k + 1, mv: a }; CGS.sent.push(m); if (CGS.sent.length > 30) CGS.sent.shift(); CGS.lastRx = Date.now(); ask('gmMv', m); } cgAct(a, mySeat()); }
+  function cgNext() { clearTimeout(CGS.timer); if (!G.st || G.over || G.v !== 'play') return; const s = G.st.cur; if (!isAI(s)) return; G.think = true; draw();
+    CGS.timer = setTimeout(() => { if (!G.st || G.over || G.v !== 'play' || G.st.cur !== s) return; const k = G.st.k, mv = E2().ai(G.st, s, G.mode === 'ai' ? G.lv : 1); G.think = false; if (G.st.k !== k || !mv) return; cgAct(mv, s); }, G.g === 'uno' ? 750 : 850); }
+  function cgFlush() { if (!G.st) return; let again = true, got = 0; while (again && G.st && G.st.win == null) { again = false; const i = CGS.q.findIndex(x => +x.n === G.st.k + 1); if (i < 0) break; const x = CGS.q.splice(i, 1)[0], s = G.st.cur; if (s === mySeat() || isAI(s)) { CGS.q.push(x); break; } if (!E2().legal(G.st, x.mv, s)) continue; G.st = E2().apply(G.st, x.mv, s); G.n = G.st.k; again = true; got = 1; if (G.st.win != null) { const w = G.g === 'jk' ? G.st.win === mySeat() % 2 : G.st.win === mySeat(); finish({ w: w ? G.me : 1 - G.me }); return; } }
+    if (got && G.mode === 'p') ask('gmMv', { n: 0, mv: [7, G.st.k] });   // ✅ وصلتني حركاتك لين k
+    if (G.st && G.v === 'play') { draw(); cgNext(); } }
+  function cgNet(d) { const mv = d.mv; if (mv === 'resign') { if (!G.over) { finish({ w: G.me }); toast('🏳️ خصمك استسلم'); } return; } if (!Array.isArray(mv)) return;
+    if (+d.n === 0) { if (mv[0] === 9 && mv.length === 3) { if (G.me === 1) { if (!G.st) cgSeed(mv); else ask('gmMv', { n: 0, mv: [8] }); } } else if (mv[0] === 8 && mv.length === 1) CGS.acked = true; else if (mv[0] === 7 && mv.length === 2) { CGS.sent = CGS.sent.filter(m => m.n > mv[1]); CGS.lastRx = Date.now(); } return; }   // n=0 رسايل تحكم (البذرة والتأكيد) — الحركات دايم n≥1
+    CGS.lastRx = Date.now(); CGS.sent = CGS.sent.filter(m => m.n > +d.n); if (G.st && +d.n <= G.st.k) return; if (!CGS.q.some(x => x.n === +d.n)) CGS.q.push({ n: +d.n, mv }); if (CGS.q.length > 60) CGS.q.shift(); cgFlush(); }
+
+  // 🎨 رسم
+  const cardU = (id, cls, extra) => { const c = UC[id], col = c.c < 4 ? UCOL[c.c] : '#111'; return '<button class="ucard ' + (cls || '') + '" ' + (extra || '') + ' style="--uc:' + col + '"><i>' + USYM(c.v) + '</i>' + (c.v >= 13 ? '<u></u>' : '') + '</button>'; };
+  const cardJ = (id, cls, extra) => { const r = jRank(id), s = Math.floor(id / 13), red = s === 1 || s === 2; return '<button class="jcard ' + (cls || '') + (red ? ' red' : '') + '" ' + (extra || '') + '><b>' + JR[r - 1] + '</b><i>' + JS[s] + '</i></button>'; };
+  function cgHead(sub) { const g = GM[G.g]; return '<div class="gmh"><button id="gmBk">➜</button><div style="flex:1"><b>' + g.ic + ' ' + g.nm + '</b><small>' + sub + '</small></div><button id="gmClose">✕</button></div>'; }
+  function cgWire() { document.getElementById('gmClose').onclick = close; document.getElementById('gmBk').onclick = () => { if (!G.over && G.mode === 'p') { if (!confirmQuit()) return; } clearTimeout(CGS.timer); leaveGame(); home(); };
+    const re = document.getElementById('gmRe'); if (re) re.onclick = rematch; const hm = document.getElementById('gmHm'); if (hm) hm.onclick = () => { clearTimeout(CGS.timer); leaveGame(); home(); };
+    const qt = document.getElementById('gmQt'); if (qt) qt.onclick = () => { if (G.mode === 'p') ask('gmMv', { n: 0, mv: 'resign' }); clearTimeout(CGS.timer); finish({ w: 1 - G.me }); };
+    W().querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; ask('gmSay', { e }); bubble('gmP0', e); }); }
+  const seatNm = s => s === mySeat() ? 'إنت' : G.mode === 'p' && !isAI(s) ? (G.opp || 'خصمك') : (G.g === 'jk' && (s + 2) % 4 === mySeat() ? '🤖 شريكك' : '🤖 ' + (G.g === 'jk' ? JNM[s] : ['', 'سالم', 'نورة', 'فهد'][((s - mySeat()) % 4 + 4) % 4] || 'ذكاء'));
+  function cgFoot(extra) { return (G.over ? '<div class="gmrow"><button class="gmbtn g" id="gmRe">' + (G.mode === 'p' ? (G.rm.op ? '🔁 خصمك يبي مرة ثانية — يلا' : G.rm.me ? '⏳ ننتظر خصمك…' : '🔁 مرة ثانية') : '🔁 مرة ثانية') + '</button><button class="gmbtn" id="gmHm">🎮 لعبة ثانية</button></div>' : '<div class="gmrow">' + (extra || '') + '<button class="gmbtn" id="gmQt">🏳️ أستسلم</button></div>')
+    + (G.mode === 'p' ? '<div class="gmemo">' + EMO.map(e => '<button data-e="' + e + '">' + e + '</button>').join('') + '</div>' : ''); }
+  function cgDraw() { if (G.g === 'uno') return unoDraw(); return jkDraw(); }
+
+  function unoDraw() { const st = G.st, me = mySeat();
+    if (!st) { W().innerHTML = cgHead('👤 ضد ' + esc(G.opp)) + '<div class="gmspin"></div><div class="gmnote">⏳ نوزّع الورق…</div>' + cgFoot(); cgWire(); return; }
+    const opp = []; for (let i = 1; i < st.n; i++) opp.push((me + i) % st.n);
+    const turn = st.cur === me && !G.over, A = turn ? UN.acts(st, me) : [], playable = new Set(A.filter(a => a[0] === 1).map(a => a[1])), top = UN.top(st);
+    let sl = G.over ? (G.over.w === G.me ? ['🏆 فزت! خلّصت ورقك', 'win'] : ['😅 ' + esc(seatNm(st.win)) + ' خلّص ورقه قبلك', 'lose']) : turn ? [st.drawn != null ? '👉 سحبت ورقة تنلعب — العبها أو عدّي' : '👉 دورك — طابق ' + UCN[st.col] + ' أو ' + USYM(UC[top].v), ''] : ['⏳ دور ' + esc(seatNm(st.cur)) + (G.think ? ' 🤔' : ''), ''];
+    let h = cgHead(G.mode === 'ai' ? '🤖 ضد ' + (st.n - 1) + ' ذكاء · ' + LV[G.lv] : '👤 ضد ' + esc(G.opp)) + '<div class="gmvs" id="gmP1">' + opp.map(s => '<div class="gmp' + (st.cur === s && !G.over ? ' turn' : '') + '"><b>' + esc(seatNm(s)) + '</b><small>🂠 ' + st.hands[s].length + (st.hands[s].length === 1 ? ' · أونو!' : '') + '</small></div>').join('') + '</div>';
+    h += '<div class="unot"><div class="unodir">' + (st.dir > 0 ? '⟳' : '⟲') + '</div><button class="ucard back" id="unoDraw"' + (turn && st.drawn == null ? '' : ' disabled') + '><i>🂠</i><small>اسحب</small></button>' + cardU(top, 'top') + '<div class="unocol" style="background:' + UCOL[st.col] + '">' + UCN[st.col] + '</div></div>';
+    h += '<div class="gmst ' + sl[1] + '">' + sl[0] + (st.msg && st.lastBy >= 0 ? '<small style="display:block;color:#9fb3e8;font-size:12px">' + esc(seatNm(st.lastBy)) + ': ' + esc(st.msg) + '</small>' : '') + '</div>';
+    if (CGS.wild != null) h += '<div class="gmnote">🌈 اختار اللون:</div><div class="gmrow">' + [0, 1, 2, 3].map(c => '<button class="gmbtn" data-wc="' + c + '" style="background:' + UCOL[c] + ';color:#fff;border:0">' + UCN[c] + '</button>').join('') + '</div>';
+    h += '<div class="unoh" id="gmP0">' + st.hands[me].map(id => cardU(id, (playable.has(id) ? 'ok' : turn ? 'no' : '') + (st.drawn === id ? ' drawn' : ''), 'data-c="' + id + '"')).join('') + '</div>';
+    const ex = (turn && st.hands[me].length === 2 ? '<button class="gmbtn' + (CGS.unoSay ? ' g' : '') + '" id="unoSay">📣 أونو!' + (CGS.unoSay ? ' ✓' : '') + '</button>' : '') + (turn && st.drawn != null ? '<button class="gmbtn" id="unoPass">⏭️ عدّي</button>' : '');
+    h += cgFoot(ex) + '<div class="gmrule">📜 طابق اللون أو الرقم/الرمز · ⊘ يتخطى اللي بعدك · ⇄ يعكس الدور · +2 يسحّبه 2 · 🌈 تختار اللون · 🌈+4 تختار اللون ويسحّبه 4 · لما يبقى معاك ورقتين اضغط «📣 أونو!» قبل ما تلعب وإلا تسحب 2.</div>';
+    W().innerHTML = h; cgWire();
+    const dr = document.getElementById('unoDraw'); if (dr) dr.onclick = () => { if (turn && st.drawn == null) mineCG([2]); };
+    const ps = document.getElementById('unoPass'); if (ps) ps.onclick = () => mineCG([3]);
+    const us = document.getElementById('unoSay'); if (us) us.onclick = () => { CGS.unoSay = !CGS.unoSay; draw(); };
+    W().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const id = +b.dataset.c; if (!playable.has(id)) { if (turn) toast('❌ ما تنلعب — طابق ' + UCN[st.col] + ' أو ' + USYM(UC[top].v)); return; } if (UC[id].v >= 13) { CGS.wild = id; draw(); return; } mineCG([1, id, UC[id].c, CGS.unoSay ? 1 : 0]); });
+    W().querySelectorAll('[data-wc]').forEach(b => b.onclick = () => { const id = CGS.wild; CGS.wild = null; mineCG([1, id, +b.dataset.wc, CGS.unoSay ? 1 : 0]); }); }
+
+  // 🎴 لوحة جكارو (SVG) — كرسيك تحت، شريكك فوق
+  function jkPos(V, abs) { const a = Math.PI / 2 - (((abs - V * 18) % JT + JT) % JT) / JT * Math.PI * 2; return [200 + Math.cos(a) * 150, 200 + Math.sin(a) * 150]; }
+  function jkXY(st, V, m) { const p = st.mb[m], o = Math.floor(m / 4), i = m % 4;
+    if (p < 0) { const [x, y] = jkPos(V, o * 18), dx = x - 200, dy = y - 200, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, tx = -uy, ty = ux, off = [[-1.1, 0], [1.1, 0], [-1.1, 1], [1.1, 1]][i]; return [x + ux * (30 + off[1] * 17) + tx * (off[0] * 11 + 22), y + uy * (30 + off[1] * 17) + ty * (off[0] * 11 + 22)]; }
+    if (p >= JT) { const [x, y] = jkPos(V, o * 18 - 0.5), dx = 200 - x, dy = 200 - y, L = Math.hypot(dx, dy); return [x + dx / L * (26 + (p - JT) * 19), y + dy / L * (26 + (p - JT) * 19)]; }
+    return jkPos(V, jAbs(m, p)); }
+  function jkDraw() { const st = G.st, me = mySeat(), V = me;
+    if (!st) { W().innerHTML = cgHead('👤 ضد ' + esc(G.opp)) + '<div class="gmspin"></div><div class="gmnote">⏳ نوزّع الورق…</div>' + cgFoot(); cgWire(); return; }
+    const turn = st.cur === me && !G.over && !G.think, A = turn ? JK.acts(st, me) : [], burn = A.length && A[0][1] === 5, C = CGS.sel, AC = C != null ? A.filter(a => a[0] === C) : [];
+    let selM = new Set(), tgt = new Set(), chips = [];
+    if (C != null && !burn) { if (CGS.m1 == null) { AC.forEach(a => { if (a[1] !== 0) selM.add(a[2]); }); if (AC.some(a => a[1] === 0)) chips.push(['out', '⬆️ طلّع كرة']); }
+      else { const M = AC.filter(a => a[2] === CGS.m1); if (M.some(a => a[1] === 3)) M.forEach(a => tgt.add(a[4]));
+        else if (M.some(a => a[1] === 4) && CGS.a1 == null) [...new Set(M.map(a => a[3]))].sort((a, b) => b - a).forEach(k => chips.push(['a' + k, k === 7 ? '+7 كاملة' : '+' + k + ' وبعدين ' + (7 - k) + ' لكرة ثانية']));
+        else if (M.some(a => a[1] === 4)) M.filter(a => a[3] === CGS.a1).forEach(a => tgt.add(a[4]));
+        else if (M.length > 1) M.forEach(a => chips.push(['k' + a[3], (a[1] === 2 ? '−' : '+') + a[3]])); } }
+    const tm = me % 2, rows = [0, 1, 2, 3].map(i => (me + i) % 4);
+    let svg = '<svg class="jkb" viewBox="-30 -30 460 460"><circle cx="200" cy="200" r="168" fill="#5a3a1f"/><circle cx="200" cy="200" r="162" fill="#7a4f2a"/><circle cx="200" cy="200" r="118" fill="#6b4423" stroke="#F2B705" stroke-opacity=".35"/>';
+    for (let i = 0; i < JT; i++) { const [x, y] = jkPos(V, i), o = i % 18 === 0 ? i / 18 : -1; svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (o >= 0 ? 7.5 : 5.2) + '" fill="' + (o >= 0 ? JCOL[o] : '#3a2413') + '" fill-opacity="' + (o >= 0 ? .55 : 1) + '" stroke="#21140a" stroke-width="1"/>'; }
+    for (let o = 0; o < 4; o++) for (let j = 0; j < 4; j++) { const [x, y] = jkXY({ mb: Object.assign(Array(16).fill(0), { [o * 4]: JT + j }) }, V, o * 4); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="' + JCOL[o] + '" fill-opacity=".28" stroke="' + JCOL[o] + '" stroke-width="1.2"/>'; }
+    const L = st.last || {}; for (let m = 0; m < 16; m++) { const [x, y] = jkXY(st, V, m), o = Math.floor(m / 4), can = selM.has(m) || tgt.has(m), hit = (L.cap || []).includes(m);
+      svg += '<g data-m="' + m + '" class="' + (can ? 'jsel' : '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (can ? 10 : 8) + '" fill="' + JCOL[o] + '" stroke="' + (can ? '#fff' : m === L.m1 || m === L.m2 ? '#fff' : '#1a1a1a') + '" stroke-width="' + (can ? 3 : 1.6) + '"/>' + (hit ? '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="middle">💥</text>' : '') + (can ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="15" fill="transparent"/>' : '') + '</g>'; }
+    const lc = L.id != null ? '\u2066' + JR[jRank(L.id) - 1] + JS[Math.floor(L.id / 13)] + '\u2069' : ''; svg += '<text x="200" y="186" text-anchor="middle" font-size="15" fill="#FFE08A" font-weight="800">' + (lc ? esc(seatNm(L.s)) + ': ' + lc : '🎴 جكارو') + '</text><text x="200" y="210" text-anchor="middle" font-size="12.5" fill="#fff">' + esc(st.msg || (lc ? '' : 'وصّل كراتك الأربع البيت')) + '</text><text x="200" y="232" text-anchor="middle" font-size="11" fill="#c9d4f5">' + (JK.done(st, me) ? 'خلّصت — تلعب بكرات شريكك' : '') + '</text></svg>';
+    let sl = G.over ? (G.over.w === G.me ? ['🏆 فزتوا! إنت وشريكك وصلتوا كلكم', 'win'] : ['😅 الفريق الثاني وصّل قبلكم', 'lose']) : turn ? [burn ? '🔥 ما عندك حركة — اختار ورقة تحرقها' : C == null ? '👉 دورك — اختار ورقة' : CGS.m1 == null ? '👉 اختار كرة (اللي تلمع)' : tgt.size ? '👉 اختار الكرة الثانية' : '👉 اختار', ''] : ['⏳ دور ' + esc(seatNm(st.cur)) + (G.think ? ' 🤔' : ''), ''];
+    let h = cgHead(G.mode === 'ai' ? '🤖 إنت وشريكك ضد 2 ذكاء · ' + LV[G.lv] : '👤 إنت + 🤖 شريكك ضد ' + esc(G.opp) + ' + 🤖') + '<div class="gmvs" id="gmP1">' + rows.slice(1).map(s => '<div class="gmp' + (st.cur === s && !G.over ? ' turn' : '') + '" style="border-color:' + (st.cur === s && !G.over ? '#F2B705' : JCOL[s] + '88') + '"><b style="color:' + JCOL[s] + '">● ' + esc(seatNm(s)) + '</b><small>' + (s % 2 === tm ? '🤝 فريقك' : '⚔️ خصم') + ' · 🂠 ' + st.hands[s].length + '</small></div>').join('') + '</div>';
+    h += '<div class="gmst ' + sl[1] + '">' + sl[0] + '</div><div class="gmbd jkw">' + svg + '</div>';
+    if (chips.length) h += '<div class="gmrow">' + chips.map(([k, t]) => '<button class="gmbtn g" data-ch="' + k + '">' + t + '</button>').join('') + '</div>';
+    h += '<div class="jkh" id="gmP0"><span style="color:' + JCOL[me] + '">● إنت</span>' + st.hands[me].map(id => { const ok = turn && A.some(a => a[0] === id); return cardJ(id, (C === id ? 'sel ' : '') + (turn ? (ok ? 'ok' : 'no') : ''), 'data-c="' + id + '"'); }).join('') + '</div>';
+    h += cgFoot(C != null && !G.over ? '<button class="gmbtn" id="jkX">✖ غيّر الورقة</button>' : '') + '<div class="gmrule">📜 A: طلّع كرة أو 1 أو 11 · K: طلّع أو 13 · Q: 12 · J: بدّل كرتك بأي كرة · 7: تقسمها على كرتين · 5: تحرك أي كرة 5 · 4: ورا 4 · الباقي قدّام بعدده · تنزل على كرة ← ترجع بيتها · الكرة على خانة طلعتها محمية · ما عندك حركة ← تحرق ورقة · خلّصت ← تلعب بكرات شريكك.</div>';
+    W().innerHTML = h; cgWire();
+    const jx = document.getElementById('jkX'); if (jx) jx.onclick = () => { CGS.sel = CGS.m1 = CGS.a1 = null; draw(); };
+    W().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!turn) return; const id = +b.dataset.c; if (burn) { if (CGS.sel === id) { mineCG([id, 5, -1, 0, -1, 0]); return; } CGS.sel = id; draw(); toast('🔥 اضغط الورقة مرة ثانية علشان تحرقها'); return; }
+      if (!A.some(a => a[0] === id)) { toast('❌ هالورقة ما لها حركة الحين'); return; } CGS.sel = CGS.sel === id ? null : id; CGS.m1 = CGS.a1 = null; const M = A.filter(a => a[0] === id); if (M.length === 1 && M[0][1] === 0) { mineCG(M[0]); return; } draw(); });
+    W().querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const k = b.dataset.ch;
+      if (k === 'out') { const a = AC.find(x => x[1] === 0); if (a) mineCG(a); return; }
+      if (k[0] === 'a') { const v = +k.slice(1); if (v === 7) { const a = AC.find(x => x[2] === CGS.m1 && x[1] === 4 && x[3] === 7); if (a) mineCG(a); return; } CGS.a1 = v; draw(); return; }
+      if (k[0] === 'k') { const v = +k.slice(1), a = AC.find(x => x[2] === CGS.m1 && x[3] === v); if (a) mineCG(a); } });
+    W().querySelectorAll('[data-m]').forEach(g => g.onclick = () => { if (!turn || C == null) return; const m = +g.getAttribute('data-m');
+      if (CGS.m1 == null && selM.has(m)) { const M = AC.filter(a => a[2] === m); if (M.length === 1) { mineCG(M[0]); return; } CGS.m1 = m; draw(); return; }
+      if (tgt.has(m)) { const a = AC.find(x => x[2] === CGS.m1 && x[4] === m && (CGS.a1 == null || x[3] === CGS.a1)); if (a) mineCG(a); return; }
+      if (selM.has(m) || (CGS.m1 != null && m !== CGS.m1)) { CGS.m1 = null; CGS.a1 = null; draw(); } }); }
+  { const st1 = document.createElement('style'); st1.textContent = `.unot{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}.unodir{font-size:26px;color:#FFE08A}
+.ucard{position:relative;width:58px;height:86px;border-radius:12px;border:3px solid #fff;background:var(--uc);color:#fff;font:900 26px Tj,system-ui;display:grid;place-items:center;flex:none;padding:0;box-shadow:0 4px 10px rgba(0,0,0,.35);cursor:pointer;overflow:hidden}
+.ucard i{direction:ltr;unicode-bidi:isolate;font-style:normal;display:grid;place-items:center;width:42px;height:58px;border-radius:50%/40%;background:rgba(255,255,255,.92);color:var(--uc);transform:rotate(-12deg);font-size:22px}
+.ucard u{position:absolute;inset:auto 4px 4px auto;width:16px;height:16px;border-radius:50%;background:conic-gradient(#e53935 0 25%,#f9b800 0 50%,#2e9e48 0 75%,#1e7be0 0)}
+.ucard.back{background:linear-gradient(135deg,#1b1b2e,#3a2a6a);--uc:#3a2a6a}.ucard.back i{background:#F2B705;color:#1a1300}.ucard.back small{position:absolute;bottom:3px;font:800 10px Tj;color:#FFE08A}.ucard:disabled{opacity:.55}
+.ucard.top{width:72px;height:106px}.ucard.top i{width:52px;height:72px;font-size:28px}.unocol{padding:6px 10px;border-radius:10px;font:800 13px Tj;color:#fff;border:2px solid #fff}
+.unoh,.jkh{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;padding:8px;border-radius:16px;background:rgba(0,0,0,.18);position:relative}
+.unoh .ucard.ok{transform:translateY(-6px);box-shadow:0 0 0 3px #F2B705,0 8px 16px rgba(0,0,0,.45)}.unoh .ucard.no{opacity:.55}.unoh .ucard.drawn{outline:3px dashed #7fe0a8;outline-offset:2px}
+.jkw{width:min(94vw,440px)}.jkb{width:100%;height:auto;display:block}.jkb g{cursor:pointer}.jkb g.jsel circle:first-child{animation:jkp 1s ease-in-out infinite}@keyframes jkp{50%{stroke:#F2B705;stroke-width:4}}
+.jkh span{width:100%;text-align:center;font-size:12px;font-weight:800}.jcard{width:50px;height:72px;border-radius:9px;border:2px solid #ddd;background:#fffef8;color:#111;font:900 18px Tj,system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.jcard i{font-style:normal;font-size:20px}.jcard.red{color:#d11a2a}.jcard.ok{border-color:#F2B705;transform:translateY(-5px)}.jcard.no{opacity:.5}.jcard.sel{background:#fff3c4;box-shadow:0 0 0 3px #F2B705,0 8px 14px rgba(0,0,0,.4);transform:translateY(-9px)}`; document.head.appendChild(st1); }
+
+  window.GRG = { open, net, close, join, _G: G, _E: ENG, _JK: JK, _UN: UN };
 })();
