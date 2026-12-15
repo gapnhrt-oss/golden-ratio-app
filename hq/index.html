@@ -2619,7 +2619,7 @@ function brainStep(dt){ const on=ext>0.2||(WK&&!WK.in); skyBrain.visible=on; sky
   const sh=on&&HQBOSS&&!!BRN.d; brHalo.visible=sh; brGoal.visible=sh; BRS.forEach((sp,i)=>{ sp.visible=sh; if(!sh) return; const a=T*0.22+i*Math.PI/3; sp.position.set(Math.sin(a)*19,BRY-1+Math.sin(T*0.9+i)*0.8,BRZ+Math.cos(a)*19); });
   if(sh){ brHalo.position.set(0,BRY-1.5,BRZ); brHalo.rotation.z+=dt*0.3; brHalo.material.opacity=0.55+Math.sin(T*2)*0.2; brGoal.position.set(0,BRY-10.5,BRZ); } }
 //--- 🎮 v16.39 صالة ألعاب برج الكويت (games.js تنحمّل أول ما تفتحها)
-let gmLoad=null; function gmOpen(g){ closeCard(); closeSheets(); if(window.GRG){ GRG.open(g); return; } if(gmLoad) return; toast('🎮 تنفتح الصالة…'); gmLoad=document.createElement('script'); gmLoad.src='games.js?v=1639'; gmLoad.onload=()=>{ try{ GRG.open(g); }catch(_){} }; gmLoad.onerror=()=>{ gmLoad=null; toast('⚠️ ما انفتحت — جرّب مرة ثانية'); }; document.head.appendChild(gmLoad); }
+let gmLoad=null; function gmOpen(g){ closeCard(); closeSheets(); if(window.GRG){ GRG.open(g); return; } if(gmLoad) return; toast('🎮 تنفتح الصالة…'); gmLoad=document.createElement('script'); gmLoad.src='games.js?v=1687'; gmLoad.onload=()=>{ try{ GRG.open(g); }catch(_){} }; gmLoad.onerror=()=>{ gmLoad=null; toast('⚠️ ما انفتحت — جرّب مرة ثانية'); }; document.head.appendChild(gmLoad); }
 window.__hqToast=t=>toast(t);
 const brAsk=(t,x)=>{ if(window.parent===window) return false; try{ window.parent.postMessage(Object.assign({t},x||{}),location.origin); return true; }catch(_){ return false; } };
 setInterval(()=>{ if(HQBOSS&&!document.hidden) brAsk('brainGet'); },60000);

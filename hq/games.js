@@ -377,7 +377,7 @@
     const re = document.getElementById('gmRe'); if (re) re.onclick = rematch; const hm = document.getElementById('gmHm'); if (hm) hm.onclick = () => { clearTimeout(CGS.timer); leaveGame(); home(); };
     const qt = document.getElementById('gmQt'); if (qt) qt.onclick = () => { if (G.mode === 'p') ask('gmMv', { n: 0, mv: 'resign' }); clearTimeout(CGS.timer); finish({ w: 1 - G.me }); };
     W().querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; ask('gmSay', { e }); bubble('gmP0', e); }); }
-  const seatNm = s => s === mySeat() ? 'إنت' : G.mode === 'p' && !isAI(s) ? (G.opp || 'خصمك') : (TEAMG(G.g) && (s + 2) % 4 === mySeat() ? (G.g === 'wolf' ? '🤖 زميلك' : '🤖 شريكك') : '🤖 ' + (TEAMG(G.g) ? JNM[s] : ['', 'سالم', 'نورة', 'فهد'][((s - mySeat()) % 4 + 4) % 4] || 'ذكاء'));
+  const seatNm = s => s === mySeat() ? 'إنت' : G.mode === 'p' && !isAI(s) ? (G.opp || 'خصمك') : (TEAMG(G.g) && (s + 2) % 4 === mySeat() ? (G.g === 'wolf' ? '🤖 زميلك' : '🤖 شريكك') : '🤖 ' + (TEAMG(G.g) ? (G.g === 'wolf' ? WNM : JNM)[s] : ['', 'سالم', 'نورة', 'فهد'][((s - mySeat()) % 4 + 4) % 4] || 'ذكاء'));
   function cgFoot(extra) { return (G.over ? '<div class="gmrow"><button class="gmbtn g" id="gmRe">' + (G.mode === 'p' ? (G.rm.op ? '🔁 خصمك يبي مرة ثانية — يلا' : G.rm.me ? '⏳ ننتظر خصمك…' : '🔁 مرة ثانية') : '🔁 مرة ثانية') + '</button><button class="gmbtn" id="gmHm">🎮 لعبة ثانية</button></div>' : '<div class="gmrow">' + (extra || '') + '<button class="gmbtn" id="gmQt">🏳️ أستسلم</button></div>')
     + (G.mode === 'p' ? '<div class="gmemo">' + EMO.map(e => '<button data-e="' + e + '">' + e + '</button>').join('') + '</div>' : ''); }
   function cgDraw() { if (G.g === 'uno') return unoDraw(); if (G.g === 'wolf') return wolfDraw(); return jkDraw(); }
@@ -402,10 +402,13 @@
     W().querySelectorAll('[data-wc]').forEach(b => b.onclick = () => { const id = CGS.wild; CGS.wild = null; mineCG([1, id, +b.dataset.wc, CGS.unoSay ? 1 : 0]); }); }
 
   // 🎴 لوحة جكارو (SVG) — كرسيك تحت، شريكك فوق
-  function jkPos(V, abs) { const a = Math.PI / 2 - (((abs - V * 18) % JT + JT) % JT) / JT * Math.PI * 2; return [200 + Math.cos(a) * 150, 200 + Math.sin(a) * 150]; }
-  function jkXY(st, V, m) { const p = st.mb[m], o = Math.floor(m / 4), i = m % 4;
-    if (p < 0) { const [x, y] = jkPos(V, o * 18), dx = x - 200, dy = y - 200, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, tx = -uy, ty = ux, off = [[-1.1, 0], [1.1, 0], [-1.1, 1], [1.1, 1]][i]; return [x + ux * (30 + off[1] * 17) + tx * (off[0] * 11 + 22), y + uy * (30 + off[1] * 17) + ty * (off[0] * 11 + 22)]; }
-    if (p >= JT) { const [x, y] = jkPos(V, o * 18 - 0.5), dx = 200 - x, dy = 200 - y, L = Math.hypot(dx, dy); return [x + dx / L * (26 + (p - JT) * 19), y + dy / L * (26 + (p - JT) * 19)]; }
+  //🎴 v16.87 (جاسم 20:27 «رتبهم بشكل اجمل وارتب» + صورة لوحة جاكارو الحقيقية): لوحة خشب ✚ — كل ربع: رأس ذراعك ← طرف الذراع ← الزاوية ← الذراع اللي بعده · البيت داخل ذراعك · كراتك برا جنب الرأس
+  const JQ = [[0, 10.3]].concat(Array.from({ length: 8 }, (_, i) => [-1.5, 9.5 - i]), [[-1.5, 1.5]], Array.from({ length: 8 }, (_, i) => [-2.5 - i, 1.5]));
+  const jRot = (pt, q) => { let x = pt[0], y = pt[1]; for (let i = 0; i < q; i++) { const t = x; x = -y; y = t; } return [x, y]; }, jPx = pt => [220 + pt[0] * 19, 220 + pt[1] * 19];
+  function jkPos(V, abs) { const r = ((abs - V * 18) % JT + JT) % JT; return jPx(jRot(JQ[r % 18], Math.floor(r / 18))); }
+  function jkXY(st, V, m) { const p = st.mb[m], o = Math.floor(m / 4), i = m % 4, q = ((o - V) % 4 + 4) % 4;
+    if (p < 0) return jPx(jRot([[3.6, 8.1], [5, 8.1], [3.6, 9.5], [5, 9.5]][i], q));
+    if (p >= JT) return jPx(jRot([0, 9 - (p - JT)], q));
     return jkPos(V, jAbs(m, p)); }
   function jkDraw() { const st = G.st, me = mySeat(), V = me;
     if (!st) { W().innerHTML = cgHead('👤 ضد ' + esc(G.opp)) + '<div class="gmspin"></div><div class="gmnote">⏳ نوزّع الورق…</div>' + cgFoot(); cgWire(); return; }
@@ -417,15 +420,21 @@
         else if (M.some(a => a[1] === 4)) M.filter(a => a[3] === CGS.a1).forEach(a => tgt.add(a[4]));
         else if (M.length > 1) M.forEach(a => chips.push(['k' + a[3], (a[1] === 2 ? '−' : '+') + a[3]])); } }
     const tm = me % 2, rows = [0, 1, 2, 3].map(i => (me + i) % 4);
-    let svg = '<svg class="jkb" viewBox="-30 -30 460 460"><circle cx="200" cy="200" r="168" fill="#5a3a1f"/><circle cx="200" cy="200" r="162" fill="#7a4f2a"/><circle cx="200" cy="200" r="118" fill="#6b4423" stroke="#F2B705" stroke-opacity=".35"/>';
-    for (let i = 0; i < JT; i++) { const [x, y] = jkPos(V, i), o = i % 18 === 0 ? i / 18 : -1; svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (o >= 0 ? 7.5 : 5.2) + '" fill="' + (o >= 0 ? JCOL[o] : '#3a2413') + '" fill-opacity="' + (o >= 0 ? .55 : 1) + '" stroke="#21140a" stroke-width="1"/>'; }
-    for (let o = 0; o < 4; o++) for (let j = 0; j < 4; j++) { const [x, y] = jkXY({ mb: Object.assign(Array(16).fill(0), { [o * 4]: JT + j }) }, V, o * 4); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="' + JCOL[o] + '" fill-opacity=".28" stroke="' + JCOL[o] + '" stroke-width="1.2"/>'; }
+    const PLUS = [[-2.6, -11.3], [2.6, -11.3], [2.6, -2.6], [11.3, -2.6], [11.3, 2.6], [2.6, 2.6], [2.6, 11.3], [-2.6, 11.3], [-2.6, 2.6], [-11.3, 2.6], [-11.3, -2.6], [-2.6, -2.6]].map(jPx).map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ');
+    let svg = '<svg class="jkb" viewBox="0 0 440 440"><defs><linearGradient id="jkw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b4526"/><stop offset=".5" stop-color="#4a2e17"/><stop offset="1" stop-color="#2e1b0c"/></linearGradient><radialGradient id="jkh"><stop offset="0" stop-color="#0d0804"/><stop offset="1" stop-color="#3a2614"/></radialGradient></defs>'
+      + '<polygon points="' + PLUS + '" fill="url(#jkw)" stroke="#2a180a" stroke-width="22" stroke-linejoin="round"/><polygon points="' + PLUS + '" fill="url(#jkw)" stroke="#F2B705" stroke-opacity=".45" stroke-width="1.5" stroke-linejoin="round"/>';
+    for (let o = 0; o < 4; o++) { const q = ((o - V) % 4 + 4) % 4, c = jPx(jRot([4.3, 8.8], q)); svg += '<rect x="' + (c[0] - 27).toFixed(1) + '" y="' + (c[1] - 27).toFixed(1) + '" width="54" height="54" rx="14" fill="url(#jkw)" stroke="' + JCOL[o] + '" stroke-width="2"/>';
+      for (let j = 0; j < 4; j++) { const b = jkXY({ mb: Array(16).fill(-1) }, V, o * 4 + j); svg += '<circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="7.5" fill="url(#jkh)" stroke="' + JCOL[o] + '" stroke-opacity=".55"/>'; }
+      for (let j = 0; j < 4; j++) { const h2 = jPx(jRot([0, 9 - j], q)); svg += '<circle cx="' + h2[0].toFixed(1) + '" cy="' + h2[1].toFixed(1) + '" r="7" fill="' + JCOL[o] + '" fill-opacity=".22" stroke="' + JCOL[o] + '" stroke-width="1.4"/><text x="' + h2[0].toFixed(1) + '" y="' + (h2[1] + 3).toFixed(1) + '" font-size="7.5" text-anchor="middle" fill="' + JCOL[o] + '" font-weight="800">' + (j + 1) + '</text>'; } }
+    for (let i = 0; i < JT; i++) { const [x, y] = jkPos(V, i), o = i % 18 === 0 ? i / 18 : -1; svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (o >= 0 ? 8.5 : 6.6) + '" fill="url(#jkh)" stroke="' + (o >= 0 ? JCOL[o] : '#c9a46a') + '" stroke-width="' + (o >= 0 ? 2.6 : 1) + '" stroke-opacity="' + (o >= 0 ? 1 : .55) + '"/>'; }
+    svg += '<circle cx="220" cy="220" r="23" fill="#1d120a" stroke="#F2B705" stroke-width="1.5"/><text x="220" y="228" text-anchor="middle" font-size="22">🂠</text>';
     const L = st.last || {}; for (let m = 0; m < 16; m++) { const [x, y] = jkXY(st, V, m), o = Math.floor(m / 4), can = selM.has(m) || tgt.has(m), hit = (L.cap || []).includes(m);
       svg += '<g data-m="' + m + '" class="' + (can ? 'jsel' : '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (can ? 10 : 8) + '" fill="' + JCOL[o] + '" stroke="' + (can ? '#fff' : m === L.m1 || m === L.m2 ? '#fff' : '#1a1a1a') + '" stroke-width="' + (can ? 3 : 1.6) + '"/>' + (hit ? '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="middle">💥</text>' : '') + (can ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="15" fill="transparent"/>' : '') + '</g>'; }
-    const lc = L.id != null ? '\u2066' + JR[jRank(L.id) - 1] + JS[Math.floor(L.id / 13)] + '\u2069' : ''; svg += '<text x="200" y="186" text-anchor="middle" font-size="15" fill="#FFE08A" font-weight="800">' + (lc ? esc(seatNm(L.s)) + ': ' + lc : '🎴 جكارو') + '</text><text x="200" y="210" text-anchor="middle" font-size="12.5" fill="#fff">' + esc(st.msg || (lc ? '' : 'وصّل كراتك الأربع البيت')) + '</text><text x="200" y="232" text-anchor="middle" font-size="11" fill="#c9d4f5">' + (JK.done(st, me) ? 'خلّصت — تلعب بكرات شريكك' : '') + '</text></svg>';
+    const lc = L.id != null ? '\u2066' + JR[jRank(L.id) - 1] + JS[Math.floor(L.id / 13)] + '\u2069' : ''; svg += '</svg>';
+    const lastL = (lc ? esc(seatNm(L.s)) + ' لعب ' + lc + (st.msg ? ' · ' + esc(st.msg) : '') : 'وصّل كراتك الأربع البيت قبلهم') + (JK.done(st, me) ? ' · خلّصت — تلعب بكرات شريكك' : '');
     let sl = G.over ? (G.over.w === G.me ? ['🏆 فزتوا! إنت وشريكك وصلتوا كلكم', 'win'] : ['😅 الفريق الثاني وصّل قبلكم', 'lose']) : turn ? [burn ? '🔥 ما عندك حركة — اختار ورقة تحرقها' : C == null ? '👉 دورك — اختار ورقة' : CGS.m1 == null ? '👉 اختار كرة (اللي تلمع)' : tgt.size ? '👉 اختار الكرة الثانية' : '👉 اختار', ''] : ['⏳ دور ' + esc(seatNm(st.cur)) + (G.think ? ' 🤔' : ''), ''];
     let h = cgHead(G.mode === 'ai' ? '🤖 إنت وشريكك ضد 2 ذكاء · ' + LV[G.lv] : '👤 إنت + 🤖 شريكك ضد ' + esc(G.opp) + ' + 🤖') + '<div class="gmvs" id="gmP1">' + rows.slice(1).map(s => '<div class="gmp' + (st.cur === s && !G.over ? ' turn' : '') + '" style="border-color:' + (st.cur === s && !G.over ? '#F2B705' : JCOL[s] + '88') + '"><b style="color:' + JCOL[s] + '">● ' + esc(seatNm(s)) + '</b><small>' + (s % 2 === tm ? '🤝 فريقك' : '⚔️ خصم') + ' · 🂠 ' + st.hands[s].length + '</small></div>').join('') + '</div>';
-    h += '<div class="gmst ' + sl[1] + '">' + sl[0] + '</div><div class="gmbd jkw">' + svg + '</div>';
+    h += '<div class="gmst ' + sl[1] + '">' + sl[0] + '<small style="display:block;color:#c9b38a;font-size:12px">🎴 ' + lastL + '</small></div><div class="gmbd jkw">' + svg + '</div>';
     if (chips.length) h += '<div class="gmrow">' + chips.map(([k, t]) => '<button class="gmbtn g" data-ch="' + k + '">' + t + '</button>').join('') + '</div>';
     h += '<div class="jkh" id="gmP0"><span style="color:' + JCOL[me] + '">● إنت</span>' + st.hands[me].map(id => { const ok = turn && A.some(a => a[0] === id); return cardJ(id, (C === id ? 'sel ' : '') + (turn ? (ok ? 'ok' : 'no') : ''), 'data-c="' + id + '"'); }).join('') + '</div>';
     h += cgFoot(C != null && !G.over ? '<button class="gmbtn" id="jkX">✖ غيّر الورقة</button>' : '') + '<div class="gmrule">📜 A: طلّع كرة أو 1 أو 11 · K: طلّع أو 13 · Q: 12 · J: بدّل كرتك بأي كرة · 7: تقسمها على كرتين · 5: تحرك أي كرة 5 · 4: ورا 4 · الباقي قدّام بعدده · تنزل على كرة ← ترجع بيتها · الكرة على خانة طلعتها محمية · ما عندك حركة ← تحرق ورقة · خلّصت ← تلعب بكرات شريكك.</div>';
@@ -449,7 +458,7 @@
 .ucard.top{width:72px;height:106px}.ucard.top i{width:52px;height:72px;font-size:28px}.unocol{padding:6px 10px;border-radius:10px;font:800 13px Tj;color:#fff;border:2px solid #fff}
 .unoh,.jkh{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;padding:8px;border-radius:16px;background:rgba(0,0,0,.18);position:relative}
 .unoh .ucard.ok{transform:translateY(-6px);box-shadow:0 0 0 3px #F2B705,0 8px 16px rgba(0,0,0,.45)}.unoh .ucard.no{opacity:.55}.unoh .ucard.drawn{outline:3px dashed #7fe0a8;outline-offset:2px}
-.jkw{width:min(94vw,440px)}.jkb{width:100%;height:auto;display:block}.jkb g{cursor:pointer}.jkb g.jsel circle:first-child{animation:jkp 1s ease-in-out infinite}@keyframes jkp{50%{stroke:#F2B705;stroke-width:4}}
+.jkw{width:min(94vw,460px)}.jkb.wfb{filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}.jkb{width:100%;height:auto;display:block}.jkb g{cursor:pointer}.jkb g.jsel circle:first-child{animation:jkp 1s ease-in-out infinite}@keyframes jkp{50%{stroke:#F2B705;stroke-width:4}}
 .jkh span{width:100%;text-align:center;font-size:12px;font-weight:800}.jcard{width:50px;height:72px;border-radius:9px;border:2px solid #ddd;background:#fffef8;color:#111;font:900 18px Tj,system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .jcard i{font-style:normal;font-size:20px}.jcard.red{color:#d11a2a}.jcard.ok{border-color:#F2B705;transform:translateY(-5px)}.jcard.no{opacity:.5}.jcard.sel{background:#fff3c4;box-shadow:0 0 0 3px #F2B705,0 8px 14px rgba(0,0,0,.4);transform:translateY(-9px)}`; document.head.appendChild(st1); }
 
@@ -457,21 +466,21 @@
      4 لاعبين فريقين (زميلك قبالك) · كل واحد 4 دبابيس بالسجن · زهرين: كل زهر لدبوس (تقسمهم أو على نفس الدبوس)
      🔓 الخروج من السجن: 6 · 🎲 دبل ← ترمي مرة ثانية · 3 دبلات ورا بعض ← تنحرق الدورة · 🍖 الأكل: تنزل بالضبط على خصم ← يرجع السجن + رمية زيادة (مو إجباري · ما تاكل زميلك)
      🛡️ الأمان: خانة الطلعة + ⭐ بكل ربع · 🏁 النهاية بالضبط · خلّصت ← تلعب بدبابيس زميلك · 🃏 نسخة الكروت: خانة 5 بكل ربع محطة كروت */
-  const WT = 52, WFIN = 56, WCOL = ['#F2B705', '#e53935', '#2e9e48', '#1e7be0'], WNM = ['أصفر', 'أحمر', 'أخضر', 'أزرق'];
+  const WT = 80, WTR = 70, WFIN = 80, WCOL = ['#F2B705', '#e53935', '#1e7be0', '#2e9e48'], WNM = ['أصفر', 'أحمر', 'أزرق', 'أخضر'];   /* 🐺 v16.87 (صورة اللوحة الأصلية): المسار 80 خانة — كل ضلع: أمان · ١–٩ · أمان · ١–٩ · أمان · تطلع على زاويتك وتدخل عمودك (٩ خانات) من نص الضلع اللي وراك */
   const WCARD = [['fwd', '⏩ تقدّم 3'], ['back', '⏪ ارجع 3'], ['again', '🎲 ارمِ مرة ثانية'], ['skip', '⛔ تفوت دورك القادم'], ['free', '🔓 طلّع دبوس من السجن ببلاش'], ['gift', '🎁 دبوس من الفريق الثاني يتقدم 3']];
   GM.wolf = { ic: '🐺', nm: 'انحش يالذيب', d: '4 لاعبين فريقين · زهرين · طلّع دبابيسك من السجن ووصلها النهاية قبلهم', s: ['🟡', '🔴'] };
   CG.wolf = 1;
-  const wAbs = (m, p) => (Math.floor(m / 4) * 13 + p) % WT, wSafe = a => a % 13 === 0 || a % 13 === 8, wStation = a => a % 13 === 5;
+  const wAbs = (m, p) => (Math.floor(m / 4) * 20 + p) % WT, wSafe = a => a % 10 === 0, wStation = a => a % 10 === 5;
   const WF = {
     init(seed, cards) { return { g: 'wolf', rs: seed >>> 0, mb: Array(16).fill(-1), cur: 0, k: 0, dice: null, used: [], dbl: 0, ph: 'roll', win: null, msg: '', last: null, cards: !!cards, skip: [0, 0, 0, 0], bonus: 0 }; },
     done: (st, o) => [0, 1, 2, 3].every(i => st.mb[o * 4 + i] === WFIN),
     ctl(st, s) { return WF.done(st, s) ? (s + 2) % 4 : s; },
-    occ(st, abs, not) { const r = []; for (let m = 0; m < 16; m++) { const p = st.mb[m]; if (m !== not && p >= 0 && p < WT && wAbs(m, p) === abs) r.push(m); } return r; },
+    occ(st, abs, not) { const r = []; for (let m = 0; m < 16; m++) { const p = st.mb[m]; if (m !== not && p >= 0 && p <= WTR && wAbs(m, p) === abs) r.push(m); } return r; },
     // تحرك دبوس m بقيمة v ← {st, cap} أو null
     mv(st, m, v) { const p = st.mb[m], o = Math.floor(m / 4); if (p === WFIN) return null;
-      if (p < 0) { if (v !== 6) return null; const ab = o * 13, oc = WF.occ(st, ab, m); if (oc.some(x => Math.floor(x / 4) === o)) return null; const s2 = cl(st); s2.mb[m] = 0; return { st: s2, cap: [] }; }
-      const np = p + v; if (np > WFIN) return null; if (np > 50 && np < WFIN && [0, 1, 2, 3].some(i => o * 4 + i !== m && st.mb[o * 4 + i] === np)) return null;
-      const s2 = cl(st); let cap = []; if (np <= 50) { const ab = wAbs(m, np), oc = WF.occ(st, ab, m); if (oc.some(x => Math.floor(x / 4) === o || Math.floor(x / 4) === (o + 2) % 4)) { if (!wSafe(ab)) return null; }
+      if (p < 0) { if (v !== 6) return null; const ab = o * 20, oc = WF.occ(st, ab, m); if (oc.some(x => Math.floor(x / 4) === o)) return null; const s2 = cl(st); s2.mb[m] = 0; return { st: s2, cap: [] }; }
+      const np = p + v; if (np > WFIN) return null; if (np > WTR && np < WFIN && [0, 1, 2, 3].some(i => o * 4 + i !== m && st.mb[o * 4 + i] === np)) return null;
+      const s2 = cl(st); let cap = []; if (np <= WTR) { const ab = wAbs(m, np), oc = WF.occ(st, ab, m); if (oc.some(x => Math.floor(x / 4) === o || Math.floor(x / 4) === (o + 2) % 4)) { if (!wSafe(ab)) return null; }
         if (!wSafe(ab)) oc.forEach(x => { if (Math.floor(x / 4) % 2 !== o % 2) { s2.mb[x] = -1; cap.push(x); } }); }
       s2.mb[m] = np; return { st: s2, cap }; },
     acts(st, s) { if (st.win != null || st.cur !== s) return []; if (st.ph === 'roll') return [[1]]; const o = WF.ctl(st, s), A = [];
@@ -481,7 +490,7 @@
     after(st, s) { for (const tm of [0, 1]) if (WF.done(st, tm) && WF.done(st, tm + 2)) { st.win = tm; return; } if (st.ph === 'move' && !WF.acts(st, s).length) { const dbl = st.dice && st.dice[0] === st.dice[1]; if (dbl && st.dbl < 3) { st.dice = null; st.used = []; st.ph = 'roll'; return; } WF.endTurn(st); } },
     card(st, m, s) { const c = WCARD[Math.floor(rng(st) * WCARD.length)], o = Math.floor(m / 4); st.msg += (st.msg ? ' · ' : '') + '🃏 ' + c[1];
       if (c[0] === 'fwd') { const r = WF.mv(st, m, 3); if (r) { Object.assign(st, { mb: r.st.mb }); r.cap.forEach(x => st.mb[x] = -1); } }
-      else if (c[0] === 'back') { const p = st.mb[m]; if (p >= 3 && p <= 50) { const np = p - 3, ab = wAbs(m, np), oc = WF.occ(st, ab, m); if (!oc.some(x => Math.floor(x / 4) % 2 === o % 2) || wSafe(ab)) { if (!wSafe(ab)) oc.forEach(x => st.mb[x] = -1); st.mb[m] = np; } } }
+      else if (c[0] === 'back') { const p = st.mb[m]; if (p >= 3 && p <= WTR) { const np = p - 3, ab = wAbs(m, np), oc = WF.occ(st, ab, m); if (!oc.some(x => Math.floor(x / 4) % 2 === o % 2) || wSafe(ab)) { if (!wSafe(ab)) oc.forEach(x => st.mb[x] = -1); st.mb[m] = np; } } }
       else if (c[0] === 'again') st.bonus++;
       else if (c[0] === 'skip') st.skip[s] = 1;
       else if (c[0] === 'free') { const q = [0, 1, 2, 3].map(i => o * 4 + i).find(x => st.mb[x] === -1); if (q != null) { const r = WF.mv(st, q, 6); if (r) st.mb = r.st.mb; } }
@@ -491,17 +500,21 @@
       const v = st.dice[a[1]], r = WF.mv(st, a[2], v); st.mb = r.st.mb; st.used[a[1]] = true; st.last.cap = r.cap; st.msg = '';
       if (r.cap.length) { st.bonus++; st.msg = '🐺 أكل! ورجع دبوس للسجن — رمية زيادة'; }
       if (st.mb[a[2]] === WFIN) st.msg = '🏁 دبوس وصل النهاية';
-      if (st.cards && st.mb[a[2]] >= 0 && st.mb[a[2]] <= 50 && wStation(wAbs(a[2], st.mb[a[2]]))) WF.card(st, a[2], s);
+      if (st.cards && st.mb[a[2]] >= 0 && st.mb[a[2]] <= WTR && wStation(wAbs(a[2], st.mb[a[2]]))) WF.card(st, a[2], s);
       WF.after(st, s); return st; },
-    val(st, tm) { let v = 0; for (let m = 0; m < 16; m++) { const p = st.mb[m], me = Math.floor(m / 4) % 2 === tm; let x = p < 0 ? 0 : p === WFIN ? 150 : p > 50 ? 120 + (p - 51) * 4 : 20 + p; if (p >= 0 && p <= 50) { const ab = wAbs(m, p); if (!wSafe(ab)) for (let q = 0; q < 16; q++) { const pq = st.mb[q]; if (Math.floor(q / 4) % 2 === Math.floor(m / 4) % 2 || pq < 0 || pq > 50) continue; const d = ((ab - wAbs(q, pq)) % WT + WT) % WT; if (d >= 1 && d <= 12) { x -= 10; break; } } } v += me ? x : -x; } return v; },
+    val(st, tm) { let v = 0; for (let m = 0; m < 16; m++) { const p = st.mb[m], me = Math.floor(m / 4) % 2 === tm; let x = p < 0 ? 0 : p === WFIN ? 170 : p > WTR ? 120 + (p - WTR) * 4 : 20 + p; if (p >= 0 && p <= WTR) { const ab = wAbs(m, p); if (!wSafe(ab)) for (let q = 0; q < 16; q++) { const pq = st.mb[q]; if (Math.floor(q / 4) % 2 === Math.floor(m / 4) % 2 || pq < 0 || pq > WTR) continue; const d = ((ab - wAbs(q, pq)) % WT + WT) % WT; if (d >= 1 && d <= 12) { x -= 10; break; } } } v += me ? x : -x; } return v; },
     ai(st, s, lv) { const A = WF.acts(st, s); if (A.length <= 1) return A[0]; const tm = s % 2; let bv = -1e9, bm = A[0]; A.forEach(a => { const s2 = WF.apply(st, a, s); let v = s2.win === tm ? 1e6 : WF.val(s2, tm); v += (lv === 2 ? 0 : (rng(st) - 0.5) * (lv ? 12 : 60)); if (v > bv) { bv = v; bm = a; } }); return bm; }
   };
   // 🎨 اللوحة: دايرة 52 خانة + ممر النهاية 5 خانات + السجن برا
-  function wPos(V, abs) { const a = Math.PI / 2 - (((abs - V * 13) % WT + WT) % WT) / WT * Math.PI * 2; return [200 + Math.cos(a) * 150, 200 + Math.sin(a) * 150]; }
+  const WC = 400 / 21, WA = 20 + WC / 2, WB = 420 - WC / 2, WCEN = [220, 220];
+  function wPos(V, abs) { const r = ((abs - V * 20) % WT + WT) % WT; if (r <= 20) return [WB, WB - r * WC]; if (r <= 40) return [WB - (r - 20) * WC, WA]; if (r <= 60) return [WA, WA + (r - 40) * WC]; return [WA + (r - 60) * WC, WB]; }
+  const wIn = (P, d) => { const dx = WCEN[0] - P[0], dy = WCEN[1] - P[1], L = Math.hypot(dx, dy) || 1; return [P[0] + dx / L * d, P[1] + dy / L * d]; };
+  const wHome = (V, o, j) => wIn(wPos(V, o * 20 + WTR), j * WC);   // خانة j (1–9) بعمود اللاعب o
+  const wJail = (V, o) => wIn(wPos(V, o * 20), 78);
   function wXY(st, V, m) { const p = st.mb[m], o = Math.floor(m / 4), i = m % 4;
-    if (p < 0) { const [x, y] = wPos(V, o * 13), dx = x - 200, dy = y - 200, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, tx = -uy, ty = ux, off = [[-1, 0], [1, 0], [-1, 1], [1, 1]][i]; return [x + ux * (30 + off[1] * 17) + tx * (off[0] * 10 + 20), y + uy * (30 + off[1] * 17) + ty * (off[0] * 10 + 20)]; }
-    if (p === WFIN) { const [x, y] = wPos(V, o * 13 - 0.5), dx = 200 - x, dy = 200 - y, L = Math.hypot(dx, dy); return [200 - dx / L * 18 + (i - 1.5) * 6, 200 - dy / L * 18 + (i % 2) * 6]; }
-    if (p > 50) { const [x, y] = wPos(V, o * 13 - 0.5), dx = 200 - x, dy = 200 - y, L = Math.hypot(dx, dy); return [x + dx / L * (22 + (p - 51) * 20), y + dy / L * (22 + (p - 51) * 20)]; }
+    if (p < 0) { const c = wJail(V, o); return [c[0] + (i % 2 ? 10 : -10), c[1] + (i < 2 ? -2 : 16)]; }
+    if (p === WFIN) { const c = wIn(wPos(V, o * 20 + WTR), 9 * WC + 11); return [c[0] + (i % 2 ? 5 : -5), c[1] + (i < 2 ? -5 : 5)]; }
+    if (p > WTR) return wHome(V, o, p - WTR);
     return wPos(V, wAbs(m, p)); }
   const DIE = v => ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][v] || '🎲';
   function wolfDraw() { const st = G.st, me = mySeat(), V = me;
@@ -509,20 +522,25 @@
     const turn = st.cur === me && !G.over && !G.think, A = turn ? WF.acts(st, me) : [], mvA = A.filter(a => a[0] === 2), dIdx = [...new Set(mvA.map(a => a[1]))];
     if (CGS.die != null && !dIdx.includes(CGS.die)) CGS.die = null; if (CGS.die == null && dIdx.length === 1) CGS.die = dIdx[0];
     const selM = new Set(mvA.filter(a => a[1] === CGS.die).map(a => a[2])), tm = me % 2, rows = [0, 1, 2, 3].map(i => (me + i) % 4);
-    let svg = '<svg class="jkb" viewBox="-30 -30 460 460"><circle cx="200" cy="200" r="168" fill="#24456b"/><circle cx="200" cy="200" r="162" fill="#2f5d8a"/><circle cx="200" cy="200" r="118" fill="#1d3b5e" stroke="#F2B705" stroke-opacity=".35"/>';
-    for (let i = 0; i < WT; i++) { const [x, y] = wPos(V, i), o = i % 13 === 0 ? i / 13 : -1, sf = wSafe(i), cs = st.cards && wStation(i);
-      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (o >= 0 ? 8 : 6.4) + '" fill="' + (o >= 0 ? WCOL[o] : cs ? '#7c3aed' : '#e8eef7') + '" fill-opacity="' + (o >= 0 ? .6 : 1) + '" stroke="#0d2238" stroke-width="1"/>' + (sf && o < 0 ? '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="9" text-anchor="middle">⭐</text>' : '') + (cs ? '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="8" text-anchor="middle">🃏</text>' : ''); }
-    for (let o = 0; o < 4; o++) for (let j = 51; j <= 55; j++) { const [x, y] = wXY({ mb: Object.assign(Array(16).fill(0), { [o * 4]: j }) }, V, o * 4); svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="' + WCOL[o] + '" fill-opacity=".3" stroke="' + WCOL[o] + '"/>'; }
-    svg += '<circle cx="200" cy="200" r="34" fill="#0d2238" stroke="#F2B705"/><text x="200" y="207" text-anchor="middle" font-size="22">🏁</text>';
-    for (let o = 0; o < 4; o++) { const [x, y] = wPos(V, o * 13), dx = x - 200, dy = y - 200, L = Math.hypot(dx, dy); svg += '<text x="' + (x + dx / L * 52).toFixed(1) + '" y="' + (y + dy / L * 52 + 4).toFixed(1) + '" text-anchor="middle" font-size="11">🔒</text>'; }
-    const L = st.last || {}; for (let m = 0; m < 16; m++) { const [x, y] = wXY(st, V, m), o = Math.floor(m / 4), can = selM.has(m), hit = (L.cap || []).includes(m);
-      svg += '<g data-m="' + m + '" class="' + (can ? 'jsel' : '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (can ? 10 : 7.5) + '" fill="' + WCOL[o] + '" stroke="' + (can ? '#fff' : L.a && L.a[2] === m ? '#fff' : '#111') + '" stroke-width="' + (can ? 3 : 1.5) + '"/>' + (hit ? '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="middle">🐺</text>' : '') + (can ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="15" fill="transparent"/>' : '') + '</g>'; }
+    const AD = '٠١٢٣٤٥٦٧٨٩', cs2 = WC - 1.6;
+    let svg = '<svg class="jkb wfb" viewBox="0 0 440 440"><rect x="6" y="6" width="428" height="428" rx="20" fill="#fbf6ea" stroke="#F2B705" stroke-width="3"/><rect x="' + (20 + WC) + '" y="' + (20 + WC) + '" width="' + (400 - 2 * WC) + '" height="' + (400 - 2 * WC) + '" rx="8" fill="#fffdf7" stroke="#e7dcc3"/>';
+    for (let o = 0; o < 4; o++) { const c = wJail(V, o); svg += '<rect x="' + (c[0] - 26).toFixed(1) + '" y="' + (c[1] - 24).toFixed(1) + '" width="52" height="50" rx="10" fill="' + WCOL[o] + '" fill-opacity=".92"/><text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">سجن</text>';
+      for (let j = 0; j < 4; j++) { const b = wXY({ mb: Array(16).fill(-1) }, V, o * 4 + j); svg += '<circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="6" fill="rgba(0,0,0,.28)"/>'; }
+      const s0 = wPos(V, o * 20), a2 = wIn(s0, 30); svg += '<line x1="' + a2[0].toFixed(1) + '" y1="' + a2[1].toFixed(1) + '" x2="' + wIn(s0, 13)[0].toFixed(1) + '" y2="' + wIn(s0, 13)[1].toFixed(1) + '" stroke="' + WCOL[o] + '" stroke-width="2.5" marker-end="url(#war' + o + ')"/>';
+      for (let j = 1; j <= 9; j++) { const h2 = wHome(V, o, j); svg += '<rect x="' + (h2[0] - cs2 / 2).toFixed(1) + '" y="' + (h2[1] - cs2 / 2).toFixed(1) + '" width="' + cs2.toFixed(1) + '" height="' + cs2.toFixed(1) + '" rx="3" fill="' + WCOL[o] + '"/><text x="' + h2[0].toFixed(1) + '" y="' + (h2[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">' + AD[j] + '</text>'; } }
+    svg += '<defs>' + [0, 1, 2, 3].map(o => '<marker id="war' + o + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + WCOL[o] + '"/></marker>').join('') + '</defs>';
+    for (let i = 0; i < WT; i++) { const [x, y] = wPos(V, i), sf = wSafe(i), cs = st.cards && wStation(i), o = i % 20 === 0 ? i / 20 : -1, n = i % 10;
+      svg += '<rect x="' + (x - cs2 / 2).toFixed(1) + '" y="' + (y - cs2 / 2).toFixed(1) + '" width="' + cs2.toFixed(1) + '" height="' + cs2.toFixed(1) + '" rx="3" fill="' + (o >= 0 ? WCOL[o] : sf ? '#ffe1e1' : cs ? '#efe5ff' : '#ffffff') + '" fill-opacity="' + (o >= 0 ? .35 : 1) + '" stroke="' + (sf ? '#d33' : '#cdbf9d') + '" stroke-width="' + (sf ? 1.3 : .9) + '"/>'
+        + (sf ? '<text x="' + x.toFixed(1) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="middle" font-size="9">🛡️</text>' : '<text x="' + x.toFixed(1) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + (cs ? '#7c3aed' : '#1d1d2b') + '">' + AD[n] + '</text>'); }
+    svg += '<g transform="translate(220 220)">' + [0, 1, 2, 3].map(o => { const q = ((o - V) % 4 + 4) % 4, a0 = Math.PI / 2 - q * Math.PI / 2 - Math.PI / 4, a1 = a0 + Math.PI / 2, r = 24; return '<path d="M0,0L' + (Math.cos(a0) * r).toFixed(1) + ',' + (Math.sin(a0) * r).toFixed(1) + 'A' + r + ',' + r + ' 0 0 1 ' + (Math.cos(a1) * r).toFixed(1) + ',' + (Math.sin(a1) * r).toFixed(1) + 'z" fill="' + WCOL[o] + '"/>'; }).join('') + '<circle r="11" fill="#fff"/><text y="4" text-anchor="middle" font-size="11">🏁</text></g>';
+    const L = st.last || {}, seen = {}; for (let m = 0; m < 16; m++) { let [x, y] = wXY(st, V, m); const o = Math.floor(m / 4), can = selM.has(m), hit = (L.cap || []).includes(m), key = Math.round(x) + ',' + Math.round(y); if (st.mb[m] >= 0 && st.mb[m] < WFIN) { const k2 = seen[key] = (seen[key] || 0) + 1; if (k2 > 1) { x += (k2 % 2 ? -1 : 1) * 4; y += k2 > 2 ? 4 : -4; } }
+      svg += '<g data-m="' + m + '" class="' + (can ? 'jsel' : '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.5).toFixed(1) + '" r="7.2" fill="rgba(0,0,0,.3)"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (can ? 9.5 : 7) + '" fill="' + WCOL[o] + '" stroke="' + (can ? '#111' : L.a && L.a[2] === m ? '#111' : '#fff') + '" stroke-width="' + (can ? 3 : 1.8) + '"/>' + (hit ? '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="middle">🐺</text>' : '') + (can ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="15" fill="transparent"/>' : '') + '</g>'; }
     svg += '</svg>';
     const sl = G.over ? (G.over.w === G.me ? ['🏆 فزتوا! وصلتوا كل الدبابيس', 'win'] : ['😅 الفريق الثاني وصّل قبلكم', 'lose']) : turn ? [st.ph === 'roll' ? '👉 دورك — ارمِ الزهر 🎲' + (st.dbl ? ' (دبل — رمية ثانية)' : st.bonus ? '' : '') : CGS.die == null ? '👉 اختار الزهر' : '👉 اختار دبوس (اللي يلمع)', ''] : ['⏳ دور ' + esc(seatNm(st.cur)) + (G.think ? ' 🤔' : ''), ''];
     let h = cgHead(G.mode === 'ai' ? '🤖 إنت وزميلك ضد 2 ذكاء · ' + LV[G.lv] + (st.cards ? ' · 🃏 مع الكروت' : '') : '👤 إنت + 🤖 زميلك ضد ' + esc(G.opp) + ' + 🤖') + '<div class="gmvs" id="gmP1">' + rows.slice(1).map(s => '<div class="gmp' + (st.cur === s && !G.over ? ' turn' : '') + '" style="border-color:' + (st.cur === s && !G.over ? '#F2B705' : WCOL[s] + '88') + '"><b style="color:' + WCOL[s] + '">● ' + esc(seatNm(s)) + '</b><small>' + (s % 2 === tm ? '🤝 زميلك' : '⚔️ خصم') + ' · 🏁 ' + [0, 1, 2, 3].filter(i => st.mb[s * 4 + i] === WFIN).length + '/4</small></div>').join('') + '</div>';
     h += '<div class="gmst ' + sl[1] + '">' + sl[0] + (st.msg ? '<small style="display:block;color:#9fb3e8;font-size:12px">' + (L.s != null ? esc(seatNm(L.s)) + ': ' : '') + esc(st.msg) + '</small>' : '') + '</div><div class="gmbd jkw">' + svg + '</div>';
     h += '<div class="wdice" id="gmP0">' + (st.dice ? st.dice.map((v, i) => '<button class="wdie' + (st.used[i] ? ' used' : '') + (CGS.die === i ? ' sel' : '') + (dIdx.includes(i) ? ' ok' : '') + '" data-d="' + i + '">' + DIE(v) + '<small>' + v + '</small></button>').join('') : '') + (turn && st.ph === 'roll' ? '<button class="gmbtn g wroll" id="wRoll">🎲 ارمِ الزهر</button>' : '') + '</div>';
-    h += cgFoot('') + '<div class="gmrule">📜 زهرين: كل زهر لدبوس (تقسمهم أو على نفس الدبوس) · 🔓 تطلع من السجن بـ6 · دبل ← ترمي مرة ثانية · 3 دبلات ورا بعض ← تنحرق الدورة · تنزل بالضبط على خصم ← يرجع السجن + رمية زيادة · ⭐ وخانة الطلعة أمان · 🏁 النهاية بالضبط · خلّصت ← تلعب بدبابيس زميلك' + (st.cards ? ' · 🃏 خانة 5 بكل ربع تسحب كرت' : '') + '.</div>';
+    h += cgFoot('') + '<div class="gmrule">📜 زهرين: كل زهر لدبوس (تقسمهم أو على نفس الدبوس) · 🔓 تطلع من السجن بـ6 · دبل ← ترمي مرة ثانية · 3 دبلات ورا بعض ← تنحرق الدورة · تنزل بالضبط على خصم ← يرجع السجن + رمية زيادة · 🛡️ الزوايا ونص كل ضلع أمان · تطلع على زاويتك وتلف لين عمودك (٩ خانات) ← 🏁 النهاية بالضبط · خلّصت ← تلعب بدبابيس زميلك' + (st.cards ? ' · 🃏 خانة ٥ البنفسجية تسحب كرت' : '') + '.</div>';
     W().innerHTML = h; cgWire();
     const rb = document.getElementById('wRoll'); if (rb) rb.onclick = () => { CGS.die = null; mineCG([1]); };
     W().querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.d; if (!turn || !dIdx.includes(i)) return; CGS.die = i; draw(); });
