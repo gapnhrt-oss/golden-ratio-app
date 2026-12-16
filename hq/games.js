@@ -155,7 +155,7 @@
 
   function home() {
     G.v = 'home'; const c = G.cnt || {};
-    W().innerHTML = '<div class="gmh"><div style="flex:1"><b>🎮 صالة ألعاب برج الكويت</b><small>ألعاب قديمة وألعاب تفكير — العب مع 🤖 ذكاء اصطناعي أو مع 👤 شخص</small></div><button id="gmClose">✕</button></div>' +
+    W().innerHTML = '<div class="gmh"><div style="flex:1"><b>🎮 صالة برج الألعاب</b><small>ألعاب قديمة وألعاب تفكير — العب مع 🤖 ذكاء اصطناعي أو مع 👤 شخص</small></div><button id="gmClose">✕</button></div>' +
       Object.entries(GM).map(([k, g]) => { const s = SC[k]; return '<div class="gmc' + (G.g === k ? ' on' : '') + '" data-g="' + k + '"><div class="i">' + g.ic + '</div><div class="t"><b>' + g.nm + '</b><small>' + g.d + '</small>' + (c[k] ? '<em>🟢 ' + c[k] + ' ينتظر خصم الحين</em> ' : '') + (s ? '<em style="color:#ffe08a">🏆 فزت ' + s.w + ' · خسرت ' + s.l + (s.d ? ' · تعادل ' + s.d : '') + '</em>' : '') + '</div></div>'; }).join('') +
       '<div class="gmnote">تلعب مع منو؟</div><div class="gmrow"><button class="gmbtn' + (G.mode === 'ai' ? ' sel' : '') + '" data-m="ai">🤖 ذكاء اصطناعي</button><button class="gmbtn' + (G.mode === 'p' ? ' sel' : '') + '" data-m="p">👤 شخص من المدينة</button></div>' +
       (G.mode === 'ai' ? '<div class="gmrow">' + LV.map((l, i) => '<button class="gmbtn' + (G.lv === i ? ' sel' : '') + '" data-l="' + i + '">' + l + '</button>').join('') + '</div>' + (G.g === 'uno' ? '<div class="gmrow">' + [2, 3, 4].map(n => '<button class="gmbtn' + ((G.unoN || 3) === n ? ' sel' : '') + '" data-un="' + n + '">👥 ' + n + ' لاعبين</button>').join('') + '</div>' : G.g === 'jk' ? '<div class="gmnote">🤝 إنت و🤖 شريكك ضد 🤖🤖</div>' : G.g === 'wolf' ? '<div class="gmnote">🤝 إنت و🤖 زميلك ضد 🤖🤖</div>' : '')
@@ -177,7 +177,7 @@
   function find() {
     G.v = 'wait'; if (!ask('gmFind', { g: G.g, nick })) { toast('⚡ اللعب مع شخص من الموقع بس'); home(); return; }
     W().innerHTML = '<div class="gmh"><div style="flex:1"><b>' + GM[G.g].ic + ' ' + GM[G.g].nm + '</b><small>ندور لك خصم من المدينة…</small></div></div><div class="gmspin"></div><div class="gmnote" id="gmWt">⏳ ندوّر لك واحد ينتظر نفس اللعبة' + (G.cnt[G.g] ? ' · 🟢 ' + G.cnt[G.g] + ' ينتظرون' : '') + '</div>' +
-      '<div class="gmrow"><button class="gmbtn" id="gmAi">🤖 العب ضد الذكاء لين ما يجي أحد</button><button class="gmbtn" id="gmCn">✖️ إلغاء</button></div><div class="gmrule">💡 اعزم ربعك: قول لهم يدخلون المدينة ← برج الكويت ← ' + GM[G.g].nm + ' ← «👤 شخص».</div>';
+      '<div class="gmrow"><button class="gmbtn" id="gmAi">🤖 العب ضد الذكاء لين ما يجي أحد</button><button class="gmbtn" id="gmCn">✖️ إلغاء</button></div><div class="gmrule">💡 اعزم ربعك: قول لهم يدخلون المدينة ← برج الألعاب ← ' + GM[G.g].nm + ' ← «👤 شخص».</div>';
     document.getElementById('gmCn').onclick = () => { ask('gmCancel'); home(); };
     document.getElementById('gmAi').onclick = () => { ask('gmCancel'); G.mode = 'ai'; G.me = 0; G.round = 0; start(); };
   }
@@ -188,6 +188,7 @@
     if (G.think) return ['🤔 الذكاء يفكر…', '']; if (G.turn === G.me) return ['👉 دورك ' + GM[G.g].s[G.me], '']; return [(G.mode === 'ai' ? '🤖' : '⏳') + ' دور ' + esc(sideName(G.turn)), ''];
   }
   function draw() {
+    hk();
     if (CG[G.g]) return cgDraw();
     const g = GM[G.g], [sl, sc] = stLine();
     W().innerHTML = '<div class="gmh"><button id="gmBk">➜</button><div style="flex:1"><b>' + g.ic + ' ' + g.nm + '</b><small>' + (G.mode === 'ai' ? '🤖 ضد الذكاء · ' + LV[G.lv] : '👤 ضد ' + esc(G.opp)) + '</small></div><button id="gmClose">✕</button></div>' +
@@ -229,10 +230,10 @@
   function mine(mv) { if (G.mode === 'p') ask('gmMv', { n: G.n + 1, mv }); play(mv, G.me); }
   function play(mv, s) { const E = ENG[G.g]; G.st = E.apply(G.st, mv, s); G.n++; G.turn = 1 - s; const w = G.g === 'dama' ? DM.win(G.st, G.turn) : E.win(G.st); if (w) { finish(w); return; } draw(); if (G.mode === 'ai' && G.turn !== G.me) aiGo(); }
   function aiGo() { G.think = true; draw(); setTimeout(() => { if (G.v !== 'play' || G.over) return; const s = 1 - G.me, mv = ENG[G.g].ai(G.st, s, G.lv); G.think = false; if (mv == null) return; play(mv, s); }, 420 + Math.random() * 380); }
-  function finish(w) { G.over = w; G.think = false; scAdd(G.g, w.w === 'd' ? 'd' : w.w === G.me ? 'w' : 'l'); draw(); ask('ptsHit', { k: 'game', nick }); if (w.w === G.me) setTimeout(() => ask('ptsHit', { k: 'win', nick }), 600); }   // 🎯 v16.41 مهام ونقاط
+  function finish(w) { G.over = w; G.think = false; scAdd(G.g, w.w === 'd' ? 'd' : w.w === G.me ? 'w' : 'l'); draw(); try { if (window.GRG && GRG.onEnd) GRG.onEnd({ g: G.g, mode: G.mode, me: G.me, w: w.w, opp: G.opp, lv: G.lv }); } catch (_) {} ask('ptsHit', { k: 'game', nick }); if (w.w === G.me) setTimeout(() => ask('ptsHit', { k: 'win', nick }), 600); }   // 🎯 v16.41 مهام ونقاط
   function rematch() { if (G.mode === 'ai') { G.me = 1 - G.me; start(); return; } G.rm.me = true; ask('gmRm'); if (G.rm.op) { G.me = 1 - G.me; start(); } else draw(); }
   function leaveGame() { if (G.mode === 'p') ask('gmQuit'); G.v = 'home'; }
-  function close() { if (G.v === 'play' && !G.over && G.mode === 'p' && !confirmQuit()) return; if (G.mode === 'p' || G.v === 'wait') ask('gmQuit'); X.classList.remove('on'); G.v = 'home'; window.__hqPause = false; ask('gmCount', { off: 1 }); }
+  function close() { if (G.v === 'play' && !G.over && G.mode === 'p' && !confirmQuit()) return; if (G.mode === 'p' || G.v === 'wait') ask('gmQuit'); X.classList.remove('on'); G.v = 'home'; window.__hqPause = false; ask('gmCount', { off: 1 }); try { if (window.GRG && GRG.onClose) GRG.onClose(); } catch (_) {} }
 
   // من الموقع (gmE)
   function net(d) {
@@ -381,7 +382,7 @@
   const seatNm = s => s === mySeat() ? 'إنت' : G.mode === 'p' && !isAI(s) ? (G.opp || 'خصمك') : (TEAMG(G.g) && (s + 2) % 4 === mySeat() ? (G.g === 'wolf' ? '🤖 زميلك' : '🤖 شريكك') : '🤖 ' + (TEAMG(G.g) ? (G.g === 'wolf' ? WNM : JNM)[s] : ['', 'سالم', 'نورة', 'فهد'][((s - mySeat()) % 4 + 4) % 4] || 'ذكاء'));
   function cgFoot(extra) { return (G.over ? '<div class="gmrow"><button class="gmbtn g" id="gmRe">' + (G.mode === 'p' ? (G.rm.op ? '🔁 خصمك يبي مرة ثانية — يلا' : G.rm.me ? '⏳ ننتظر خصمك…' : '🔁 مرة ثانية') : '🔁 مرة ثانية') + '</button><button class="gmbtn" id="gmHm">🎮 لعبة ثانية</button></div>' : '<div class="gmrow">' + (extra || '') + '<button class="gmbtn" id="gmQt">🏳️ أستسلم</button></div>')
     + (G.mode === 'p' ? '<div class="gmemo">' + EMO.map(e => '<button data-e="' + e + '">' + e + '</button>').join('') + '</div>' : ''); }
-  function cgDraw() { if (G.g === 'uno') return unoDraw(); if (G.g === 'wolf') return wolfDraw(); return jkDraw(); }
+  function cgDraw() { hk(); if (G.g === 'uno') return unoDraw(); if (G.g === 'wolf') return wolfDraw(); return jkDraw(); }
 
   function unoDraw() { const st = G.st, me = mySeat();
     if (!st) { W().innerHTML = cgHead('👤 ضد ' + esc(G.opp)) + '<div class="gmspin"></div><div class="gmnote">⏳ نوزّع الورق…</div>' + cgFoot(); cgWire(); return; }
@@ -584,5 +585,10 @@
   { const st2 = document.createElement('style'); st2.textContent = `.wdice{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0;min-height:64px}.wdie{width:62px;height:62px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:#fffef8;color:#1a1a2e;font-size:40px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .wdie small{font:800 11px Tj;color:#555}.wdie.ok{border-color:#F2B705;box-shadow:0 0 0 2px #F2B705}.wdie.sel{background:#fff3c4;transform:translateY(-4px);box-shadow:0 0 0 3px #F2B705,0 8px 14px rgba(0,0,0,.4)}.wdie.used{opacity:.35}.wroll{font-size:17px;padding:13px 22px}`; document.head.appendChild(st2); }
 
-  window.GRG = { open, net, close, join, _G: G, _E: ENG, _JK: JK, _UN: UN, _WF: WF };
+    //--- 🎮 v17.13 برج الألعاب: «اقعد والعب» (ذكاء على طول) + حالة اللوحة للمتفرجين (onSt) + النتيجة (onEnd) + السكّرة (onClose)
+  function hall(g, lv, n) { G.g = GM[g] ? g : 'dama'; G.mode = 'ai'; G.lv = lv == null ? 1 : lv; G.me = 0; G.round = 0; if (G.g === 'uno') G.unoN = n || 2; X.classList.add('on'); window.__hqPause = true; ask('gmCount'); start(); }
+  function snap() { const st = G.st; let b = ''; try { if (st && st.b) { if (G.g === 'xo') b = st.b.map(v => v < 0 ? '.' : v ? 'b' : 'a').join(''); else if (G.g === 'c4') { for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) { const v = st.b[c][r]; b += v == null ? '.' : v ? 'b' : 'a'; } } else if (G.g === 'dama') b = st.b.map(v => v === 0 ? '.' : v === 1 ? 'a' : v === 2 ? 'A' : v === -1 ? 'b' : 'B').join(''); } } catch (_) { b = ''; }
+    return { g: G.g, v: G.v, mode: G.mode, me: G.me, turn: CG[G.g] ? (st && st.cur != null ? st.cur : 0) : G.turn, over: G.over ? G.over.w : null, b, opp: G.opp || '', n: G.n || 0 }; }
+  let hkAt = 0; function hk() { try { if (!window.GRG || !GRG.onSt) return; const now = Date.now(); if (now - hkAt < 250) return; hkAt = now; setTimeout(() => { try { GRG.onSt(snap()); } catch (_) {} }, 0); } catch (_) {} }
+  window.GRG = { open, net, close, join, hall, snap, _G: G, _E: ENG, _JK: JK, _UN: UN, _WF: WF };
 })();
