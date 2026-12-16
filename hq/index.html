@@ -3793,6 +3793,176 @@ scene.children.slice().forEach(o=>{ if(!o.userData.keep&&!o.userData.t2&&o!==t1&
 fit(); updShells(); FL.forEach(fSign); counts(); railUpd();
 log('🏢 البرج فتح — '+(people.length-1)+' موظف · '+subs.length+' مشتركين بالديوانية'); say(P.boss,'صباح الخير يا فريق 👑',3); say(P.sup,'نبدأ شغل اليوم 📋',3);
 target.set(0,36,T2Z/2); zoom=ZEXT*0.9; zoomT=ZEXT;
+//=== ⛲🎶 v17.03 النافورة الراقصة (جاسم 16 ديسمبر 08:02 «9 طبق كل ساعة ولمن تنزل توصية وتحقق هدف والمشتركين بس صوتها يطلع بس اذا قربت وفيها زر كتم ونحط اغاني على حسب اقتراح المشتركين»)
+//    عرض مويه على نافورة الساحة: 24 نافورة بالحلقة + 8 قاذفات طويلة + نافورة التاج العملاقة + رذاذ + أنوار ملوّنة تحت المويه
+//    • كل ساعة على رأس الساعة (50 ث) · توصية جديدة (34 ث) · هدف تحقق (31 ث) — الكل يشوف نفس الحركة بنفس اللحظة (من الساعة)
+//    • الموسيقى أصلية تتولد بالجهاز (بدون حقوق) · 4 أنماط يصوّت عليها المشتركين (hq_fn_votes) · الصوت بس لما تقرب + زر كتم
+//    • للمشتركين والأدمن بس (HQMEM/HQBOSS) · المجسم مخفي وقت ما في عرض (صفر تكلفة)
+const FNS={on:false,k:null,t0:0,dur:0,seed:1,style:0,win:0,me:null,n:[0,0,0,0],mute:false,built:false,q:null,lastH:-1,warnH:-1,near:0,force:false,fall:0,cam:null,pc:null,mus:null,st:0,stAt:0};
+try{ FNS.mute=localStorage.getItem('gr-fn-mute')==='1'; }catch(_){}
+const FN_STY=[{n:'🥁 خليجي',d:'إيقاع خليجي وعود وتصفيق'},{n:'🎻 أوركسترا ملحمي',d:'وتريات وطبول كبيرة'},{n:'🎹 لاونج هادي',d:'بيانو ونغم ناعم'},{n:'🎛️ إلكتروني',d:'نبض حديث وأضواء سريعة'}];
+const FN_BEAT=0.6;   // 100 BPM
+const FN_PLAN={hr:[['in',4],['a',4],['b',4],['up',2],['top',4],['fin',1],['out',2]],sig:[['in',2],['a',4],['up',2],['top',4],['fin',1],['out',1]],tp:[['in',1],['a',4],['up',2],['top',4],['fin',1],['out',1]]};
+const FN_SEC={}; Object.keys(FN_PLAN).forEach(k=>{ let b=0; FN_SEC[k]=FN_PLAN[k].map(([s,n])=>{ const o={s,i0:b,n:n*4}; b+=n*4; return o; }); FN_SEC[k].beats=b; });
+const fnSecAt=(k,b)=>{ const L=FN_SEC[k]; for(const o of L) if(b<o.i0+o.n) return o; return null; };
+const fnOk=()=>{ try{ return FNS.force||HQMEM||HQBOSS; }catch(_){ return FNS.force; } };
+const fnRnd=i=>{ let x=(Math.imul(i|0,374761393)+Math.imul(FNS.seed|0,668265263))|0; x=Math.imul(x^(x>>>13),1274126177); x^=x>>>16; return (x>>>0)/4294967296; };
+// 🎨 ألوان: الليل قوي · النهار مويه بيضا بلمسة لون
+const FN_PAL={hr:[[0xffd25a,0xff4fa3,0x45e0ff],[0xffffff,0xffc83d,0x3d6bff],[0xffe2b8,0xff8fc7,0xb79bff],[0x3cf2ff,0xff3df2,0x9dff3c]],sig:[[0x45e0ff,0x2f6bff,0xffd25a]],tp:[[0xffd25a,0x3dff8f,0xffffff]]};
+//--- 🏗️ المجسم (3 رسمات بس: أعمدة المويه · الرذاذ · النور تحت المويه)
+const FNJ=33, _fnC=new THREE.Color(), _fnV=new THREE.Vector3(), _fnQ=new THREE.Quaternion();
+function fnBuild(){ if(FNS.built) return true; const F=PARA.jet&&PARA.jet.parent; if(!F) return false; FNS.F=F; FNS.built=true;
+  const J=[]; for(let i=0;i<24;i++){ const a=i/24*Math.PI*2; J.push({x:Math.cos(a)*2.95,y:0.7,z:Math.sin(a)*2.95,a,ty:0,w:0.34}); }
+  for(let j=0;j<8;j++){ const a=j/8*Math.PI*2; J.push({x:Math.cos(a)*2.42,y:0.7,z:Math.sin(a)*2.42,a,ty:1,w:0.5}); }
+  J.push({x:0,y:4.32,z:0,a:0,ty:2,w:0.7}); J.forEach(j=>{ j.h=0; j.ht=0; j.lx=0; j.lz=0; j.tlx=0; j.tlz=0; j.c=new THREE.Color(0xffffff); j.tc=new THREE.Color(0xffffff); }); FNS.J=J;
+  const mk=(geo,n,attrs)=>{ const g=new THREE.InstancedBufferGeometry(); g.index=geo.index; g.setAttribute('position',geo.attributes.position); g.instanceCount=n; for(const [k,s] of attrs) g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*s),s)); return g; };
+  const pg=new THREE.PlaneGeometry(1,1,1,14); pg.translate(0,0.5,0);
+  const jg=mk(pg,FNJ,[['iP',3],['iH',1],['iL',2],['iC',3],['iW',1],['iS',1]]); J.forEach((j,i)=>{ jg.attributes.iP.setXYZ(i,j.x,j.y,j.z); jg.attributes.iW.setX(i,j.w); jg.attributes.iS.setX(i,i*1.37); });
+  const U={uT:{value:0},uR:{value:new THREE.Vector3(1,0,0)},uU:{value:new THREE.Vector3(0,1,0)},uDay:{value:1}}; FNS.U=U;
+  const jm=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    vertexShader:'attribute vec3 iP; attribute float iH; attribute vec2 iL; attribute vec3 iC; attribute float iW; attribute float iS; uniform vec3 uR; varying vec2 vU; varying vec3 vC; varying float vH; varying float vS;\nvoid main(){ float y=position.y; float h=max(iH,0.001); vec3 p=iP+vec3(iL.x,0.0,iL.y)*(y*y*h*0.55)+vec3(0.0,y*h,0.0); p.y-=(iL.x*iL.x+iL.y*iL.y)*y*y*h*0.22; float w=iW*(0.6+0.4*(1.0-y))*(1.0+smoothstep(0.72,1.0,y)*1.6+min(h,10.0)*0.03); p+=uR*position.x*w; vU=vec2(position.x+0.5,y); vC=iC; vH=h; vS=iS; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }',
+    fragmentShader:'uniform float uT; uniform float uDay; varying vec2 vU; varying vec3 vC; varying float vH; varying float vS;\nvoid main(){ if(vH<0.06) discard; float x=abs(vU.x-0.5)*2.0; float q=max(0.0,1.0-x); float core=0.5*pow(q,0.7)+0.5*pow(q,3.0); float st=0.7+0.3*sin(vU.x*31.0+vS*5.0)*sin(vU.y*vH*2.6-uT*15.0+vS*3.0); float top=1.0-smoothstep(0.82,1.0,vU.y); float bot=smoothstep(0.0,0.04,vU.y); float a=core*st*top*bot; vec3 c=mix(vec3(1.0),vC,mix(0.82,0.22,uDay)); vec3 edge=mix(c*0.55,vec3(0.55,0.72,0.9),uDay); c=mix(edge,c,pow(q,0.6)); c*=mix(1.3,1.04,uDay); gl_FragColor=vec4(c,min(1.0,a*mix(1.0,1.05,uDay))); }'});
+  const jets=new THREE.Mesh(jg,jm); jets.frustumCulled=false; jets.renderOrder=6; F.add(jets);
+  const bb=new THREE.PlaneGeometry(1,1);
+  const mg=mk(bb,FNJ,[['iP',3],['iZ',1],['iA',1],['iC',3]]), bm=(flat,add)=>new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,
+    vertexShader:'attribute vec3 iP; attribute float iZ; attribute float iA; attribute vec3 iC; uniform vec3 uR; uniform vec3 uU; varying vec2 vU; varying float vA; varying vec3 vC;\nvoid main(){ vec3 p=iP+'+(flat?'vec3(position.x,0.0,position.y)*iZ':'(uR*position.x+uU*position.y)*iZ')+'; vU=position.xy; vA=iA; vC=iC; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }',
+    fragmentShader:'uniform float uDay; varying vec2 vU; varying float vA; varying vec3 vC;\nvoid main(){ float r=length(vU)*2.0; if(r>1.0||vA<0.005) discard; float a=pow(1.0-r,'+(flat?'1.6':'2.2')+')*vA; vec3 c='+(flat?'vC':'mix(vec3(1.0),vC,mix(0.5,0.15,uDay))')+'; gl_FragColor=vec4(c,a); }'});
+  const mist=new THREE.Mesh(mg,bm(false,false)); mist.frustumCulled=false; mist.renderOrder=7; F.add(mist);
+  const lg=mk(bb,FNJ,[['iP',3],['iZ',1],['iA',1],['iC',3]]); J.forEach((j,i)=>lg.attributes.iP.setXYZ(i,j.x,j.ty===2?3.9:0.72,j.z)); const lit=new THREE.Mesh(lg,bm(true,true)); lit.frustumCulled=false; lit.renderOrder=5; F.add(lit);
+  FNS.jets=jets; FNS.mist=mist; FNS.lit=lit; FNS.rig=[jets,mist,lit]; FNS.rig.forEach(o=>o.visible=false); return true; }
+//--- 💃 الرقصة: كل نافورة وارتفاعها ولونها حسب المقطع والإيقاع (نفس الشي عند الكل)
+function fnChor(b){ const k=FNS.k, sec=fnSecAt(k,b), J=FNS.J; if(!sec){ J.forEach(j=>{ j.ht=0; j.tlx=0; j.tlz=0; }); return; }
+  const bs=b-sec.i0, f=b-Math.floor(b), bi=Math.floor(b), bar=Math.floor(b/4), env=0.3+0.7*Math.exp(-f*3.5), P=sec.n, s=sec.s;
+  const pals=FN_PAL[k]||FN_PAL.hr, pal=k==='hr'?pals[FNS.style%pals.length]:pals[0];
+  J.forEach((j,i)=>{ let h=0, lr=0, lt=0; const a=j.a, ring=j.ty===0, sh=j.ty===1, cr=j.ty===2, ji=ring?i:sh?i-24:0;
+    if(s==='in'){ if(ring) h=(0.5+2.3*Math.pow(Math.max(0,Math.cos(a-bs*0.7)),4))*Math.min(1,bs/2); else if(cr) h=0.5+5*bs/P; lr=-0.15; }
+    else if(s==='a'){ if(ring) h=((ji%2)===(bi%2))?1.2+3.4*env:0.9; else if(sh) h=(ji===(bi%8))?1+8.5*env:0.4; else h=3+1.6*env; }
+    else if(s==='b'){ if(ring){ h=1.6+2.8*(0.5+0.5*Math.sin(3*a-b*1.7)); lt=0.45*((Math.floor(bs/4)%2)?1:-1); lr=-0.2; } else if(sh) h=((ji%2)===(bi%2))?1.5+6.5*env:1.6; else h=5+1.5*Math.sin(b*1.57); }
+    else if(s==='up'){ const p=bs/P; if(ring){ h=0.8+5.2*p+0.6*Math.sin(b*12+i); lr=-0.42*p; } else if(sh) h=2+8*p; else h=3+6*p; }
+    else if(s==='top'){ if(ring){ h=3.2+3*env; lr=0.55; } else if(sh) h=(bi%2===0)?1.5+11*env:3; else h=9+2*env; }
+    else if(s==='fin'){ if(ring){ h=bs<3.2?7.5:1; lr=0.75; } else if(sh) h=bs<3.2?12.5:1.5; else h=bs<3.4?16:2; }
+    else if(s==='out'){ if(ring) h=Math.max(0,0.6*(1-bs/P)); }
+    j.ht=h; j.tlx=Math.cos(a)*lr-Math.sin(a)*lt; j.tlz=Math.sin(a)*lr+Math.cos(a)*lt;
+    j.tc.setHex(pal[(bar+(ring?(i%3===0?1:0):sh?1:2))%pal.length]); }); }
+//--- 🎬 تشغيل العرض
+function fnStart(k,t0,quiet){ if(!fnOk()) return; const now=Date.now(); t0=t0||now; const dur=FN_SEC[k].beats*FN_BEAT;
+  if(FNS.on&&FNS.k!==k){ if(k!=='hr'){ FNS.q={k,t0:now}; } return; } if(FNS.on) return; if(now-t0>dur*1000) return; if(!fnBuild()) return;
+  Object.assign(FNS,{on:true,k,t0,dur,seed:k==='hr'?Math.floor(t0/36e5):Math.floor(t0/1000),style:k==='hr'?FNS.win:(k==='sig'?1:0),fall:0}); FNS.rig.forEach(o=>o.visible=true);
+  if(!quiet&&!(typeof LOB!=='undefined'&&LOB.on)&&!(typeof OFF!=='undefined'&&OFF.on)&&now-t0<6000) toast(k==='hr'?'⛲🎶 النافورة ترقص الحين — تعال الساحة!':k==='sig'?'⛲📈 توصية جديدة — النافورة تحتفل!':'⛲🎯 تحقق هدف — النافورة ترقص احتفال!');
+  try{ fnMusic(true); }catch(e){ console.warn('fn music',e); } }
+function fnStop(){ FNS.on=false; FNS.fall=2.6; try{ fnMusic(false); }catch(_){} if(FNS.q){ const q=FNS.q; FNS.q=null; setTimeout(()=>fnStart(q.k,Date.now()),1200); } }
+//--- 🔁 كل فريم (بس برا اللوبي)
+let _fnChk=0;
+function fnStep(dt){ const now=Date.now(); _fnChk-=dt;
+  if(_fnChk<=0){ _fnChk=1; const H=Math.floor(now/36e5)*36e5, dur=FN_SEC.hr.beats*FN_BEAT*1000;
+    if(fnOk()&&!FNS.on&&FNS.lastH!==H&&now-H<dur-3000){ FNS.lastH=H; fnStart('hr',H); }
+    const toH=H+36e5-now; if(fnOk()&&toH<60000&&toH>50000&&FNS.warnH!==H){ FNS.warnH=H; if(!(typeof LOB!=='undefined'&&LOB.on)) toast('⛲🎶 عرض النافورة الراقصة بعد دقيقة — تعال الساحة'); }
+    if(fnOk()&&(!FNS.stAt||now-FNS.stAt>6e5)){ FNS.stAt=now; brAsk('fnGet'); } }
+  if(!FNS.built) return; const on=FNS.on; if(!on&&FNS.fall<=0) return;
+  const b=(now-FNS.t0)/1000/FN_BEAT; if(on){ if(b>=FN_SEC[FNS.k].beats+2){ fnStop(); } else fnChor(b); } else { FNS.J.forEach(j=>{ j.ht=0; j.tlx=0; j.tlz=0; }); FNS.fall-=dt; if(FNS.fall<=0){ FNS.rig.forEach(o=>o.visible=false); return; } }
+  const U=FNS.U, day=document.body.classList.contains('day')?1:0; U.uT.value+=dt; U.uDay.value+=(day-U.uDay.value)*Math.min(1,dt*2); { const bl=U.uDay.value<0.5?THREE.AdditiveBlending:THREE.NormalBlending; if(FNS.jets.material.blending!==bl){ FNS.jets.material.blending=bl; FNS.mist.material.blending=bl; FNS.jets.material.needsUpdate=FNS.mist.material.needsUpdate=true; } }
+  // اتجاه الكاميرا (لوحات تواجهك)
+  const c=curCam(); c.updateMatrixWorld(); FNS.F.updateMatrixWorld(); FNS.F.getWorldQuaternion(_fnQ).invert();
+  _fnV.setFromMatrixColumn(c.matrixWorld,0); _fnV.y=0; if(_fnV.lengthSq()<1e-6) _fnV.set(1,0,0); _fnV.normalize().applyQuaternion(_fnQ); U.uR.value.copy(_fnV);
+  _fnV.setFromMatrixColumn(c.matrixWorld,1).applyQuaternion(_fnQ).normalize(); U.uU.value.copy(_fnV);
+  const ja=FNS.jets.geometry.attributes, ma=FNS.mist.geometry.attributes, la=FNS.lit.geometry.attributes;
+  FNS.J.forEach((j,i)=>{ const up=j.ht>j.h; j.h+=(j.ht-j.h)*Math.min(1,dt*(up?9:3.4)); if(j.h<0.02) j.h=0; j.lx+=(j.tlx-j.lx)*Math.min(1,dt*4); j.lz+=(j.tlz-j.lz)*Math.min(1,dt*4); j.c.lerp(j.tc,Math.min(1,dt*3));
+    ja.iH.setX(i,j.h); ja.iL.setXY(i,j.lx,j.lz); ja.iC.setXYZ(i,j.c.r,j.c.g,j.c.b);
+    const l2=j.lx*j.lx+j.lz*j.lz, tx=j.x+j.lx*j.h*0.55, tz=j.z+j.lz*j.h*0.55, ty=j.y+j.h-l2*j.h*0.22;
+    ma.iP.setXYZ(i,tx,ty,tz); ma.iZ.setX(i,(j.ty===0?0.8:j.ty===1?1.3:2.2)+j.h*0.2); ma.iA.setX(i,Math.min(1,Math.max(0,(j.h-0.8)/3))*(j.ty===0?0.42:0.55)); ma.iC.setXYZ(i,j.c.r,j.c.g,j.c.b);
+    la.iZ.setX(i,j.ty===0?0.75:j.ty===1?1.1:1.5); la.iA.setX(i,Math.min(1,j.h/4)*(0.18+0.72*(1-U.uDay.value))); la.iC.setXYZ(i,j.c.r,j.c.g,j.c.b); });
+  ja.iH.needsUpdate=ja.iL.needsUpdate=ja.iC.needsUpdate=true; ma.iP.needsUpdate=ma.iZ.needsUpdate=ma.iA.needsUpdate=ma.iC.needsUpdate=true; la.iZ.needsUpdate=la.iA.needsUpdate=la.iC.needsUpdate=true;
+  fnNear(); }
+//--- 🔊 الصوت بس لما تقرب
+function fnNear(){ let n=0; try{ if(!FNS.F||(typeof LOB!=='undefined'&&LOB.on)||(typeof OFF!=='undefined'&&OFF.on)||document.hidden){ n=0; } else { FNS.F.getWorldPosition(_fnV); if(WK&&WK.o&&!WK.in){ const p=WK.o.g.position, d=Math.hypot(p.x-_fnV.x,p.z-_fnV.z); n=1-Math.min(1,Math.max(0,(d-9)/30)); } else if(!WK){ const d=Math.hypot(target.x-_fnV.x,target.z-_fnV.z); n=zoom>=1.8?(1-Math.min(1,Math.max(0,(d-10)/30)))*Math.min(1,(zoom-1.6)/1.4):0; } } }catch(_){ n=0; }
+  FNS.near=n; const m=FNS.mus; if(m&&m.pos){ const g=(FNS.mute||SND.off)?0:n*n*0.95; try{ m.pos.gain.setTargetAtTime(g,m.a.currentTime,0.25); }catch(_){} } fnChip(); }
+setInterval(()=>{ if(FNS.mus&&((typeof LOB!=='undefined'&&LOB.on)||(typeof OFF!=='undefined'&&OFF.on)||document.hidden)){ try{ FNS.mus.pos.gain.setTargetAtTime(0,FNS.mus.a.currentTime,0.2); }catch(_){} } if(FNS.on||$('fnMu')) fnChip(); },500);
+function fnChip(){ let b=$('fnMu'); const show=FNS.on&&FNS.near>0.03&&!SND.off&&!(typeof LOB!=='undefined'&&LOB.on)&&!(typeof OFF!=='undefined'&&OFF.on);
+  if(!b){ if(!show) return; b=document.createElement('button'); b.id='fnMu'; b.type='button'; b.onclick=e=>{ e.stopPropagation(); FNS.mute=!FNS.mute; try{ localStorage.setItem('gr-fn-mute',FNS.mute?'1':'0'); }catch(_){} fnNear(); toast(FNS.mute?'🔇 كتمت صوت النافورة':'🔊 رجع صوت النافورة'); }; document.body.append(b); }
+  const t=FNS.mute?'⛲ 🔇 صوت النافورة':'⛲ 🔊 كتم النافورة'; if(b.textContent!==t) b.textContent=t; b.classList.toggle('on',show); }
+//--- 🎼 الموسيقى (أصلية · تتولد بالجهاز · نفس النوتات عند الكل لأنها من نفس البذرة)
+function fnMusic(on){ const a=acGet(); if(!on){ const M=FNS.mus; FNS.mus=null; if(M){ M.stop=true; try{ M.out.gain.setTargetAtTime(0,a.currentTime,0.5); }catch(_){} setTimeout(()=>{ try{ M.pos.disconnect(); }catch(_){} },3000); } return; }
+  if(!a||FNS.mus) return; const k=FNS.k, pos=a.createGain(); pos.gain.value=0; pos.connect(a.destination); const S=fnSynth(a,k,FNS.style,pos); const M={a,pos,out:S.out,stop:false}; FNS.mus=M;
+  const el=(Date.now()-FNS.t0)/1000, S16=FN_BEAT/4, total=FN_SEC[k].beats*4; let s=Math.max(0,Math.ceil(el/S16));
+  const tick=()=>{ if(M.stop||FNS.mus!==M) return; const now=a.currentTime, el2=(Date.now()-FNS.t0)/1000, off=now-el2; while(s<total){ const t=off+s*S16; if(t>now+1.2) break; if(t>=now-0.02) try{ S.play(s,t); }catch(_){} s++; } if(s<total) setTimeout(tick,250); };
+  tick(); }
+function fnSynth(a,k,sty,dest){ const out=a.createGain(), cmp=a.createDynamicsCompressor(); out.gain.value=0.68; cmp.threshold.value=-12; cmp.knee.value=8; cmp.ratio.value=10; cmp.attack.value=0.004; cmp.release.value=0.25; out.connect(cmp); cmp.connect(dest);   /* ضاغط: الختام ما يشق السماعة */
+  const cv=a.createConvolver(); { const len=a.sampleRate*2.4, bf=a.createBuffer(2,len,a.sampleRate); for(let c=0;c<2;c++){ const d=bf.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4); } cv.buffer=bf; } const wet=a.createGain(); wet.gain.value=sty===2?0.5:0.32; cv.connect(wet); wet.connect(out);
+  const nb=a.createBuffer(1,a.sampleRate,a.sampleRate); { const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  const env=(g,t,v,at,dec)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+at); g.gain.exponentialRampToValueAtTime(0.0001,t+at+dec); };
+  const send=(n,rv)=>{ n.connect(out); if(rv) { const s=a.createGain(); s.gain.value=rv; n.connect(s); s.connect(cv); } };
+  const tone=(type,f,t,v,at,dec,rv,f2)=>{ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dec*0.6); env(g,t,v,at,dec); o.connect(g); send(g,rv); o.start(t); o.stop(t+at+dec+0.05); };
+  const noise=(t,v,dec,ft,fq,q,rv)=>{ const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=nb; f.type=ft; f.frequency.value=fq; f.Q.value=q||0.8; env(g,t,v,0.002,dec); s.connect(f); f.connect(g); send(g,rv); s.start(t,Math.random()*0.5); s.stop(t+dec+0.05); };
+  const kick=(t,v)=>tone('sine',150,t,v,0.003,0.32,0,42), snare=(t,v)=>{ noise(t,v*0.8,0.17,'highpass',1400,0.7,0.2); tone('triangle',190,t,v*0.4,0.002,0.09); }, hat=(t,v,o)=>noise(t,v,o?0.18:0.035,'highpass',7500,0.7), clap=(t,v)=>{ [0,0.012,0.026].forEach(d=>noise(t+d,v,0.07,'bandpass',1600,1.2,0.35)); };
+  const dum=(t,v)=>{ tone('sine',110,t,v,0.003,0.42,0.15,68); noise(t,v*0.15,0.05,'lowpass',500,0.7); }, tak=(t,v)=>{ noise(t,v,0.06,'bandpass',2600,2.2,0.15); tone('sine',640,t,v*0.25,0.002,0.05); };
+  const timp=(t,v,n)=>{ tone('sine',hz(n),t,v,0.004,1.3,0.35,hz(n)*0.94); noise(t,v*0.2,0.25,'lowpass',300,0.6,0.3); }, crash=(t,v)=>noise(t,v,1.9,'highpass',3200,0.5,0.6);
+  const pad=(ns,t,d,v,type,cut,rv)=>ns.forEach(n=>[-6,0,6].forEach(dt=>{ const o=a.createOscillator(), f=a.createBiquadFilter(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=hz(n); o.detune.value=dt; f.type='lowpass'; f.frequency.value=cut||1200; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+Math.min(1.2,d*0.3)); g.gain.setValueAtTime(v,t+d*0.75); g.gain.linearRampToValueAtTime(0,t+d); o.connect(f); f.connect(g); send(g,rv==null?0.6:rv); o.start(t); o.stop(t+d+0.05); }));
+  const pluck=(n,t,v,dec,type)=>{ const o=a.createOscillator(), o2=a.createOscillator(), f=a.createBiquadFilter(), g=a.createGain(); o.type=type||'sawtooth'; o2.type='square'; o.frequency.value=hz(n); o2.frequency.value=hz(n)*1.003; f.type='lowpass'; f.frequency.setValueAtTime(3600,t); f.frequency.exponentialRampToValueAtTime(500,t+dec); env(g,t,v,0.004,dec); const g2=a.createGain(); g2.gain.value=0.25; o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); send(g,0.35); o.start(t); o2.start(t); o.stop(t+dec+0.06); o2.stop(t+dec+0.06); };
+  const piano=(n,t,v)=>{ tone('sine',hz(n),t,v,0.006,2.0,0.5); tone('triangle',hz(n)*2.001,t,v*0.16,0.006,1.2,0.4); };
+  const brass=(ns,t,d,v)=>ns.forEach(n=>{ const o=a.createOscillator(), f=a.createBiquadFilter(), g=a.createGain(); o.type='sawtooth'; o.frequency.value=hz(n); f.type='lowpass'; f.frequency.setValueAtTime(400,t); f.frequency.linearRampToValueAtTime(2600,t+0.08); f.frequency.exponentialRampToValueAtTime(900,t+d); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(f); f.connect(g); send(g,0.45); o.start(t); o.stop(t+d+0.05); });
+  const riser=(t,d,v)=>{ const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=nb; s.loop=true; f.type='bandpass'; f.Q.value=2; f.frequency.setValueAtTime(300,t); f.frequency.exponentialRampToValueAtTime(7000,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+d); g.gain.linearRampToValueAtTime(0,t+d+0.05); s.connect(f); f.connect(g); send(g,0.3); s.start(t); s.stop(t+d+0.1); };
+  // الهارموني: ري صغير (Dm–B♭–F–C) · الخليجي على مقام بياتي (ربع تون)
+  const RO=[38,34,41,36], MIN=[1,0,0,0], SC=sty===0?[62,63.5,65,67,69,70,72,74]:[62,64,65,67,69,70,72,74];
+  const chord=bar=>{ const r=RO[bar%4]; return [r, r+(MIN[bar%4]?3:4), r+7]; };
+  const MOT=[[0,1,2,1,0,-1,0,null],[2,null,1,0,1,null,-1,0],[0,0,2,4,3,2,1,null],[4,3,2,null,1,2,0,null]];
+  const play=(s,t)=>{ // s = رقم الـ16th من بداية العرض
+    const b=s/4, sec=fnSecAt(k,b); if(!sec) return; const st=sec.s, bs=b-sec.i0, bar=Math.floor(b/4), st16=s%16, beat=st16%4===0, ch=chord(bar), lvl=st==='in'?0.55:st==='out'?0.5:1;
+    // 🎹 الفرش (أول كل مازورة)
+    if(st16===0&&st!=='fin'){ const ns=ch.map(n=>n+24); if(sty===3) pad(ns,t,2.4,0.045*lvl,'sawtooth',1500,0.4); else if(sty===1) pad(ns.concat([ch[0]+36]),t,2.5,0.048*lvl,'sawtooth',1100,0.7); else pad(ns,t,2.5,0.052*lvl,'triangle',sty===0?1600:1000); }
+    if(st==='fin'&&st16===0&&bs<1){ kick(t,0.9); crash(t,0.5); timp(t,0.7,ch[0]+12); brass(ch.map(n=>n+24).concat([ch[0]+36]),t,2.3,0.05); pad(ch.map(n=>n+12).concat(ch.map(n=>n+24)),t,2.6,0.04,'sawtooth',1800); return; }
+    if(st==='fin') return;
+    // 🔊 البيس
+    if(st!=='in'&&st!=='out'){ if(sty===3){ if(st16%4===2) tone('sawtooth',hz(ch[0]),t,0.06,0.005,0.22,0,hz(ch[0])*0.99); } else if(beat&&(st16===0||st16===8)) tone('sine',hz(ch[0]),t,0.17,0.01,0.9,0.05); }
+    // 🥁 الإيقاع
+    const roll=st==='up'; if(st!=='in'&&st!=='out'){
+      if(sty===0){ if([0,6,10].includes(st16)) dum(t,0.42); if([4,8,12,14].includes(st16)) tak(t,0.22); if(st!=='a'&&(st16===4||st16===12)) clap(t,0.32); if(st16%2===1) noise(t,0.03,0.03,'highpass',6000,0.7); }
+      else if(sty===1){ if(st16===0) timp(t,0.45,ch[0]+12); if(st16===8&&st!=='a') timp(t,0.3,ch[0]+19); if(st==='top'&&(st16===0||st16===8)) brass(ch.map(n=>n+24),t,0.5,0.035); if(st16%4===0&&st!=='a') snare(t,0.06); }
+      else if(sty===2){ if(st16===0||st16===10) kick(t,0.35); if(st16===4||st16===12) snare(t,0.1); if(st16%2===0) hat(t,0.04); }
+      else { if(st16%4===0) kick(t,0.45); if(st16===4||st16===12) clap(t,0.25); if(st16%2===1) hat(t,0.07,st16%4===3); } }
+    if(roll){ const p=bs/sec.n, every=p<0.5?2:1; if(st16%every===0) snare(t,0.05+0.18*p); if(bs===0) riser(t,sec.n*FN_BEAT,0.18); }
+    // 🎶 اللحن
+    if(st==='a'||st==='b'||st==='top'||(st==='in'&&sty===2)){ const mo=MOT[Math.floor(fnRnd(bar*7+3)*MOT.length)], step=Math.floor(st16/2); if(st16%2===0){ const dg=mo[step%8]; if(dg!=null&&fnRnd(s)<(st==='in'?0.5:0.95)){ const base=SC[(dg+bar*2+14)%SC.length]+(st==='top'?12:0), v=(st==='top'?0.11:0.085)*lvl;
+          if(sty===0) pluck(base,t,v*1.1,0.5); else if(sty===1){ if(st16%4===0) brass([base],t,FN_BEAT*0.95,v*0.55); pluck(base+12,t,v*0.3,0.3,'triangle'); } else if(sty===2) piano(base,t,v*1.2); else pluck(base+12,t,v*0.7,0.18,'square'); } }
+      if(sty===3&&st!=='a'){ const arp=[0,1,2,1][st16%4]; pluck(ch[arp]+36,t,0.025,0.12,'sawtooth'); } }
+    if(st==='out'&&bs===0){ piano(ch[0]+36,t,0.06); } };
+  return {play,out}; }
+//--- 🎧 نفس الموسيقى ملف WAV (للفيديو والمراجعة) — OfflineAudioContext
+async function fnRender(k,sty,seed){ const S16=FN_BEAT/4, total=FN_SEC[k].beats*4, sr=44100, dur=total*S16+3.5, a=new OfflineAudioContext(2,Math.ceil(sr*dur),sr); const old=FNS.seed; FNS.seed=seed||1; const S=fnSynth(a,k,sty,a.destination); for(let s=0;s<total;s++) try{ S.play(s,0.05+s*S16); }catch(e){ console.warn('fn render',e); } FNS.seed=old;
+  const buf=await a.startRendering(), L=buf.getChannelData(0), Rr=buf.getChannelData(1); let pk=0; for(let i=0;i<L.length;i++) pk=Math.max(pk,Math.abs(L[i]),Math.abs(Rr[i])); const n=L.length, dv=new DataView(new ArrayBuffer(44+n*4)), ws=(o,t)=>{ for(let i=0;i<t.length;i++) dv.setUint8(o+i,t.charCodeAt(i)); };
+  ws(0,'RIFF'); dv.setUint32(4,36+n*4,true); ws(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,2,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr*4,true); dv.setUint16(32,4,true); dv.setUint16(34,16,true); ws(36,'data'); dv.setUint32(40,n*4,true);
+  for(let i=0;i<n;i++){ dv.setInt16(44+i*4,Math.max(-1,Math.min(1,L[i]))*32767,true); dv.setInt16(46+i*4,Math.max(-1,Math.min(1,Rr[i]))*32767,true); }
+  const u8=new Uint8Array(dv.buffer); let str=''; for(let i=0;i<u8.length;i+=32768) str+=String.fromCharCode.apply(null,u8.subarray(i,i+32768)); return {peak:pk,wav:btoa(str)}; }
+//--- 🗳️ تصويت الموسيقى + الورقة
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='fnD') return; const r=d.d||{}; if(r.ok){ FNS.n=Array.isArray(r.n)?r.n.map(x=>+x||0):FNS.n; FNS.win=Math.max(0,Math.min(3,+r.win||0)); FNS.me=r.me==null?null:+r.me; } else if(r.why==='member') toast('👑 التصويت للمشتركين'); if($('shFn')&&$('shFn').classList.contains('on')) fnPaint(); });
+function fnNext(){ const d=new Date(Math.floor(Date.now()/36e5)*36e5+36e5); return String(d.getHours()).padStart(2,'0')+':00'; }
+function fnPaint(){ const B=$('fnB'); if(!B) return; const tot=FNS.n.reduce((x,y)=>x+y,0)||0;
+  B.innerHTML='<div class="fnI">⏰ العرض <b>كل ساعة على رأس الساعة</b> · ولما تنزل <b>توصية جديدة</b> · ولما <b>يتحقق هدف</b><br>القادم: <b>'+mEsc(fnNext())+'</b>'+(FNS.on?' · <span class="fnL">● شغّال الحين</span>':'')+'</div>'
+    +'<div class="fnH">🎶 اختار موسيقى عرض الساعة — الأكثر أصوات يشتغل</div>'
+    +FN_STY.map((x,i)=>{ const n=FNS.n[i]||0, p=tot?Math.round(n*100/tot):0; return '<button type="button" class="fnO'+(FNS.me===i?' me':'')+(FNS.win===i&&tot?' win':'')+'" data-fs="'+i+'"><span class="t">'+x.n+(FNS.win===i&&tot?' 👑':'')+'</span><small>'+x.d+'</small><i style="width:'+p+'%"></i><b>'+n+'</b>'+(FNS.me===i?'<em>✓ صوتك</em>':'')+'</button>'; }).join('')
+    +'<div class="fnN">🎼 الموسيقى أصلية من تأليفنا — بدون أغاني عليها حقوق</div>'
+    +'<div class="fnR"><button type="button" id="fnSg">💡 اقترح موسيقى</button><button type="button" id="fnMt">'+(FNS.mute?'🔇 الصوت مكتوم':'🔊 الصوت شغّال')+'</button></div>';
+  B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ if(!fnOk()){ toast('👑 التصويت للمشتركين'); return; } FNS.me=+b.dataset.fs; fnPaint(); if(!brAsk('fnVote',{s:+b.dataset.fs})) toast('🗳️ صوتك انحسب'); else toast('🗳️ صوتك وصل — '+FN_STY[+b.dataset.fs].n); });
+  $('fnSg').onclick=()=>{ closeSheets(); $('shSug').classList.add('on'); const t=$('sugT'); if(t&&!t.value) { t.value='🎶 اقتراح موسيقى للنافورة: '; try{ t.focus(); }catch(_){} } };
+  $('fnMt').onclick=()=>{ FNS.mute=!FNS.mute; try{ localStorage.setItem('gr-fn-mute',FNS.mute?'1':'0'); }catch(_){} fnNear(); fnPaint(); }; }
+function fnSheet(){ let S0=$('shFn'); if(!S0){ S0=document.createElement('div'); S0.className='sheet'; S0.id='shFn'; S0.innerHTML='<div class="sbox"><div class="sh"><div><b>⛲🎶 النافورة الراقصة</b><small>🏙️ ساحة قولدن ريشيو</small></div><button class="x" type="button">✕</button></div><div id="fnB"></div></div>'; document.body.append(S0); S0.querySelector('.x').onclick=closeSheets; S0.addEventListener('click',e=>e.stopPropagation()); }
+  try{ closeCard(); }catch(_){} closeSheets(); fnPaint(); S0.classList.add('on'); brAsk('fnGet'); }
+{ const st=document.createElement('style'); st.textContent=`#fnMu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 150px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:7;display:none;padding:8px 16px;border-radius:999px;border:1.5px solid #F2B705;background:rgba(14,12,40,.86);color:#FFE08A;font:800 13px Tj,system-ui;box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transition:opacity .3s,transform .3s}#fnMu.on{display:block;opacity:1;transform:translateX(-50%)}body.lobby #fnMu,body.office #fnMu{display:none!important}
+#shFn .fnI{font:700 13px Tj,system-ui;color:#C9CCEF;line-height:1.9;margin:4px 0 10px}#shFn .fnI b{color:#FFE08A}#shFn .fnL{color:#7CFFB0}
+#shFn .fnH{font:800 14px Tj,system-ui;color:#fff;margin:6px 0 8px}#shFn .fnO{position:relative;display:block;width:100%;text-align:right;margin:0 0 8px;padding:10px 12px 10px 54px;border-radius:14px;border:1.5px solid rgba(242,183,5,.35);background:rgba(255,255,255,.05);color:#fff;overflow:hidden;cursor:pointer}
+#shFn .fnO .t{font:800 15px Tj,system-ui;position:relative;z-index:1}#shFn .fnO small{display:block;font:600 12px Tj,system-ui;color:#B9BCE6;position:relative;z-index:1}#shFn .fnO i{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(242,183,5,.08),rgba(242,183,5,.28));z-index:0}
+#shFn .fnO b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:800 16px Tj,system-ui;color:#FFE08A;z-index:1}#shFn .fnO em{position:absolute;left:12px;bottom:4px;font:700 10px Tj,system-ui;color:#7CFFB0;font-style:normal;z-index:1}#shFn .fnO.me{border-color:#7CFFB0}#shFn .fnO.win{border-color:#F2B705;box-shadow:0 0 0 1px #F2B705 inset}
+#shFn .fnN{font:600 12px Tj,system-ui;color:#9aa0d6;margin:6px 0 10px}#shFn .fnR{display:flex;gap:8px;margin-bottom:12px}#shFn .fnR button{flex:1;padding:10px;border-radius:12px;border:1.5px solid rgba(242,183,5,.5);background:rgba(242,183,5,.12);color:#FFE08A;font:800 13px Tj,system-ui;cursor:pointer}`; document.head.append(st); }
+//--- 🔌 الربط: كل فريم · التوصية · الهدف · منطقة المشي · القائمة السريعة · كاميرا ثابتة للتجربة/الفيديو
+{ const _s=step; step=function(dt){ _s(dt); try{ fnStep(dt); }catch(e){ if(!FNS.err){ FNS.err=String(e&&e.message||e); console.warn('fountain',e); } } }; }
+{ const _c=curCam; curCam=function(){ if(FNS.cam){ const c=FNS.cam; if(!FNS.pc) FNS.pc=new THREE.PerspectiveCamera(55,1,0.3,900); const p=FNS.pc, asp=innerWidth/innerHeight, fov=asp<1?70:55; if(Math.abs(p.aspect-asp)>0.001||p.fov!==fov){ p.aspect=asp; p.fov=fov; p.updateProjectionMatrix(); } p.position.set(c[0],c[1],c[2]); p.lookAt(c[3],c[4],c[5]); return p; } return _c(); }; }
+{ const _sf=sigFx; sigFx=function(){ const r=_sf.apply(this,arguments); try{ fnStart('sig'); }catch(_){} return r; }; }
+{ const _td=tpDrop; tpDrop=function(d){ const r=_td.apply(this,arguments); try{ fnStart('tp'); }catch(_){} return r; }; }
+WZ.push({x:0,z:24+PZ,r:5.6,t:'⛲🎶 النافورة الراقصة — صوّت للموسيقى',f:fnSheet});
+{ const _qp=qkPaint; qkPaint=function(){ _qp.apply(this,arguments); const G=$('qkG'); if(!G) return; const b=document.createElement('button'); b.className='g'; b.textContent='⛲🎶 النافورة الراقصة'; const s0=document.createElement('small'); s0.textContent='كل ساعة · توصية · هدف — صوّت للموسيقى'; b.append(s0); b.onclick=()=>{ try{ closeSheets(); }catch(_){} fnSheet(); }; G.append(b); }; }
+Object.assign(window.__hq,{fn:()=>({on:FNS.on,k:FNS.k,seed:FNS.seed,t0:FNS.t0,style:FNS.style,win:FNS.win,me:FNS.me,n:FNS.n,near:+FNS.near.toFixed(2),mute:FNS.mute,built:FNS.built,mus:!!FNS.mus,err:FNS.err||null,h:FNS.J?FNS.J.map(j=>+j.h.toFixed(1)).filter((x,i)=>i%4===0):null}),
+  fnShow:(k,ago)=>{ FNS.force=true; if(FNS.on){ FNS.on=false; try{ fnMusic(false); }catch(_){} } fnStart(k||'hr',Date.now()-(+ago||0)*1000); return FNS.on; }, fnForce:on=>{ FNS.force=!!on; }, fnStyle:s=>{ FNS.win=+s||0; }, fnSheet:()=>fnSheet(),
+  fnCam:(...v)=>{ FNS.cam=v.length?v:null; }, fnRender:(k,s,seed)=>fnRender(k||'hr',+s||0,seed), fnPos:()=>{ if(!fnBuild()) return null; FNS.F.getWorldPosition(_fnV); return [_fnV.x,_fnV.y,_fnV.z]; }});
 //=== 🏛️ v17.01 اللوبي الكبير — البرج 2 (جاسم 16 ديسمبر 08:02 «1–19 طبق» · «كلشي على مستوى عالمي» · «ترحيب حار بكل حب»)
 //    قاعة مستقلة (مشهد لحاله — المدينة توقف رسم وإنت داخل): سقف 20م · ثريا كريستال · جدار زجاج على البحر · رخام لامع ينعكس · خطوط ذهبية للأقسام
 //    استقبال + جدار مويه بالشعار · حوض سمك ضخم · درج ذهبي + 4 مصاعد زجاج · جلسات (Meshy) · بوابة الخروج من الداخل · ترحيب مردوف وسبيچه · موسيقى أصلية (كتم)
