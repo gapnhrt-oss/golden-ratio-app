@@ -2190,7 +2190,7 @@ function step(dt){ T+=dt; try{ rpStep(dt); citySend(dt); }catch(_){} try{ lifeSt
   __brain.rotation.y+=dt*0.4; __brain.children.forEach(c=>{ if(c.isSprite){ const a=c.userData.a+T*0.6; c.position.set(Math.cos(a)*1.9,Math.sin(a*1.3)*0.6,Math.sin(a)*1.9); } });
   __vault.rotation.z=Math.sin(T*0.4)*0.3; __dish.rotation.z=T*0.5; __dia.rotation.y+=dt; __air.material.opacity=0.7+Math.sin(T*4)*0.3;
   __tray.forEach((m,i)=>m.material.color.setHSL(0.13,1,0.58+Math.sin(T*4+i)*0.12)); beacon.material.color.setHSL(0,1,0.5+Math.sin(T*5)*0.2);
-  { const kk=WK?1:Math.min(2.6,Math.max(1,0.95/zoom)), rO=12.5+kk*2; orbit.position.y=roofY+7+kk*2.2; platS.forEach(s=>{ const a=s.userData.a+T*0.22; s.scale.set(4.6*kk,5.93*kk,1); s.position.set(Math.cos(a)*rO,Math.sin(T*1.2+s.userData.a*3)*0.6,Math.sin(a)*rO); }); }   //--- 📱 v16.75 كل ما بعدت الكاميرا تكبر (تبين من بعيد)
+  { const kk=WK?1:Math.min(2.6,Math.max(1,0.95/zoom)), rO=17.5+kk*2; orbit.position.y=roofY+7+kk*2.2; platS.forEach(s=>{ const a=s.userData.a+T*0.22; s.scale.set(4.6*kk,5.93*kk,1); s.position.set(Math.cos(a)*rO,Math.sin(T*1.2+s.userData.a*3)*0.6,Math.sin(a)*rO); }); }   //--- 📱 v16.75 كل ما بعدت الكاميرا تكبر (تبين من بعيد)
   tube.material.opacity=0.2+Math.sin(T*3)*0.05;
   if(!ptrs.size){ az+=azV; azV*=Math.pow(0.9,dt*60); idle+=dt; if(!spin&&idle>9&&ext>0.5){ spin=true; $('bSpin').classList.add('g'); } if(spin) az+=dt*(SKY.on?0.11:ext>0.5?0.16:0.06); }
   zoom+=(zoomT-zoom)*Math.min(1,dt*2.4);
@@ -2629,7 +2629,7 @@ function scdOpen(){ closeCard(); closeSheets(); const now=Date.now(), {T,F}=scdI
   setInterval(()=>{ try{ scdPaint(); }catch(_){} },30000); setInterval(()=>{ if(!document.hidden) brAsk('scdGet'); },300000); setTimeout(()=>brAsk('scdGet'),4000); }
 //--- 🧠 v16.38h (جاسم «فوق البرج غيمة على شكل مخ او عقل طايرة فوق الابراج ويتوصل فيها الافكار وكل الاشياء الي نطبقها · محد يقدر يوصلها الا انا»)
 //    غيمة مخ (فصّين من كور ناعمة) بين البرجين فوق · خيوط ذهبية من سطح كل برج للعقل ونقاط ضوء (الأفكار) تطير له · اضغطها: جاسم (admin) ← «عقل الشركة» · غيره ← 🔒
-let HQBOSS=false; const skyBrain=new THREE.Group(), brainPick=[], BRP=[]; skyBrain.userData.keep=true; const BRY=Y(10)+32, BRZ=0, BRG={s:2.4,t:2.4,n:0,res:0,on:false};   /* 🧠 v16.43 (جاسم 15:16 «ارفع العقل بعد فوق… كل مازادت الافكار يكبر») +11م · الحجم من الأفكار المطبقة والنتايج */   /* ☁️ v16.38j (جاسم 12:10 «الغيمه خلها فوق بعد وخل الاشياء الي كانت موجوده قبل») — أعلى ← سطح البرج 1 (الهلال الذهبي) يبين مثل قبل */ skyBrain.position.set(0,BRY,BRZ); skyBrain.scale.setScalar(2.4); scene.add(skyBrain);   /* 🧠 v16.38i (جاسم «المخ خله بنص البرج الرئيسي») فوق نص البرج 1 */
+let HQBOSS=false; const skyBrain=new THREE.Group(), brainPick=[], BRP=[]; skyBrain.userData.keep=true; const BRY=Y(10)+35, BRZ=0, BRG={s:2.4,t:2.4,n:0,res:0,on:false};   /* 🧠 v16.43 (جاسم 15:16 «ارفع العقل بعد فوق… كل مازادت الافكار يكبر») +11م · الحجم من الأفكار المطبقة والنتايج */   /* ☁️ v16.38j (جاسم 12:10 «الغيمه خلها فوق بعد وخل الاشياء الي كانت موجوده قبل») — أعلى ← سطح البرج 1 (الهلال الذهبي) يبين مثل قبل */ skyBrain.position.set(0,BRY,BRZ); skyBrain.scale.setScalar(2.4); scene.add(skyBrain);   /* 🧠 v16.38i (جاسم «المخ خله بنص البرج الرئيسي») فوق نص البرج 1 */
 const BRM={};
 { const bm=new THREE.MeshStandardMaterial({color:0xf6d2ff,emissive:0x7a2bb8,emissiveIntensity:.5,roughness:.6,metalness:.02,transparent:true,opacity:.94}), fm=new THREE.MeshStandardMaterial({color:0xe9b6ff,emissive:0x5a1a90,emissiveIntensity:.4,roughness:.7}); BRM.bm=bm; BRM.fm=fm;
   let sd0=7; const rnd=()=>{ sd0=(sd0*16807)%2147483647; return sd0/2147483647; };
@@ -3963,6 +3963,120 @@ WZ.push({x:0,z:24+PZ,r:5.6,t:'⛲🎶 النافورة الراقصة — صوّ
 Object.assign(window.__hq,{fn:()=>({on:FNS.on,k:FNS.k,seed:FNS.seed,t0:FNS.t0,style:FNS.style,win:FNS.win,me:FNS.me,n:FNS.n,near:+FNS.near.toFixed(2),mute:FNS.mute,built:FNS.built,mus:!!FNS.mus,err:FNS.err||null,h:FNS.J?FNS.J.map(j=>+j.h.toFixed(1)).filter((x,i)=>i%4===0):null}),
   fnShow:(k,ago)=>{ FNS.force=true; if(FNS.on){ FNS.on=false; try{ fnMusic(false); }catch(_){} } fnStart(k||'hr',Date.now()-(+ago||0)*1000); return FNS.on; }, fnForce:on=>{ FNS.force=!!on; }, fnStyle:s=>{ FNS.win=+s||0; }, fnSheet:()=>fnSheet(),
   fnCam:(...v)=>{ FNS.cam=v.length?v:null; }, fnRender:(k,s,seed)=>fnRender(k||'hr',+s||0,seed), fnPos:()=>{ if(!fnBuild()) return null; FNS.F.getWorldPosition(_fnV); return [_fnV.x,_fnV.y,_fnV.z]; }});
+//=== 🏰 v17.04 البرج الرئيسي أفخم بمراحل — من برا (جاسم 16 ديسمبر 09:51 «البرج الرئيسي لازم يكون افخم بمراحل من باقي الابراج» + 09:57 «1–12 طبق»)
+//    👑 تاج ذهبي مفتوح (16 قوس + جواهر) يرفع البرج ~33% ويشيل المخ مثل جوهرة · 🌟 حلقة إعلان 360° فوق السطح (الشعار يمشي، وبالليل تنوّر، ووقت النافورة تتلوّن)
+//    ✨ خطوط نور ذهبية تطلع من تحت لفوق بالليل · 🔦 4 كشافات تلف بالسما بالليل · 🚁 مهبط + طيارة تنزل وتطير · 🚪 مدخل ملكي: مظلة ذهب + درج رخام + سجادة + صقرين ذهب + نخل + ليموزين
+const T1X={on:true,t:0,parts:[],spots:[],gems:[],led:null,ringM:null,sweep:null,heli:null,hp:null,props:{},night:0,V:'1'};
+const t1Gold=new THREE.MeshStandardMaterial({color:0xF2B705,metalness:.95,roughness:.2,emissive:0x5a3c00,emissiveIntensity:.3});
+function t1Add(o,ext){ scene.add(o); o.userData.t1x=ext||'crown'; T1X.parts.push(o); return o; }
+//--- 🌟 حلقة الإعلان (رسمة وحدة ثابتة + تمشي + لمعة تلف)
+function t1RingTex(){ const w=2048,h=192, c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#05071c'); bg.addColorStop(.5,'#0d1240'); bg.addColorStop(1,'#05071c'); g.fillStyle=bg; g.fillRect(0,0,w,h);
+  g.fillStyle='#F2B705'; g.fillRect(0,6,w,5); g.fillRect(0,h-11,w,5);
+  const seg=w/3; for(let k=0;k<3;k++){ const x0=k*seg;
+    // ✦ اللولب الذهبي (الشعار)
+    g.save(); g.translate(x0+120,h/2+4); g.strokeStyle='#FFD25A'; g.lineWidth=7; g.beginPath(); for(let i=0;i<=120;i++){ const t=i/120*3.2*Math.PI, r=3.2*Math.pow(1.618,2*t/Math.PI)*0.55; const x=r*Math.cos(t), y=r*Math.sin(t); i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); g.restore();
+    const gr=g.createLinearGradient(0,40,0,150); gr.addColorStop(0,'#FFF1BF'); gr.addColorStop(.55,'#F2B705'); gr.addColorStop(1,'#B57E00'); g.fillStyle=gr; g.textBaseline='middle';
+    g.font='800 92px Tj, system-ui'; g.textAlign='left'; g.direction='ltr'; g.fillText('GOLDEN RATIO',x0+210,h/2+6);
+    g.font='800 70px Tj, system-ui'; g.direction='rtl'; g.textAlign='right'; g.fillText('قولدن ريشيو',x0+seg-40,h/2+8);
+    g.fillStyle='#FFE08A'; g.font='700 46px system-ui'; g.textAlign='center'; g.direction='ltr'; g.fillText('✦',x0+seg-330,h/2+4); }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.anisotropy=4; return t; }
+function t1Build(){
+  // 🌟 الحلقة
+  const rY=roofY+0.6, rH=3.4, R=RT+0.28;
+  const rm=new THREE.MeshBasicMaterial({map:t1RingTex(),side:THREE.FrontSide}); T1X.ringM=rm; const ring=t1Add(new THREE.Mesh(new THREE.CylinderGeometry(R,R,rH,128,1,true),rm)); ring.position.y=rY+rH/2;
+  const swT=tex(256,16,(g,w,h)=>{ const q=g.createLinearGradient(0,0,w,0); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(.5,'rgba(255,248,220,.85)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.fillRect(0,0,w,h); }); swT.wrapS=THREE.RepeatWrapping;
+  const sw=t1Add(new THREE.Mesh(new THREE.CylinderGeometry(R+0.03,R+0.03,rH,128,1,true),new THREE.MeshBasicMaterial({map:swT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55}))); sw.position.y=ring.position.y; swT.repeat.set(1,1); T1X.sweep=sw;
+  [rY,rY+rH].forEach(y=>{ const t=t1Add(new THREE.Mesh(new THREE.TorusGeometry(R+0.05,0.16,8,140),t1Gold)); t.rotation.x=Math.PI/2; t.position.y=y; });
+  // 👑 التاج الملكي: حزام ذهب بجواهر + 8 رماح طويلة و8 قصيرة (بأطرافها جواهر) + 4 أقواس تلتقي فوق تحت المخ (المخ = جوهرة التاج)
+  const y0=rY+rH, GEM=[0xff2a55,0x1fe08a,0x3a6bff,0xfff1bf], bandH=2.4;
+  { const bd=t1Add(new THREE.Mesh(new THREE.CylinderGeometry(R+0.1,R+0.25,bandH,128,1,true),t1Gold)); bd.position.y=y0+bandH/2; bd.material.side=THREE.DoubleSide;
+    const N=32, gI=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.32,0),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xff2a55,emissiveIntensity:.5,metalness:.2,roughness:.05}),N), o=new THREE.Object3D(), cl=new THREE.Color();
+    for(let i=0;i<N;i++){ const a=i/N*Math.PI*2; o.position.set(Math.sin(a)*(R+0.32),y0+bandH/2,Math.cos(a)*(R+0.32)); o.rotation.set(0,a,0); o.scale.set(1,1.4,0.6); o.updateMatrix(); gI.setMatrixAt(i,o.matrix); gI.setColorAt(i,cl.setHex(GEM[i%4])); } t1Add(gI); T1X.bandG=gI; }
+  const yb=y0+bandH;
+  for(let k=0;k<16;k++){ const a=k/16*Math.PI*2, tall=k%2===0, hh=tall?9.5:5.2, rb=tall?1.0:0.7, piv=t1Add(new THREE.Group()); piv.position.set(Math.sin(a)*(R-0.2),yb,Math.cos(a)*(R-0.2)); piv.rotation.set(0,a,0); piv.rotateX(tall?0.14:0.2);
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(rb,hh,tall?8:6),t1Gold); sp.position.y=hh/2; piv.add(sp);
+    const bl=new THREE.Mesh(new THREE.SphereGeometry(rb*1.05,14,10),t1Gold); bl.scale.y=0.6; bl.position.y=0.2; piv.add(bl);
+    const gm=new THREE.MeshStandardMaterial({color:GEM[k%4],emissive:GEM[k%4],emissiveIntensity:.55,metalness:.3,roughness:.08}); const gem=new THREE.Mesh(new THREE.OctahedronGeometry(tall?0.85:0.55,1),gm); gem.position.y=hh+(tall?0.7:0.45); gem.scale.y=1.35; piv.add(gem); T1X.gems.push(gem); }
+  // 4 أقواس من الرماح الكبيرة تلتقي فوق بالنص
+  for(let k=0;k<4;k++){ const a=k/4*Math.PI*2, P=[[R-0.4,yb+3.5],[R-1.6,yb+9.5],[R*0.62,yb+14.2],[R*0.28,yb+16.2],[0,yb+16.6]];
+    t1Add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(([r,y])=>new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r))),40,0.34,10,false),t1Gold)); }
+  { const cr=t1Add(new THREE.Mesh(new THREE.SphereGeometry(0.9,20,14),t1Gold)); cr.position.y=yb+16.8; }
+  T1X.top=yb+16.8;
+  // 🔦 الكشافات (بالليل بس)
+  const spM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uA:{value:0},uC:{value:new THREE.Color(0xfff1c8)}},
+    vertexShader:'varying float vY; void main(){ vY=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'uniform float uA; uniform vec3 uC; varying float vY; void main(){ float a=pow(vY,2.2)*uA; gl_FragColor=vec4(uC,a); }'});
+  const spG=new THREE.CylinderGeometry(0.35,7,110,24,1,true); spG.translate(0,-55,0); spG.rotateX(Math.PI);   // الرأس عند الأصل والشعاع لفوق
+  for(let k=0;k<4;k++){ const piv=t1Add(new THREE.Group()); const a=k/4*Math.PI*2; piv.position.set(Math.sin(a+Math.PI/4)*(R-0.3),yb+0.4,Math.cos(a+Math.PI/4)*(R-0.3)); const b=new THREE.Mesh(spG,spM.clone()); piv.add(b); T1X.spots.push({piv,b,ph:k*1.7}); }
+  // ✨ خطوط نور على الـ14 عمود الذهب (تطلع من تحت لفوق بالليل)
+  { const lt=tex(16,512,(g,w,h)=>{ g.fillStyle='rgba(0,0,0,0)'; g.clearRect(0,0,w,h); for(const [y,s] of [[60,40],[250,70],[400,30]]){ const q=g.createLinearGradient(0,y-s,0,y+s); q.addColorStop(0,'rgba(255,210,90,0)'); q.addColorStop(.5,'rgba(255,240,190,1)'); q.addColorStop(1,'rgba(255,210,90,0)'); g.fillStyle=q; g.fillRect(0,y-s,w,s*2); } g.fillStyle='rgba(242,183,5,.18)'; g.fillRect(0,0,w,h); });
+    lt.wrapT=THREE.RepeatWrapping; lt.repeat.set(1,2.2); const lm=new THREE.MeshBasicMaterial({map:lt,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}); T1X.led=lm;
+    for(let k=0;k<14;k++){ const a=k/14*Math.PI*2+Math.PI/14, p=t1Add(new THREE.Mesh(new THREE.PlaneGeometry(0.24,Y(10)+0.4),lm),'body'); p.position.set(Math.sin(a)*(RT+0.77),(Y(10)-0.45)/2,Math.cos(a)*(RT+0.77)); p.rotation.y=a; } }
+  // 🚁 المهبط (صوب اليمين على مستوى السطح) + دعامات
+  { const hp=new THREE.Group(), a=Math.PI/2, rr0=RT+5.6; hp.position.set(Math.sin(a)*rr0,roofY+0.35,Math.cos(a)*rr0); t1Add(hp); T1X.hp=hp;
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.8,4.6,0.35,48),new THREE.MeshStandardMaterial({color:0x1b1d2a,roughness:.7})); hp.add(pad);
+    const hT=tex(512,512,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle='#F2B705'; g.lineWidth=18; g.beginPath(); g.arc(w/2,h/2,200,0,7); g.stroke(); g.fillStyle='#ffffff'; g.font='900 300px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('H',w/2,h/2+16); });
+    const hm=new THREE.Mesh(new THREE.CircleGeometry(4.5,48),new THREE.MeshBasicMaterial({map:hT,transparent:true})); hm.rotation.x=-Math.PI/2; hm.rotation.z=a; hm.position.y=0.19; hp.add(hm);
+    const ed=new THREE.Mesh(new THREE.TorusGeometry(4.75,0.12,8,64),t1Gold); ed.rotation.x=Math.PI/2; ed.position.y=0.2; hp.add(ed);
+    const lI=new THREE.InstancedMesh(new THREE.SphereGeometry(0.13,8,6),new THREE.MeshBasicMaterial({color:0x7CFFB0}),16), o=new THREE.Object3D(); for(let i=0;i<16;i++){ const b=i/16*Math.PI*2; o.position.set(Math.cos(b)*4.5,0.3,Math.sin(b)*4.5); o.updateMatrix(); lI.setMatrixAt(i,o.matrix); } hp.add(lI); T1X.hpL=lI;
+    [-2.4,2.4].forEach(s=>{ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,8.2,8),t1Gold); st.position.set(-3.3,-3.6,s); st.rotation.z=-0.72; hp.add(st); }); }
+  // 🚪 المدخل الملكي (قدام: باب البرج 1 صوب الساحة)
+  { const E=new THREE.Group(); E.position.set(-2,0,RT+0.9); t1Add(E,'gate'); T1X.gate=E;
+    const marb=tex(256,256,(g,w,h)=>{ g.fillStyle='#f3efe6'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(150,140,120,.35)'; g.lineWidth=1.4; for(let i=0;i<14;i++){ g.beginPath(); let x=(i*53)%w, y=0; g.moveTo(x,y); for(let j=0;j<8;j++){ x+=Math.sin(i+j)*18; y+=h/8; g.lineTo(x,y); } g.stroke(); } }); const mM=new THREE.MeshStandardMaterial({map:marb,roughness:.25,metalness:.05});
+    // مظلة ذهب نص بيضاوية + نور تحتها + عمودين
+    { const sh=new THREE.Shape(); sh.moveTo(-6,0); sh.absellipse(0,0,6,5.2,Math.PI,0,true); sh.lineTo(6,0); sh.lineTo(-6,0); const cg=new THREE.ExtrudeGeometry(sh,{depth:0.32,bevelEnabled:true,bevelThickness:0.08,bevelSize:0.08,bevelSegments:2}); cg.rotateX(Math.PI/2);
+      const cn=new THREE.Mesh(cg,[new THREE.MeshStandardMaterial({color:0x14122a,roughness:.4,metalness:.3}),t1Gold]); cn.position.set(0,5.15,0.15); E.add(cn);
+      const ul=new THREE.Mesh(new THREE.CircleGeometry(1,40,0,Math.PI),new THREE.MeshBasicMaterial({color:0xFFE6A8,transparent:true,opacity:.85})); ul.scale.set(5.4,4.6,1); ul.rotation.x=Math.PI/2; ul.position.set(0,4.8,0.2); E.add(ul); T1X.canL=ul.material;
+      [-4.6,4.6].forEach(x=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.34,5,20),t1Gold); c.position.set(x,2.5,3.2); E.add(c); const cb=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.6,0.35,20),t1Gold); cb.position.set(x,0.17,3.2); E.add(cb); OBC.push([-2+x,RT+0.9+3.2,0.6]); }); }
+    // درج رخام 3 درجات + سجادة حمرا
+    for(let i=0;i<3;i++){ const s=new THREE.Mesh(new THREE.BoxGeometry(9.6-i*0.8,0.16,1.3-i*0.25),mM); s.position.set(0,0.08+i*0.16,0.65+(2-i)*0.42); E.add(s); }
+    { const cpT=tex(64,512,(g,w,h)=>{ g.fillStyle='#9e1b2a'; g.fillRect(0,0,w,h); g.fillStyle='#F2B705'; g.fillRect(4,0,5,h); g.fillRect(w-9,0,5,h); }); cpT.wrapT=THREE.RepeatWrapping; cpT.repeat.set(1,3);
+      const cp=new THREE.Mesh(new THREE.PlaneGeometry(2.6,7.5),new THREE.MeshStandardMaterial({map:cpT,roughness:.9})); cp.rotation.x=-Math.PI/2; cp.position.set(0,0.035,5.2); E.add(cp); }
+    // قواعد الصقور + أحواض النخل (القطع الحقيقية تنزل فوقها)
+    T1X.slots=[]; [-1,1].forEach(s=>{ const pd=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.3,1.5),new THREE.MeshStandardMaterial({color:0x111118,roughness:.15,metalness:.4})); pd.position.set(s*3.4,0.65,3.6); E.add(pd); const pt=new THREE.Mesh(new THREE.BoxGeometry(1.62,0.1,1.62),t1Gold); pt.position.set(s*3.4,1.33,3.6); E.add(pt); OBC.push([-2+s*3.4,RT+0.9+3.6,1.0]); T1X.slots.push({k:'t1_falcon',x:s*3.4,y:1.38,z:3.6,ry:s>0?-0.35:0.35,h:2.3,par:E});
+      const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.55,1.1,20),new THREE.MeshStandardMaterial({color:0x111118,roughness:.2,metalness:.5})); pl.position.set(s*6.6,0.55,1.6); E.add(pl); const pr=new THREE.Mesh(new THREE.TorusGeometry(0.75,0.06,6,30),t1Gold); pr.rotation.x=Math.PI/2; pr.position.set(s*6.6,1.1,1.6); E.add(pr); OBC.push([-2+s*6.6,RT+0.9+1.6,0.9]); const pm=t1Palm(); pm.position.set(s*6.6,1.0,1.6); pm.rotation.y=s; E.add(pm); });
+    // 🚘 ليموزين واقفة على اليمين
+    T1X.slots.push({k:'t1_car',x:8.6,y:0,z:6.4,ry:Math.PI*0.5,h:0,len:6.2,par:E}); OBC.push([-2+8.6,RT+0.9+6.4,2.4]); OBC.push([-2+8.6,RT+0.9+4.1,1.4]); OBC.push([-2+8.6,RT+0.9+8.7,1.4]); }
+  // نخفي اللوحة القديمة المسطحة (الحلقة صارت تعرض الاسم من كل الجهات) — اللولب الذهبي الـ3D يظل بالنص
+  try{ sign.visible=false; arS.visible=false; crown.children.forEach(o=>{ o.visible=false; }); }catch(_){}
+  setTimeout(t1Props,6000); }   /* القطع تنزل بعد ما المدينة تخلص تحميل */
+//--- 🌴 نخلة خفيفة (بدون ملف)
+function t1Palm(){ if(!T1X.frM){ const t=tex(64,256,(g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle='#3f8a3c'; g.lineWidth=3; for(let y=8;y<h;y+=7){ const k=1-y/h*0.75; g.beginPath(); g.moveTo(w/2,y); g.lineTo(w/2-26*k,y+16); g.moveTo(w/2,y); g.lineTo(w/2+26*k,y+16); g.stroke(); } g.strokeStyle='#5a7a2a'; g.lineWidth=4; g.beginPath(); g.moveTo(w/2,0); g.lineTo(w/2,h); g.stroke(); });
+    T1X.frM=new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,alphaTest:.4,roughness:.85}); const fg=new THREE.PlaneGeometry(1.2,3.0,1,8), pa=fg.attributes.position; for(let i=0;i<pa.count;i++){ const x=pa.getX(i), q=(pa.getY(i)+1.5)/3.0; pa.setXYZ(i,q*2.7,0.5*q-1.1*q*q,x*(1-0.65*q)); } fg.computeVertexNormals(); T1X.frG=fg; }
+  const P=new THREE.Group(), tr=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:.95}); let y=0; for(let k=0;k<6;k++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.17-k*0.01,0.21-k*0.01,0.55,8),tr); c.position.y=y+0.27; P.add(c); y+=0.5; }
+  for(let k=0;k<11;k++){ const f=new THREE.Mesh(T1X.frG,T1X.frM); f.position.y=y; f.rotation.set(0,k/11*Math.PI*2,(k%3-1)*0.12); P.add(f); } return P; }
+//--- 🧩 القطع الحقيقية (Meshy) — تنزل بس مرة
+function t1Props(){ m3Lib().then(()=>{ const seen={}; T1X.slots.forEach(S=>{ const url=(S.dir==='lobby'?'m3d/lobby/':'m3d/t1/')+S.k+'.glb?v='+(S.dir==='lobby'?'1':T1X.V);
+    const go=gl=>{ const root=gl.scene.clone(true); root.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(root), sz=new THREE.Vector3(), ct=new THREE.Vector3(); bb.getSize(sz); bb.getCenter(ct);
+      const sc=S.len?S.len/Math.max(sz.x,sz.z):S.h/sz.y; root.position.set(-ct.x*sc,-bb.min.y*sc,-ct.z*sc); root.scale.setScalar(sc); const w=new THREE.Group(); w.add(root); w.position.set(S.x,S.y,S.z); w.rotation.y=S.ry; S.par.add(w); T1X.props[S.k]=true;
+      root.traverse(o=>{ if(o.isMesh){ o.castShadow=true; if(o.material&&o.material.map) o.material.map.anisotropy=4; } }); };
+    if(seen[url]) seen[url].then(go).catch(()=>{}); else { seen[url]=new Promise((ok,no)=>new THREE.GLTFLoader().load(url,ok,undefined,no)); seen[url].then(go).catch(()=>{ T1X.props[S.k]='x'; }); } });
+    // 🚁 الطيارة
+    new THREE.GLTFLoader().load('m3d/t1/t1_heli.glb?v='+T1X.V,gl=>{ const root=gl.scene; root.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(root), sz=new THREE.Vector3(), ct=new THREE.Vector3(); bb.getSize(sz); bb.getCenter(ct); const sc=7/Math.max(sz.x,sz.z);
+      root.position.set(-ct.x*sc,-bb.min.y*sc,-ct.z*sc); root.scale.setScalar(sc); const H=new THREE.Group(); H.add(root);
+      const rot=new THREE.Mesh(new THREE.CircleGeometry(4.3,40),new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide})); rot.rotation.x=-Math.PI/2; rot.position.y=sz.y*sc+0.05; H.add(rot);
+      const bl=new THREE.Mesh(new THREE.BoxGeometry(8.4,0.05,0.22),new THREE.MeshStandardMaterial({color:0x222222})); bl.position.y=sz.y*sc+0.08; H.add(bl); H.userData.bl=bl; H.visible=false; scene.add(H); T1X.heli=H; T1X.props.t1_heli=true; },undefined,()=>{ T1X.props.t1_heli='x'; }); }); }
+//--- 🔁 كل فريم
+function t1Step(dt){ if(!T1X.built) return; T1X.t+=dt; const t=T1X.t, show=(typeof FNS!=='undefined'&&FNS.on), night=document.body.classList.contains('day')?0:1; T1X.night+=(night-T1X.night)*Math.min(1,dt*1.5); const nt=T1X.night;
+  const vis=ext>0.3||zoom<2; if(T1X.bandG) T1X.bandG.material.emissiveIntensity=0.35+0.6*nt; T1X.parts.forEach(o=>{ const k=o.userData.t1x; o.visible=k==='gate'?ext>0.15:k==='body'?true:vis; });
+  // الحلقة: تمشي + لمعة + ألوان وقت النافورة
+  T1X.ringM.map.offset.x-=dt*0.012; T1X.sweep.rotation.y+=dt*(show?1.6:0.7); T1X.sweep.material.opacity=0.25+0.5*nt;
+  if(show){ T1X.ringM.color.setHSL((t*0.12)%1,0.75,0.62); } else T1X.ringM.color.setScalar(0.78+0.22*nt);
+  // الجواهر تنبض + الكشافات + خطوط النور
+  T1X.gems.forEach((g,i)=>{ g.rotation.y+=dt*0.8; g.material.emissiveIntensity=0.45+nt*(0.6+0.4*Math.sin(t*2+i)); });
+  T1X.spots.forEach((s,i)=>{ const sp=show?1.4:0.35; s.piv.rotation.set(0.38+0.18*Math.sin(t*0.5*sp+s.ph),t*0.25*sp+s.ph,0,'YXZ'); const u=s.b.material.uniforms; u.uA.value=nt*(show?0.32:0.2); if(show) u.uC.value.setHSL((t*0.1+i*0.25)%1,0.8,0.65); else u.uC.value.setHex(0xfff1c8); s.b.visible=nt>0.05&&vis; });
+  T1X.led.opacity=nt*0.95; T1X.led.map.offset.y-=dt*(show?0.45:0.16); if(T1X.canL) T1X.canL.opacity=0.45+0.5*nt;
+  if(T1X.hpL) T1X.hpL.material.color.setHSL(0.38,1,0.45+0.25*Math.max(0,Math.sin(t*4))*nt);
+  // 🚁 دورة الطيارة (كل 3 دقايق تقريباً — نفس الوقت عند الكل)
+  const H=T1X.heli; if(H&&T1X.hp){ const cyc=180, c=T1X.hc!=null?T1X.hc:(Date.now()/1000)%cyc, P=T1X.hp.position, land=new THREE.Vector3(P.x,P.y+0.2,P.z); let p=null, yaw=-Math.PI/2, spin=0;
+    if(c<14){ const f=c/14, e=1-Math.pow(1-f,2); p=new THREE.Vector3(land.x+(1-e)*120,land.y+(1-e)*45+Math.sin(f*Math.PI)*4,land.z-(1-e)*60); spin=1; yaw=Math.atan2(-120,60)+Math.PI; }
+    else if(c<74){ p=land; spin=c<20||c>68?0.6:0.15; }
+    else if(c<88){ const f=(c-74)/14, e=f*f; p=new THREE.Vector3(land.x+e*110,land.y+e*55+f*3,land.z+e*80); spin=1; yaw=Math.atan2(110,80); }
+    H.visible=!!p&&vis; if(p){ H.position.copy(p); H.rotation.y=yaw; if(H.userData.bl) H.userData.bl.rotation.y+=dt*30*spin; } } }
+//--- 🔌 الربط
+{ try{ t1Build(); T1X.built=true; }catch(e){ console.warn('t1x',e); T1X.err=String(e&&e.message||e); } }
+{ const _s=step; step=function(dt){ _s(dt); try{ t1Step(dt); }catch(e){ if(!T1X.err2){ T1X.err2=String(e&&e.message||e); console.warn('t1x step',e); } } }; }
+Object.assign(window.__hq,{t1heli:c=>{ T1X.hc=c==null?null:+c; },t1x:()=>({built:!!T1X.built,err:T1X.err||T1X.err2||null,props:T1X.props,night:+T1X.night.toFixed(2),top:T1X.top,heli:T1X.heli?T1X.heli.visible:null})});
 //=== 🏛️ v17.01 اللوبي الكبير — البرج 2 (جاسم 16 ديسمبر 08:02 «1–19 طبق» · «كلشي على مستوى عالمي» · «ترحيب حار بكل حب»)
 //    قاعة مستقلة (مشهد لحاله — المدينة توقف رسم وإنت داخل): سقف 20م · ثريا كريستال · جدار زجاج على البحر · رخام لامع ينعكس · خطوط ذهبية للأقسام
 //    استقبال + جدار مويه بالشعار · حوض سمك ضخم · درج ذهبي + 4 مصاعد زجاج · جلسات (Meshy) · بوابة الخروج من الداخل · ترحيب مردوف وسبيچه · موسيقى أصلية (كتم)
