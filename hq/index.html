@@ -1310,7 +1310,7 @@ function liveCap(g,x,y,cw,ch,S,lec){ if(ch<40*S) return; const who=lec.who==='s'
   g.save(); g.direction='rtl'; g.textBaseline='middle'; let yy=y;
   //💬 سؤال من الشاشة ورد مردوف/سبيچه
   const HT=LVS.hostTxt&&now-LVS.hostTxt.at<25000?LVS.hostTxt:null, Q=SCH.slice().reverse().find(m=>now-m.at<90000&&!/^🎙/.test(m.n)&&!/^📣/.test(m.t));
-  if((Q||HT)&&ch>150*S){ const qh=Math.min(ch*0.42,(HT&&Q?96:60)*S); g.fillStyle='rgba(30,10,60,.92)'; rr(g,x,yy,cw,qh,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); const R=x+cw-12*S; let ly=yy+20*S;
+  if(false&&(Q||HT)&&ch>150*S){ const qh=Math.min(ch*0.42,(HT&&Q?96:60)*S);   /* 🚫 v17.15 الكلام تحت بس */ g.fillStyle='rgba(30,10,60,.92)'; rr(g,x,yy,cw,qh,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); const R=x+cw-12*S; let ly=yy+20*S;
     const one=(t0,col,wt)=>{ g.textAlign='right'; g.fillStyle=col; fitFont(g,t0,cw-24*S,Math.round(20*S),wt); let t1=t0; while(t1.length>6&&g.measureText(t1).width>cw-24*S) t1=t1.slice(0,-2); if(t1!==t0) t1+='…'; g.fillText(t1,R,ly); ly+=30*S; };
     if(Q) one('💬 '+Q.n+' يسأل: '+Q.t,'#E6D8FF',700);
     if(HT) one('↩️ '+(HT.who==='s'?'سبيچه':'مردوف')+': '+chClean(HT.txt),'#FFE08A',800);
@@ -1351,9 +1351,9 @@ function liveStudio(g,w,h,S,por,lec,o){ const sp=lec.who==='s'?'s':'m', now=Date
   ['m','s'].forEach(k=>{ const hd=M.heads[k]; if(!hd) return; const on=k===sp; pill(g,(on?'🎙️ ':'')+(k==='m'?'مردوف':'سبيچه'),mx+hd[0],my+hd[1]-30*S,S,por?14:15,on?'#F2B705':'rgba(40,46,120,.88)',on?'#1a1300':'#fff','c'); });
   //❤️🔥👏 يطير من القعدة
   if(!Z) for(let i=RXS.length-1;i>=0;i--){ const r=RXS[i], p=(now-r.t0)/r.d; if(p>=1){ RXS.splice(i,1); continue; } g.globalAlpha=Math.min(1,(1-p)*1.6); g.font=Math.round((34+14*Math.sin(p*3))*S)+'px sans-serif'; g.textAlign='center'; g.fillText(r.e,mx+mw*(r.x+r.w*Math.sin(p*6)),my+mh*(0.7-p*1.1)); } g.globalAlpha=1;
-  //💬 سؤال الشاشة + الرد (فوق يمين الشارت)
+  //💬 سؤال الشاشة + الرد (فوق يمين الشارت) — 🚫 v17.15 (جاسم 18:25 «الجات لايروح بالشارت بس تحت افضل»): الكلام بشريط «نقاش الشاشة» تحت بس
   { const HT=LVS.hostTxt&&now-LVS.hostTxt.at<25000?LVS.hostTxt:null, Q=SCH.slice().reverse().find(m=>now-m.at<90000&&!/^🎙/.test(m.n)&&!/^📣/.test(m.t));
-    if(Q||HT){ const bw2=Math.min((o.cx1-o.cx0)*(por?0.96:0.5),700*S), bx=o.cx0+6*S, by2=o.top+22*S, bh2=((Q&&HT)?84:50)*S; g.fillStyle='rgba(30,10,60,.84)'; rr(g,bx,by2,bw2,bh2,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); let ly=by2+25*S;
+    if(false&&(Q||HT)){ const bw2=Math.min((o.cx1-o.cx0)*(por?0.96:0.5),700*S), bx=o.cx0+6*S, by2=o.top+22*S, bh2=((Q&&HT)?84:50)*S; g.fillStyle='rgba(30,10,60,.84)'; rr(g,bx,by2,bw2,bh2,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); let ly=by2+25*S;
       const one=(t0,col)=>{ g.textAlign='right'; g.fillStyle=col; fitFont(g,t0,bw2-24*S,Math.round(19*S),800); let t1=t0; while(t1.length>6&&g.measureText(t1).width>bw2-24*S) t1=t1.slice(0,-2); if(t1!==t0) t1+='…'; g.fillText(t1,bx+bw2-12*S,ly); ly+=32*S; };
       if(Q) one('💬 '+Q.n+' يسأل: '+Q.t,'#E6D8FF'); if(HT) one('↩️ '+(HT.who==='s'?'سبيچه':'مردوف')+': '+chClean(HT.txt),'#FFE08A'); } }
   //🎙️ اللي يتكلم + الفقرة (تحت يسار — نفس اللايف)
