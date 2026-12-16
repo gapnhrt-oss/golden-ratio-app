@@ -4465,7 +4465,7 @@ const LB_CFG={t2:{W:20,D:15,H:20,OB:LBOB.map(a=>a.slice()),AN:LBAN,title:'🏛�
   t1:{W:24,D:18,H:34,OB:[[-20.2,-15.8,-10.6,-5.4],[15.8,20.2,-10.6,-5.4],[15.8,20.2,3.4,8.6],[-20.2,-15.8,3.4,8.6],[-8.2,8.2,-18,-14.2]],AN:null,title:'👑 القاعة الملكية',sub:'البرج الرئيسي · أهلاً بالمتميز',chips:[['lift','🛗','المصاعد'],['majlis','🛋️','المجلس'],['trophy','🏆','الإنجازات'],['fall','💧','الشلال'],['chand','✨','الثريا'],['lounge','🌆','السطح'],['exit','🚪','الساحة']],hint:'👈 يسار الشاشة تمشي · يمين تطالع (فوق تشوف القبة) 👉'}};
 T1H.AN_H=LB_CFG.t1.AN=[['exit',0,16.7,1.4,'🚪 الخروج للساحة'],['lift',-15.6,-8,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',15.6,-8,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',15.6,6,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',-15.6,6,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],
   ['butler',-8.6,2.6,1.6,'☕ اطلب قهوة'],['majlis',-12,11,2.6,'🛋️ مجلس VIP — اجلس وتقهوى'],['trophy',8.2,-1.5,2.8,'🏆 قاعة الإنجازات'],['fall',0,-11.5,3.2,'💧 شلال قولدن ريشيو'],['chand',0,2,3.2,'✨ طالع الثريا الشلال'],['host',0,12.6,2.4,'👋 سلّم على مردوف وسبيچه']];
-T1H.AN_L=[['down',0,11.2,1.8,'🛗 انزل للقاعة الملكية'],['scr1',-5.2,-6.6,2.6,'📈 الشارت الحي — كبّره'],['scr2',5.2,-6.6,2.6,'🧠 التحليل التلقائي — اسمع مردوف وسبيچه']];
+T1H.AN_L=[['down',0,11.2,1.8,'🛗 انزل للقاعة الملكية'],['scr1',-6.2,-6.2,2.6,'📈 الشارت الحي — كبّره'],['scr2',6.2,-6.2,2.6,'🧠 التحليل التلقائي — اسمع مردوف وسبيچه']];
 //--- ⚙️ القاعة (أبعاد · عوائق · نقاط · الواجهة)
 function lbCfg(v){ const C=LB_CFG[v]; LBW=C.W; LBD=C.D; LBH=C.H; if(!LOB.built||LOB.bv!==v||!C.live) C.live=C.OB.map(a=>a.slice()); LBOB=C.live; LBAN=C.AN; LOB.rh=LBH; LOB.fy=0; LOB.room='hall';
   const u=$('lbUI'); if(u){ u.querySelector('.lbt b').textContent=C.title; $('lbSub').textContent=C.sub; const bb=u.querySelector('.lbb'); bb.innerHTML=C.chips.map(([k,i,t])=>'<button data-k="'+k+'"><i>'+i+'</i>'+t+'</button>').join(''); bb.querySelectorAll('button').forEach(b=>b.onclick=()=>lbGo(b.dataset.k)); $('lbHint').textContent=C.hint; } }
@@ -4567,7 +4567,7 @@ function t1hBuild(){ LOB.built=true; const W=24, D=18, H=34, hi=LOB.q==='hi'; co
     const gl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,9.5,96,1,true),S(0xd8f0ff,{transparent:true,opacity:0.07,roughness:0.02,metalness:0.6,depthWrite:false,side:THREE.DoubleSide})); gl.position.y=4.75; gl.renderOrder=5; L.add(gl);
     for(let k=0;k<24;k++){ const a=k/24*Math.PI*2; const m=new THREE.Mesh(new THREE.BoxGeometry(0.14,9.5,0.14),gold); m.position.set(Math.cos(a)*R,4.75,Math.sin(a)*R); L.add(m); } [0.05,9.5].forEach(y=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(R,0.14,8,120),gold); t.rotation.x=Math.PI/2; t.position.y=y; L.add(t); });
     // الشاشتين: الشارت الحي (نفس قناة المدينة) + التحليل التلقائي
-    const scrs=[[-0.42,(typeof scT!=='undefined'?scT:null),'📈 الشارت الحي'],[0.42,null,'🧠 التحليل التلقائي']]; T1H.scr=[];
+    const scrs=[[-0.56,(typeof scT!=='undefined'?scT:null),'📈 الشارت الحي'],[0.56,null,'🧠 التحليل التلقائي']]; T1H.scr=[];
     scrs.forEach(([a,tx,nm],i)=>{ const r=11.2, x=Math.sin(a)*r, z=-Math.cos(a)*r, g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=-a; L.add(g);
       if(!tx){ T1H.anaC=document.createElement('canvas'); T1H.anaC.width=1280; T1H.anaC.height=720; tx=new THREE.CanvasTexture(T1H.anaC); tx.encoding=THREE.sRGBEncoding; T1H.anaT=tx; }
       const s=new THREE.Mesh(new THREE.PlaneGeometry(10.4,5.85),new THREE.MeshBasicMaterial({map:tx,toneMapped:false})); s.position.y=4.9; g.add(s); T1H.scr.push(s);
