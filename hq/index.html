@@ -4165,8 +4165,8 @@ function lbLook(dx,dy){ LW.yaw-=dx*0.006; LW.pitch=Math.max(-1.05,Math.min(0.95,
   addEventListener('keyup',e=>{ const k=keyMap[e.code]; if(k) LW.keys[k]=0; },true); }
 //--- 🔌 التوصيل بالمدينة: الكاميرا · الخطوة · الرسم · باب البرج 2 · المصعد · القائمة السريعة
 { const _cc=curCam; curCam=function(){ return LOB.on?pcam:_cc(); }; const _st=step; step=function(dt){ if(LOB.on){ T+=dt; if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('on'); } /* التوست يختفي داخل اللوبي بعد */ try{ lbStep(dt); }catch(e){ if(!LOB.err){ LOB.err=String(e&&e.message||e); console.warn('lobby step',e); } } return; } _st(dt); }; }
-// 🔒 قبل موافقة جاسم: اللوبي يطلع له بس (الأدمن) أو بالرابط ?lobby=1 — بعد «طبق» نخلي LB_PUB=true
-const LB_PUB=false; const lbOk=()=>{ try{ return LB_PUB||HQBOSS||/[?&]lobby=1/.test(location.search); }catch(_){ return LB_PUB; } };
+// ✅ جاسم 16 ديسمبر 09:45 «افتح اللوبي للمشتركين» ← مفتوح للكل (LB_PUB=true)
+const LB_PUB=true; const lbOk=()=>{ try{ return LB_PUB||HQBOSS||/[?&]lobby=1/.test(location.search); }catch(_){ return LB_PUB; } };
 { const _we=wkEnter; wkEnter=function(tw,direct){ if(tw===2&&!direct&&WK&&!WK.in&&lbOk()){ lbOpen('door'); return; } return _we.apply(this,arguments); }; }
 { const _rb=railBuild; railBuild=function(){ const was=railCur; _rb.apply(this,arguments); if(cur===2&&lbOk()&&(was!==railCur||!rail.querySelector('.lbr'))){ const b=document.createElement('button'); b.className='lbr'; b.innerHTML='<i>🏛️</i><span>اللوبي</span><b class="s"></b>'; b.onclick=e=>{ e.stopPropagation(); lbOpen('rail'); }; rail.appendChild(b); } }; railCur=-1; railBuild(); }
 { const _qp=qkPaint; qkPaint=function(){ _qp.apply(this,arguments); const G=$('qkG'); if(!G||!lbOk()) return; const b=document.createElement('button'); b.className='g'; b.textContent='🏛️ لوبي البرج 2 — جديد ✨'; const s0=document.createElement('small'); s0.textContent='ثريا · حوض سمك ضخم · مصاعد زجاج · إطلالة البحر'; b.append(s0); b.onclick=()=>{ closeSheets(); lbOpen('quick'); }; G.prepend(b); }; }
