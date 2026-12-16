@@ -2081,7 +2081,7 @@ function talkTo(m,t){ const id=++talkSeq, nm=m.nm||m.nick||'زائر', me=WK.o.g
   const done=r=>{ const fb=!r; if(fb) r=WKR[Math.floor(Math.random()*WKR.length)]; m.hist.push({a:r}); say(m,r.length>70?r.slice(0,68)+'…':r,4.5); wkLog(nm,r); if(WK&&WK.sit&&WK.sit.kind==='diw') chatAdd(nm,m.lv>=0?m.lv:0,r); };
   talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm:String(nm).slice(0,30),role:String(m.tt||m.title||'').slice(0,60),look:String(m.kind||m.castK||''),place:WK.in?('داخل البرج '+WK.in):'الساحة',fem:/hijab|suitw|wom|anw|crw|staffw|sbc/.test(String(m.kind||'')+String(m.castK||''))},hist:m.hist.slice(-6)});
   if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(8,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
-function talkBack(d){ try{ if(d&&d.au&&!SND.off&&/^data:audio\/(mpeg|mp3|wav|ogg);base64,/.test(d.au)){ const a=new Audio(d.au); a.volume=0.9; a.play().catch(()=>{}); } }catch(_){} const w=talkW[d.id]; if(!w) return; delete talkW[d.id]; const r=String(d.txt||'').trim(); w.done(d.err||!r?null:r); }
+function talkBack(d){ try{ if(d&&d.au&&!SND.off&&/^data:audio\/(mpeg|mp3|wav|ogg);base64,/.test(d.au)){ const a=new Audio(d.au); a.volume=0.9; a.play().catch(()=>{}); } }catch(_){} const w=talkW[d.id]; if(!w) return; delete talkW[d.id]; const r=String(d.txt||'').trim(); w.done(d.err||!r?null:r,d.err); }
 //=== 🚶 v16.38l مشي طبيعي (جاسم 12:46 «خلهم يمشون جنهم اشخاص عاديه والكامره تلحقهم»)
 // سرعة إنسان: كل شخص له خطوته (1.35–1.8 م/ث بدل 3 ثابتة) · يبدأ شوي شوي ويهدّي قبل ما يوقف · يلف بنعومة (مو لفة مكسورة)
 function gait(o){ if(!o.gsp) o.gsp=1.35+Math.random()*0.45; return o.gsp; }
@@ -3472,10 +3472,13 @@ try{ if(localStorage.getItem('gr-hq-3d')==='0') M3D.on=false; }catch(_){}
 function m3Lib(){ if(M3D.ld) return M3D.ld; const add=src=>new Promise((r,j)=>{ const s=document.createElement('script'); s.src=src; s.onload=r; s.onerror=j; document.head.append(s); });
   M3D.ld=add('../lib/three-r128-gltf.js?v=1').then(()=>add('../lib/three-r128-skel.js?v=1')); return M3D.ld; }
 function m3Get(k){ if(M3D.c[k]) return M3D.c[k]; const e=M3D.c[k]={ready:false,bad:false};
-  m3Lib().then(()=>new THREE.GLTFLoader().load('m3d/'+k+'.glb?v='+M3V, g=>{ e.scene=g.scene; e.clips={}; g.animations.forEach(a=>{ e.clips[a.name]=a; });
+  m3Lib().then(()=>new THREE.GLTFLoader().load('m3d/'+k+'.glb?v='+M3V, g=>{ e.scene=g.scene; e.clips={}; g.animations.forEach(a=>{ e.clips[a.name]=a; }); try{ if(e.clips.idle) e.clips.idle=m3Calm(e.clips.idle); }catch(_){}
     g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.frustumCulled=false; if(o.material){ o.material.metalness=Math.min(o.material.metalness||0,0.25); o.material.roughness=Math.max(o.material.roughness||0.6,0.55); } } });
     g.scene.updateMatrixWorld(true); let y0=1e9,y1=-1e9; g.scene.traverse(o=>{ if(o.isBone){ o.getWorldPosition(_m3v); y0=Math.min(y0,_m3v.y); y1=Math.max(y1,_m3v.y); } }); e.h=Math.max(0.3,(y1-y0)*1.12); e.ready=true;   /* الطول من العظام (الـ Box3 حق المجسم المربوط بالهيكل يطلع غلط) */ }, undefined, ()=>{ e.bad=true; })).catch(()=>{ e.bad=true; });
   return e; }
+//--- 🧍 v17.16 (جاسم 19:47 «ليش الشخصيات تلف يمين يسار خلهم ثابتين شوي واقفين ناس كشخه يكونون واقفين بثقه»): وقفة Meshy (idle) كانت تلف الجسم والراس ±50° كل 4 ث
+//    ← وقفة ثابتة عدلة (أول فريم) + تنفّس خفيف جداً (أقل من 3° بالراس) كل 5 ث — نفس الشي بالمدينة وكل القاعات
+function m3Calm(c){ const D=5.2, tr=c.tracks.map(t=>{ const I=t.createInterpolant(), n=t.getValueSize(), a=Array.from(I.evaluate(0)).slice(0,n), b=Array.from(I.evaluate(0.12)).slice(0,n); return new t.constructor(t.name,[0,D/2,D],a.concat(b,a)); }); return new THREE.AnimationClip('idle',D,tr); }
 function m3On(o){ const c=o.cast, e=m3Get(c.k); if(!e.ready||c.m3) return false; const root=THREE.SkeletonUtils.clone(e.scene); root.scale.setScalar(c.H/e.h); o.g.add(root);
   const mx=new THREE.AnimationMixer(root), A={}; for(const k in e.clips) A[k]=mx.clipAction(e.clips[k]); c.m3={root,mx,A,cur:null}; c.ms.visible=false; return true; }
 function m3Off(o){ const c=o.cast; if(!c||!c.m3) return; try{ c.m3.mx.stopAllAction(); }catch(_){} o.g.remove(c.m3.root); c.m3=null; c.ms.visible=true; }
@@ -4405,7 +4408,9 @@ function lbStep(dt){ LOB.t+=dt; const hi=LOB.q==='hi', o=LOB.me, t=LOB.t;
   LOB.rays.forEach((r,i)=>{ if(r){ r.material.opacity=0.28+Math.sin(t*0.6+i*1.7)*0.18; } });
   if(LOB.bub){ const a=LOB.bub.p.geometry.attributes.position; for(let i=0;i<a.count;i++){ let y=a.getY(i)+dt*(0.5+(i%5)*0.12); if(y>LOB.bub.y1) y=LOB.bub.y0; a.setY(i,y); } a.needsUpdate=true; }
   if(hi) LOB.smoke.forEach(sm=>{ sm.t+=dt; const f=(sm.t%4.2)/4.2; sm.s.position.set(sm.x+Math.sin(sm.t*1.3)*0.18*f,1.45+f*2.6,sm.z+Math.cos(sm.t)*0.12*f); const sc=0.25+f*1.1; sm.s.scale.set(sc,sc,1); sm.s.material.opacity=Math.sin(f*Math.PI)*0.32; });
-  LOB.hosts.forEach(h=>{ if(o&&!LOB.cine){ const dx=o.g.position.x-h.g.position.x, dz=o.g.position.z-h.g.position.z; if(Math.hypot(dx,dz)<9) turnTo(h.g,Math.atan2(dx,dz),dt*3); } });
+  // 🧍 v17.16 (جاسم «خلهم ثابتين… واقفين بثقه»): المذيعين ما يلحقونك بكل خطوة — يلفون لك بهدوء بس إذا قربت (أقل من 4.5م) أو كلمتهم، ويثبتون · بعدها يرجعون لوقفتهم
+  LOB.hosts.forEach(h=>{ if(h.hy==null) h.hy=h.g.rotation.y; let tg=h.hy; if(o&&!LOB.cine){ const dx=o.g.position.x-h.g.position.x, dz=o.g.position.z-h.g.position.z; if(Math.hypot(dx,dz)<4.5||(h.faceT&&performance.now()<h.faceT)) tg=Math.atan2(dx,dz); }
+    let df=tg-h.g.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); if(Math.abs(df)>0.42) h.trn=true; else if(Math.abs(df)<0.03) h.trn=false; if(h.trn) h.g.rotation.y+=df*Math.min(1,dt*2.4); });
   // جودة تلقائية: لو أول 5 ثواني بطيئة ← خفيف
   if(hi&&!LOB.autoQ&&t>1.5&&t<6.5){ LOB.fps.push(dt); if(LOB.fps.length>90){ const av=LOB.fps.reduce((a,b)=>a+b,0)/LOB.fps.length; LOB.autoQ=1; if(av>1/32){ lbQual('lo',false); toast('⚡ خففنا التفاصيل علشان تمشي أنعم — تقدر ترجعها من ✨'); } } }
   if(LOB.camFix){ const c=LOB.camFix; pcam.position.set(c[0],c[1],c[2]+LBZ); pcam.lookAt(c[3],c[4],c[5]+LBZ); const asp=innerWidth/innerHeight; if(Math.abs(pcam.aspect-asp)>0.001){ pcam.aspect=asp; pcam.updateProjectionMatrix(); } return; }
@@ -4488,10 +4493,10 @@ function lbDispose(){ try{ [].concat(LOB.hosts,[LOB.rec,T1H.butler]).forEach(h=>
   Object.assign(LOB,{built:false,bv:null,sc:null,g:null,mir:null,floor:null,lifts:[],fish:null,fishP:[],rays:[],weeds:[],bub:null,spk:null,smoke:[],chand:[],door:[],water:[],guide:[],hosts:[],props:{},seats:[],glow:[],view:null,doorV:null,mantas:null,wwT:null,glowRing:null,exitSign:null,rec:null,day:null});
   Object.assign(T1H,{hall:null,lng:null,sky:null,lifts:[],crys:null,crysM:null,spk:null,anaT:null,butler:null,brd:null,fallT:null,scr:[]}); }
 //--- 🌆 الغرفة: القاعة ولا لاونج السطح
-function lbRoom(r,instant){ if(LOB.v!=='t1'||!T1H.hall){ LOB.room='hall'; LOB.fy=0; LOB.rh=LBH; return; } const L=r==='lounge'; LOB.room=L?'lounge':'hall'; LOB.fy=L?T1H.LY:0; LOB.rh=L?9.5:LBH;
+function lbRoom(r,instant){ lgUI(r==='lounge'&&LOB.v==='t1'&&!!T1H.hall); if(LOB.v!=='t1'||!T1H.hall){ LOB.room='hall'; LOB.fy=0; LOB.rh=LBH; return; } const L=r==='lounge'; LOB.room=L?'lounge':'hall'; LOB.fy=L?T1H.LY:0; LOB.rh=L?9.5:LBH;
   T1H.hall.visible=!L; T1H.lng.visible=L; if(T1H.sky) T1H.sky.visible=!L; LOB.mir.visible=!L&&LOB.q==='hi'; LBW=L?12.6:24; LBD=L?12.6:18; LBAN=L?T1H.AN_L:T1H.AN_H; LBOB=L?T1H.OB_L:LB_CFG.t1.live;
   if(L){ t1hCube(); LOB.sc.background=T1H.cube?T1H.cube.texture:new THREE.Color(0x0a0b1c); } else LOB.sc.background=new THREE.Color(0x0a0b1c);
-  const H=LOB.hosts; if(H.length===2){ if(L){ H[0].g.position.set(-8.8,T1H.LY,-4.4); H[1].g.position.set(8.8,T1H.LY,-4.4); H[0].g.rotation.y=0.9; H[1].g.rotation.y=-0.9; } else { H[0].g.position.set(-2.6,0,LBD-5.4); H[1].g.position.set(2.6,0,LBD-5.4); H[0].g.rotation.y=H[1].g.rotation.y=0; } }
+  const H=LOB.hosts; if(H.length===2){ if(L){ H[0].g.position.set(-1.5,T1H.LY,0.6); H[1].g.position.set(1.5,T1H.LY,0.6); H[0].g.rotation.y=0.2; H[1].g.rotation.y=-0.2; /* 💬 v17.16 قدّامك عند الطاولة علشان تسولف معاهم وتشوفهم */ } else { H[0].g.position.set(-2.6,0,LBD-5.4); H[1].g.position.set(2.6,0,LBD-5.4); H[0].g.rotation.y=H[1].g.rotation.y=0; }  H.forEach(h=>{ h.hy=h.g.rotation.y; h.trn=false; h.faceT=0; }); }
   if(!instant&&LOB.me){ if(LW.sit) lbStand(); const g=LOB.me.g; if(L){ g.position.set(0,T1H.LY,8.0); g.rotation.y=Math.PI; LW.yaw=Math.PI; LW.pitch=0.08; LW.dist=4.6; } else { g.position.set(-15.6,0,-4.6); g.rotation.y=Math.PI/2; LW.yaw=Math.PI/2; LW.pitch=0.08; LW.dist=4.6; } LW.camOk=false; }
   if(L&&!instant){ T1H.talkAt=performance.now()+2500; setTimeout(()=>{ if(LOB.on&&LOB.room==='lounge'){ try{ say(H[0],'هني نتابع الشارت أول بأول 📈',3.4); }catch(_){} lbVoice('t1_lng'); } },900); t1hAna(true); } }
 //--- 📷 المدينة الحقيقية 360° من فوق البرج الرئيسي (مرة وحدة)
@@ -4642,6 +4647,22 @@ function t1hAct(k){ if(k==='lift'){ t1hLift(); return true; } if(k==='lounge'||k
 //--- 🗣️ مردوف وسبيچه يعلّقون على الشارت (بدون أرقام بالكلام — الأرقام بالشاشة بس)
 function t1hTalk(now){ const H=LOB.hosts; if(H.length<2) return; let L=[]; try{ L=chLines().map(x=>chClean(x[1])).filter(t=>t&&!/\d/.test(t)); }catch(_){} if(!L.length) L=['الشارت يجهز… لحظات ⏳'];
   const t=L[T1H.talkI%L.length]; const h=H[T1H.talkI%2]; T1H.talkI++; try{ say(h,t,5.2); h.m3t=3; }catch(_){} if(now) toast('🧠 '+t); }
+//--- 💬 v17.16 (جاسم 19:47 «لمن اصعد السطح خل المتميزين يكلمون مردوف وسبيچه عادي»): شريط سوالف باللاونج (اكتب أو 🎙️) ← يرد اللي ناديته بالاسم أو الأقرب لك
+//    الرد من hqtalk (نفس كلام المدينة: لهجة كويتية، جملة قصيرة، بدون أسعار ولا توصيات، ويقول بصراحة إنه ذكاء اصطناعي لو أحد سأل) · يلف لك ويرد بصوته لو الصوت شغّال
+const LGR=['حيّاك الله بالسطح 👑','الشارت قدامك على الشاشة 📈 تابعه ويانا','سؤال حلو 👌 نرجع له بالمحاضرة','نورت لاونج المتميزين ✨','خلنا نتابع الشمعة القادمة سوا 🕯️'];
+function lgUI(on){ document.body.classList.toggle('lglng',!!on); const i=$('wkMsg'); if(!i) return; if(on){ if(!i.dataset.ph0) i.dataset.ph0=i.placeholder; i.placeholder='👑 كلّم مردوف وسبيچه… اكتب أو 🎙️'; $('wkLog').replaceChildren(); wkLog('🎙️ مردوف','حيّاك بالسطح 👑 اسألني أو اسأل سبيچه أي شي'); }
+  else if(i.dataset.ph0){ i.placeholder=i.dataset.ph0; delete i.dataset.ph0; $('wkLog').replaceChildren(); } }
+function lgSay(){ const i=$('wkMsg'), t=i.value.trim(), H=LOB.hosts; if(!t||H.length<2) return; if(BAD.test(t)){ i.value=''; toast('🚫 ممنوع روابط أو أرقام أو أسعار — حماية للكل'); return; } i.value='';
+  const me=LOB.me; try{ if(me) say(me,t.length>26?t.slice(0,25)+'…':t,3.6); }catch(_){} wkLog((typeof wkNick!=='undefined'&&wkNick)||'أنا',t);
+  let h=/سبي[چج]/.test(t)?H[1]:/مردوف/.test(t)?H[0]:null; if(!h){ const p=me&&me.g.position, d=k=>Math.hypot(p.x-H[k].g.position.x,p.z-H[k].g.position.z); h=p?(d(0)<=d(1)?H[0]:H[1]):H[(T1H.lgI=(T1H.lgI||0)+1)%2]; }
+  const fem=h===H[1], nm=fem?'سبيچه':'مردوف', now=performance.now(); h.faceT=now+15000; T1H.talkAt=Math.max(T1H.talkAt,now+30000);
+  h.hist=(h.hist||[]).slice(-6); h.hist.push({u:t.slice(0,160)}); try{ say(h,'…',1.4); }catch(_){}
+  const id=++talkSeq, done=(r,err)=>{ if(!r) r=err==='limit'?'نكمل السالفة بعد شوي 🙏 كثرت الأسئلة هالساعة':LGR[Math.floor(Math.random()*LGR.length)]; h.hist.push({a:r}); h.faceT=performance.now()+9000; try{ say(h,r.length>70?r.slice(0,68)+'…':r,5.5); h.m3t=4; }catch(_){} wkLog('🎙️ '+nm,r); };
+  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm,role:(fem?'مذيعة':'مذيع')+' قولدن ريشيو، يسولف مع المتميزين بلاونج السطح',look:fem?'hijab':'ghutra',place:'لاونج السطح',fem},hist:h.hist.slice(-6)});
+  if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(9,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
+{ const _ws=wkSay; wkSay=function(){ if(LOB.on&&LOB.v==='t1'&&LOB.room==='lounge') return lgSay(); return _ws.apply(this,arguments); }; }
+{ const _lc=lbClose; lbClose=function(){ lgUI(false); return _lc.apply(this,arguments); }; }
+{ const st=document.createElement('style'); st.textContent='body.lobby.lglng #wkChat{display:block}'; document.head.append(st); }
 //--- 🎵 موسيقى القاعة: عود ووتريات (مقام حجاز) — أصلية تتولد بالجهاز
 function t1hMusic(on){ const a=acGet(); if(!a) return; if(!on){ const M=T1H.mus; T1H.mus=null; if(M){ M.stop=true; try{ M.g.gain.setTargetAtTime(0,a.currentTime,0.5); }catch(_){} setTimeout(()=>{ try{ M.g.disconnect(); }catch(_){} },2600); } return; }
   if(T1H.mus||LOB.mute) return; const g=a.createGain(); g.gain.value=0; g.connect(a.destination); g.gain.setTargetAtTime(0.2,a.currentTime,1.5);
