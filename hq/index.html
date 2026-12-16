@@ -4164,7 +4164,7 @@ function lbLook(dx,dy){ LW.yaw-=dx*0.006; LW.pitch=Math.max(-1.05,Math.min(0.95,
   addEventListener('keydown',e=>{ if(!LOB.on||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return; const k=keyMap[e.code]; if(k){ LW.keys[k]=1; e.preventDefault(); e.stopImmediatePropagation(); } else if(e.code==='KeyE'||e.code==='Enter'){ $('lbAct').click(); } else if(e.code==='Escape'){ if($('lbLift').classList.contains('on')) $('lbLift').classList.remove('on'); else if(LOB.cine) lbCineEnd(); } },true);
   addEventListener('keyup',e=>{ const k=keyMap[e.code]; if(k) LW.keys[k]=0; },true); }
 //--- 🔌 التوصيل بالمدينة: الكاميرا · الخطوة · الرسم · باب البرج 2 · المصعد · القائمة السريعة
-{ const _cc=curCam; curCam=function(){ return LOB.on?pcam:_cc(); }; const _st=step; step=function(dt){ if(LOB.on){ T+=dt; try{ lbStep(dt); }catch(e){ if(!LOB.err){ LOB.err=String(e&&e.message||e); console.warn('lobby step',e); } } return; } _st(dt); }; }
+{ const _cc=curCam; curCam=function(){ return LOB.on?pcam:_cc(); }; const _st=step; step=function(dt){ if(LOB.on){ T+=dt; if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('on'); } /* التوست يختفي داخل اللوبي بعد */ try{ lbStep(dt); }catch(e){ if(!LOB.err){ LOB.err=String(e&&e.message||e); console.warn('lobby step',e); } } return; } _st(dt); }; }
 // 🔒 قبل موافقة جاسم: اللوبي يطلع له بس (الأدمن) أو بالرابط ?lobby=1 — بعد «طبق» نخلي LB_PUB=true
 const LB_PUB=false; const lbOk=()=>{ try{ return LB_PUB||HQBOSS||/[?&]lobby=1/.test(location.search); }catch(_){ return LB_PUB; } };
 { const _we=wkEnter; wkEnter=function(tw,direct){ if(tw===2&&!direct&&WK&&!WK.in&&lbOk()){ lbOpen('door'); return; } return _we.apply(this,arguments); }; }
