@@ -3481,7 +3481,13 @@ const M3V='3', M3D={ids:{}, c:{}, ld:null, MAX:(/iPhone|iPad|iPod|Android/i.test
 ['man4','wom1','rob1','man1','man2','man3','suitm1','suitm2','youth1','youth2','wom2','staffw','suitw1','suitw2','anm1','anm2','anw1','crm1','crw1','stm1','dvm1','mrd','sbc','rob2'].forEach(k=>M3D.ids[k]=1);   /* v16.60 الـ24 كلهم (جاسم 06:49 «سو 21 شخصيه كلهم») */
 try{ if(localStorage.getItem('gr-hq-3d')==='0') M3D.on=false; }catch(_){}
 function m3Lib(){ if(M3D.ld) return M3D.ld; const add=src=>new Promise((r,j)=>{ const s=document.createElement('script'); s.src=src; s.onload=r; s.onerror=j; document.head.append(s); });
-  M3D.ld=add('../lib/three-r128-gltf.js?v=1').then(()=>add('../lib/three-r128-skel.js?v=1')); return M3D.ld; }
+  M3D.ld=add('../lib/three-r128-gltf.js?v=1').then(()=>add('../lib/three-r128-skel.js?v=1')).then(()=>{ try{ m3LowPatch(); }catch(_){} }); return M3D.ld; }
+//--- 📱 v17.36d: بالجوال صور المجسمات (الشخصيات 3D · النخل · الأثاث · الأبراج) أكبر شي 512 — كانت توصل 1024 و2048 (ذاكرة أقل بـ4–16 مرة لكل صورة)
+function m3LowPatch(){ if(!window.__hqLM||!THREE.GLTFLoader||THREE.GLTFLoader.__lm) return; THREE.GLTFLoader.__lm=1; const L0=THREE.GLTFLoader.prototype.load;
+  THREE.GLTFLoader.prototype.load=function(url,onLoad,onP,onE){ return L0.call(this,url,g=>{ try{ m3Shrink(g.scene); }catch(_){} if(onLoad) onLoad(g); },onP,onE); }; }
+function m3Shrink(root){ const seen=new Set(), K=['map','emissiveMap','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','bumpMap'];
+  root.traverse(o=>{ const M=o.material; if(!M) return; (Array.isArray(M)?M:[M]).forEach(m=>K.forEach(k=>{ const t=m[k]; if(!t||seen.has(t)) return; seen.add(t); const im=t.image, w=im&&(im.width||im.naturalWidth), h=im&&(im.height||im.naturalHeight); if(!w||!h||Math.max(w,h)<=512) return;
+    const sc=512/Math.max(w,h), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc)); try{ c.getContext('2d').drawImage(im,0,0,c.width,c.height); try{ if(im.close) im.close(); }catch(_){} t.image=c; t.needsUpdate=true; }catch(_){} })); }); }
 function m3Get(k){ if(M3D.c[k]) return M3D.c[k]; const e=M3D.c[k]={ready:false,bad:false};
   m3Lib().then(()=>new THREE.GLTFLoader().load('m3d/'+k+'.glb?v='+M3V, g=>{ e.scene=g.scene; e.clips={}; g.animations.forEach(a=>{ e.clips[a.name]=a; }); try{ if(e.clips.idle) e.clips.idle=m3Calm(e.clips.idle); }catch(_){}
     g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.frustumCulled=false; if(o.material){ o.material.metalness=Math.min(o.material.metalness||0,0.25); o.material.roughness=Math.max(o.material.roughness||0.6,0.55); } } });
