@@ -6878,6 +6878,7 @@ function thrTick(dt){ const now=performance.now(), F=TRF.feed;
   // 👏 حركة التصفيق
   for(let j=TRF.claps.length-1;j>=0;j--){ const c=TRF.claps[j]; c.t+=dt; c.sp.position.y+=dt*0.9; c.sp.position.x+=c.vx*dt; c.sp.material.opacity=Math.max(0,1-c.t/c.d); if(c.t>=c.d){ try{ c.sp.parent.remove(c.sp); c.sp.material.dispose(); }catch(_){} TRF.claps.splice(j,1); } }
   if(!TRF.locAt||now-TRF.locAt>20000){ TRF.locAt=now; thrLocal(); if(!TRF.open&&TRF.week&&TRF.week.length){ TRF.wkI++; } thrBoards(); }
+  if(TRF.bigOn&&now-(TRF.bigAt||0)>2000) thrBigPaint();
   thrDraw(false); }
 //=== 🪟 الأوراق: الشباك · الأسئلة · الخبراء
 function thrTix(){ try{ closeSheets(); }catch(_){} const F=TRF.feed||{}, me=F.me||{}, kd=me.kd||1; const {S,G}=t1oSheet('🎟️ رصيد المسرح','الدقايق محفوظة لك — تطلع وترجع وقت ما تبي ⏸️');
@@ -6900,6 +6901,48 @@ function thrXp(){ try{ closeSheets(); }catch(_){} const sl=thrSlot(), now=Date.n
   const s0=Math.floor(now/3e5)*3e5; XPS.forEach((e,i)=>{ let wait=null; for(let k=0;k<60;k++){ const t=s0+k*3e5, s=Math.floor(new Date(t).getUTCMinutes()/5); if(s>=10) continue; if(thrI(thrHourList(Math.floor(t/36e5))[s])===i){ wait=Math.max(0,Math.round((t-now)/60e3)); break; } }
     const ti=thrTeam(e[0]); t1oBtn(G,e[1],e[2]+' — '+e[6]+(ti>=0?' · '+TRFT[ti][1]+' '+thrTN(ti):' · 🛡️ الحارس'),i===sl.i?'🎤 على المنصة الحين':wait==null?'':'دوره بعد '+(wait>=60?Math.floor(wait/60)+' س ':'')+(wait%60)+' د',()=>{ try{ mkCard(e[0]); }catch(_){} }); });
   t1oBtn(G,'✋','تبي تصير خبير أو محلل عندنا؟','قدّم من زر 💡 الاقتراحات',null); S.classList.add('on'); }
+//--- ⛶ v17.33 (جاسم 16:02 «لمن اللي داخل المسرح يكبر الشاشة يبين كل شي عنده»): الشاشة الضخمة بشاشة جهازك — كل شي مرتب وواضح (يتحدث كل ثانيتين)
+function thrE(tag,css,txt,par){ const e=document.createElement(tag); if(css) e.style.cssText=css; if(txt!=null) e.textContent=txt; if(par) par.append(e); return e; }
+function thrBig(){ let el=$('thrBig'); if(!el){ el=thrE('div','position:fixed;inset:0;z-index:80;background:#05060f;color:#fff;overflow:auto;direction:rtl;font-family:Tj,system-ui;padding:calc(10px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch'); el.id='thrBig'; document.body.append(el); }
+  el.hidden=false; TRF.bigOn=true; TRF.bigAt=0; thrBigPaint(); }
+function thrBigClose(){ const el=$('thrBig'); if(el) el.hidden=true; TRF.bigOn=false; }
+function thrBigPaint(){ const el=$('thrBig'); if(!el||el.hidden) return; TRF.bigAt=performance.now(); const keepY=el.scrollTop; el.replaceChildren(); const F=TRF.feed||{}, sl=thrSlot(), TM=TRF.TM||thrTeams(), e=sl.i>=0?XPS[sl.i]:null, mem=F.me&&(F.me.mem||F.me.adm);
+  const card='background:#0d0f24;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;margin:0 0 10px', dc=d=>d>0?'#3DD68C':d<0?'#ff5a6a':'#5b5f80', dt=d=>d>0?'🟢 شراء':d<0?'🔴 بيع':'⚫ ما في شي';
+  // فوق
+  const top=thrE('div','display:flex;align-items:center;gap:8px;margin:0 0 10px',null,el); thrE('b','flex:1;font-size:17px','🎭 مسرح التداول VIP',top); thrE('span','font-size:12.5px;color:'+(TRF.open?'#ff8a95':'#9fa6d8'),(TRF.open?'🔴 مباشر':'🔁 إعادة')+' · '+thrKW(),top);
+  const x=thrE('button','border:0;border-radius:12px;padding:8px 14px;background:#F2B705;color:#1a1200;font:800 14px Tj,system-ui','✖ رجوع',top); x.type='button'; x.onclick=thrBigClose;
+  if(!TRF.ok){ const c=thrE('div',card+';text-align:center;padding:22px 12px',null,el); thrE('b','display:block;font-size:20px;color:#FFE08A;margin-bottom:8px','🎟️ رصيدك بالمسرح خلص',c); thrE('div','font-size:14px;line-height:1.8;color:#dfe2ff','اشحن المحفظة ← اشترِ دقايق أو ساعات · الساعة 1 د.ك · المشترك نص دينار · رصيدك محفوظ',c); const b=thrE('button','margin-top:12px;border:0;border-radius:12px;padding:10px 16px;background:#F2B705;font:800 14px Tj,system-ui','🎟️ الشباك',c); b.type='button'; b.onclick=()=>{ thrBigClose(); thrTix(); }; return; }
+  // 🎤 الحين
+  const now1=thrE('div',card+';border-color:#F2B705;background:#1c1606',null,el); const ti=e?thrTeam(e[0]):-1;
+  thrE('b','display:block;font-size:16px;color:#FFE08A',!TRF.open?'🔁 السوق مسكّر — أحلى لحظات الأسبوع':sl.qa?'✋ وقت الأسئلة':'🎤 '+e[1]+' '+e[2]+' — '+e[6],now1);
+  thrE('small','display:block;margin-top:4px;color:#c9cdf2;font-size:12.5px',(sl.qa?'':(ti>=0?TRFT[ti][1]+' '+TRFT[ti][2]+' · ':'🛡️ يختم القصة · '))+'باقي '+thrMM(sl.left)+(sl.nx&&sl.nx!=='qa'&&!sl.qa?' · بعده '+XPS[thrI(sl.nx)][2]:sl.nx==='qa'?' · بعده ✋ الأسئلة':''),now1);
+  // 📈 الشارت (أداة الخبير)
+  const cv=thrE('canvas','width:100%;display:block;border-radius:14px;margin:0 0 10px;background:#0b1030',null,el); cv.width=768; cv.height=432; try{ cv.getContext('2d').drawImage(TRF.tmp.c,0,0); }catch(_){}
+  // 🤝 الاتفاق
+  const A=thrAgree(TM); const ag=thrE('div',card+';font-weight:800;font-size:14.5px;text-align:center;border-color:'+(A.d?dc(A.d):'rgba(255,255,255,.1)')+';color:'+(A.d?'#FFE08A':'#c9cdf2'),thrAgreeT(A),el);
+  // 🧩 الفرق + أمين
+  const tg=thrE('div','display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px',null,el);
+  TRFT.forEach((T,j)=>{ const r=TM[j], c=thrE('div','background:#0d0f24;border:1px solid '+T[4]+';border-radius:14px;padding:8px 10px',null,tg); const h=thrE('div','display:flex;align-items:center;gap:6px',null,c); thrE('span','width:14px;height:14px;border-radius:50%;flex:none;background:'+dc(r.dir)+';box-shadow:0 0 10px '+dc(r.dir),null,h); thrE('b','font-size:14px',T[1]+' '+thrTN(j),h);
+    thrE('small','display:block;color:'+T[4]+';font-size:11.5px;margin:2px 0 4px',T[3],c); T[5].forEach(k=>{ const i=thrI(k), d=thrDir(i); thrE('div','font-size:12.5px;line-height:1.6;color:#dfe2ff',XPS[i][1]+' '+XPS[i][2]+': '+dt(d),c); }); });
+  { const ri=thrI('risk'), d=thrDir(ri), c=thrE('div','grid-column:1/-1;background:#0d0f24;border:1px solid #3DD68C;border-radius:14px;padding:8px 10px',null,tg); thrE('b','font-size:14px','🛡️ أمين — الحارس: '+(d?dt(d)+' (التوصية)':'ما في توصية الحين'),c); }
+  // 📲 التوصية
+  { const sg=F.sg, pd=F.pd||{}, c=thrE('div',card+';text-align:center;border-color:'+(sg?'#3DD68C':pd.on?'#F2B705':'rgba(255,255,255,.1)'),null,el);
+    if(sg&&sg.st!=='closed'){ thrE('b','display:block;font-size:17px','✅ توصية '+thrSide(sg.side),c); if(mem&&sg.ef!=null){ thrE('div','margin-top:6px;font-size:14px;color:#c8f7c5','الدخول '+sg.ef+(sg.et&&sg.et!==sg.ef?' – '+sg.et:'')+' · الوقف '+sg.sl,c); thrE('div','font-size:14px;color:#c8f7c5','الأهداف '+[sg.tp1,sg.tp2,sg.tp3].filter(v=>v!=null).join(' · '),c); } else thrE('div','margin-top:6px;font-size:13.5px;color:#FFE08A','🔒 التفاصيل للمشتركين بس — 💎 اشترك وتوصلك كاملة',c); }
+    else if(sg&&sg.st==='closed'&&F.me&&F.me.adm){ thrE('b','display:block;font-size:16px','🔒 للمدير: آخر توصية '+thrSide(sg.side),c); thrE('div','margin-top:6px;color:#FFE08A','النتيجة: '+(sg.res||'—')+' · مخفية عن الكل',c); }
+    else if(pd.on){ thrE('b','display:block;font-size:16px','⏳ '+(pd.idea?'فكرة':'فرصة')+' '+thrSide(pd.side)+' تتكوّن',c); thrE('div','margin-top:4px;font-size:13.5px;color:#FFE08A',(pd.tf?'فريم '+(THTF[pd.tf]||pd.tf)+' · ':'')+'ننتظر التأكيد'+(mem&&pd.score!=null?' · 📋 الفحوصات '+pd.score+' من '+(pd.need||'—'):''),c); }
+    else { thrE('b','display:block;font-size:15px','👀 ما في توصية الحين',c); thrE('div','font-size:12.5px;color:#9fa6d8','الخبراء يراقبون — نقولكم أول بأول',c); } }
+  // 🔔 التنبيهات / 🔁 لحظات الأسبوع
+  { const c=thrE('div',card,null,el); if(TRF.open){ thrE('b','display:block;color:#FFE08A;margin-bottom:6px','🔔 آخر التنبيهات',c); const L=TRF.alerts.slice(0,6); if(!L.length) thrE('div','font-size:13px;color:#9fa6d8','الخبراء يراقبون… أول ما أداة تلقط شي يطلع هني',c);
+      L.forEach(a=>{ const ex=XPS[thrI(a.x)]||XPS[0], r=thrE('div','padding:6px 0;border-top:1px solid rgba(255,255,255,.06)',null,c); thrE('div','font-size:13.5px;font-weight:700',ex[1]+' '+ex[2]+': '+a.t,r); thrE('small','color:#9fa6d8;font-size:11.5px',(a.tf?'فريم '+(THTF[a.tf]||a.tf)+' · ':'')+thrAgo(a.at)+' · ⏳ ننتظر التأكيد',r); }); }
+    else { thrE('b','display:block;color:#FFE08A;margin-bottom:6px','🔁 أحلى لحظات الأسبوع',c); (TRF.week||[]).slice(0,5).forEach(it=>{ const r=thrE('div','padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px',null,c); const d=new Date(Date.parse(it.at)+3*36e5); thrE('b','display:block',['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getUTCDay()]+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' · فريم '+(THTF[it.tf]||it.tf),r); (it.tools||[]).forEach(t=>{ const ex=XPS[thrI(t.x)]||XPS[0]; thrE('div','color:#dfe2ff',ex[1]+' '+ex[2]+': '+t.t,r); }); }); } }
+  // 📖 القصة + 🕐 الجلسات
+  { const c=thrE('div',card,null,el); thrE('b','display:block;color:#FFE08A;margin-bottom:6px','📖 قصة الساعة',c); const row=thrE('div','display:flex;flex-wrap:wrap;gap:6px',null,c), cur=sl.qa?5:ti>=0?ti:4;
+    [...TRFT.map((T,j)=>[T[1]+' '+thrTN(j),TM[j].dir]),['🛡️ أمين',thrDir(thrI('risk'))],['✋ الأسئلة',0]].forEach(([t,d],j)=>thrE('span','padding:5px 9px;border-radius:999px;font-size:12.5px;border:1px solid '+(j===cur?'#F2B705':'rgba(255,255,255,.15)')+';background:'+(j===cur?'rgba(242,183,5,.18)':'transparent')+';color:'+(j<cur?'#c9cdf2':'#fff'),(j<cur?'✓ ':'')+t+(j<5&&d?(d>0?' 🟢':' 🔴'):''),row));
+    const sb=thrE('button','margin-top:8px;border:1px solid #b07cff;border-radius:12px;padding:7px 12px;background:transparent;color:#fff;font:700 13px Tj,system-ui','📖 شنو فاتني من القصة؟',c); sb.type='button'; sb.onclick=()=>{ thrBigClose(); thrStory(false); };
+    const ses=thrSesNow(), sr=thrE('div','display:flex;gap:6px;margin-top:10px;flex-wrap:wrap',null,c); THSES.forEach(([k,t])=>thrE('span','padding:5px 9px;border-radius:999px;font-size:12px;background:'+(ses[k]?'rgba(61,214,140,.18)':'rgba(255,255,255,.05)')+';color:'+(ses[k]?'#9ff5c8':'#8a8fb8'),t+(ses[k]?' مفتوحة':' مسكّرة'),sr)); }
+  const bt=thrE('div','display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px',null,el); [['✋ اسأل الخبراء',()=>{ thrBigClose(); thrQa(null); }],['👏 صفّق',()=>thrClap()]].forEach(([t,f])=>{ const b=thrE('button','border:1px solid #F2B705;border-radius:12px;padding:10px;background:#1c1606;color:#fff;font:800 14px Tj,system-ui',t,bt); b.type='button'; b.onclick=f; });
+  thrE('small','display:block;text-align:center;color:#8a8fb8;font-size:11.5px;line-height:1.7','🟢 أداة تقول شراء · 🔴 بيع · ⚫ ما في شي — قراءة أدوات · تعليم مو توصية · النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة',el);
+  el.scrollTop=keepY; }
 function thrStory(auto){ try{ closeSheets(); }catch(_){} const sl=thrSlot(), TM=TRF.TM||thrTeams(), done=sl.qa?sl.L:sl.L.slice(0,sl.s), dirT=d=>d>0?'🟢 شراء':d<0?'🔴 بيع':'⚫ ما في شي';
   const {S,G}=t1oSheet(auto?'📖 فاتك من قصة الساعة':'📖 قصة الساعة','كل ساعة: 🧭 الاتجاه ← 🧱 المناطق ← 🔷 الإشارة ← ⚡ القوة ← 🛡️ أمين ← ✋ الأسئلة');
   if(!done.length) t1oBtn(G,'🎬','القصة بادية الحين','أول خبير على المنصة — تابع من البداية',null);
@@ -6910,7 +6953,7 @@ function thrStory(auto){ try{ closeSheets(); }catch(_){} const sl=thrSlot(), TM=
   else t1oBtn(G,'✋','الحين وقت الأسئلة','اسأل الخبراء عن قصة الساعة',()=>thrQa(null),'g');
   S.classList.add('on'); }
 function thrAct(k){ if(k==='story'){ thrStory(false); return true; } if(k==='exit'){ lbClose('plaza'); return true; } if(k==='lift'){ acLift(); return true; } if(k==='tix'){ thrTix(); return true; } if(k==='ask'||k==='qa'){ thrQa(null); return true; } if(k==='clap'){ thrClap(); return true; }
-  if(k==='stage'||k==='xp'){ thrXp(); return true; } if(k==='scr'){ toast(TRF.open?'🖥️ الشارت الحي + أداة الخبير اللي على المنصة + التنبيهات + التوصية':'🔁 أحلى لحظات الأسبوع — كل 20 ثانية لحظة'); return true; }
+  if(k==='stage'||k==='xp'){ thrXp(); return true; } if(k==='scr'||k==='big'){ thrBig(); return true; }
   if(k==='ses'){ toast('🕐 '+THSES.map(([kk,t])=>t+(thrSesNow()[kk]?' مفتوحة':' مسكّرة')).join(' · ')); return true; } if(k==='mom'){ toast('🎬 تنبيهات اليوم على اللوحة — تعليم مو توصية'); return true; } if(k==='map'){ thrStory(false); return true; } return false; }
 //--- 📨 ردود الموقع
 addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||typeof d.t!=='string'||d.t.slice(0,3)!=='thr') return;
@@ -6920,14 +6963,14 @@ addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e
     if(d.t==='thrQ'){ if($('shT1o')&&$('shT1o').classList.contains('on')&&/أسئلة المسرح/.test($('shT1o').textContent)) thrQa(Array.isArray(d.L)?d.L:[]); TRF.qaL=d.L; return; }
     if(d.t==='thrA'){ toast(d.m||'✅ وصل'); if(d.ok){ setTimeout(()=>brAsk('thrQa'),2500); setTimeout(()=>brAsk('thrQa'),9000); } return; }
     if(d.t==='thrB'){ toast(d.m||'💳 المحفظة تفتح 20 ديسمبر'); return; } }catch(er){ TRF.err='msg '+er.message; } });
-setInterval(()=>{ if(TRF.hud&&!(LOB.on&&LOB.v==='thr')) TRF.hud.hidden=true; },1000);
+setInterval(()=>{ if(!(LOB.on&&LOB.v==='thr')){ if(TRF.hud) TRF.hud.hidden=true; if(TRF.bigOn) thrBigClose(); } },1000);
 { const _ls=lbSit; lbSit=function(i){ _ls.apply(this,arguments); try{ const st=LOB.seats[i]; if(LOB.v==='thr'&&st&&LW.sit){ LW.yaw=st.ry; LW.pitch=0.1; toast('💺 قعدت — قدّامك المنصة والشاشة 🎭'); } }catch(_){} }; }   // 🪑 بالمسرح تقعد وتشوف المنصة (مو وجهك)
 Object.assign(LB_CFG,{
-  thr:{tw:4,W:20,D:22,H:14,OB:[],AN:[['exit',3,22-1.3,1.4,'🚪 الخروج للساحة'],['lift',-3,22-1.6,1.3,'🛗 المصعد'],['tix',20-4.2,22-6.0,2.0,'🎟️ شباك المسرح — رصيدك'],['stage',0,-22+10.8,3.0,'🎤 الخبراء على المنصة'],['scr',0,-6.5,2.2,'🖥️ الشاشة الضخمة'],['ses',-20+2.6,-2.5,2.4,'🕐 الجلسات'],['map',-20+2.6,7.2,2.4,'🗺️ خريطة الفرق'],['mom',20-2.6,-2.5,2.4,'🎬 شنو صار اليوم']],
-    title:'🎭 مسرح التداول VIP',sub:'🎓 برج الأكاديمية · الدور 6',chips:[['tix','🎟️','رصيدي'],['story','📖','القصة'],['ask','✋','اسأل'],['clap','👏','صفّق'],['xp','🎤','الخبراء'],['seat','🪑','اجلس'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · الخبراء على المنصة 👉',
+  thr:{tw:4,W:20,D:22,H:14,OB:[],AN:[['exit',3,22-1.3,1.4,'🚪 الخروج للساحة'],['lift',-3,22-1.6,1.3,'🛗 المصعد'],['tix',20-4.2,22-6.0,2.0,'🎟️ شباك المسرح — رصيدك'],['stage',0,-22+10.8,3.0,'🎤 الخبراء على المنصة'],['scr',0,-6.5,2.2,'⛶ كبّر الشاشة — كل شي بجهازك'],['ses',-20+2.6,-2.5,2.4,'🕐 الجلسات'],['map',-20+2.6,7.2,2.4,'🗺️ خريطة الفرق'],['mom',20-2.6,-2.5,2.4,'🎬 شنو صار اليوم']],
+    title:'🎭 مسرح التداول VIP',sub:'🎓 برج الأكاديمية · الدور 6',chips:[['big','⛶','كبّر الشاشة'],['tix','🎟️','رصيدي'],['story','📖','القصة'],['ask','✋','اسأل'],['clap','👏','صفّق'],['xp','🎤','الخبراء'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · الخبراء على المنصة 👉',
     fade:'🎭 حيّاك… المسرح مباشر',w1:nm=>'هلا'+(nm?' '+nm:'')+' بمسرح التداول 🎭',w2:f=>f?'الخبراء على الشارت الحي — كل 5 دقايق خبير':'رجعت للمسرح 🎭',say0:()=>'هلا فيك 🎭',say1:'',vp:null,outTxt:'🌴 نطلع للساحة…',noDoor:true,
     build:()=>thrBuild(),out:()=>{ if(TRF.hud) TRF.hud.hidden=true; acOut(); },lift:()=>acLift(),music:sbMus(84,'synth',0.07),
-    go:k=>{ if(k==='ask'||k==='clap'||k==='xp'||k==='tix'||k==='story'){ thrAct(k); return; } hlGo(k,{stage:[0,0,-22+13.2,4.6,Math.PI,0.1],scr:[0,0,-3.5,6.5,Math.PI,-0.14],seat:[-3.6,0,-5.3,3.4,Math.PI,0.1],ses:[-20+6.2,0,-2.5,5.2,-Math.PI/2,-0.12],map:[-20+6.2,0,7.2,5.2,-Math.PI/2,-0.12],mom:[20-6.2,0,-2.5,5.2,Math.PI/2,-0.12],lift:[-3,0,22-4,3.6,0,0.1]}); },act:k=>thrAct(k),day:d=>{ LOB.day=d; },tick:thrTick}});
+    go:k=>{ if(k==='ask'||k==='clap'||k==='xp'||k==='tix'||k==='story'||k==='big'){ thrAct(k); return; } hlGo(k,{stage:[0,0,-22+13.2,4.6,Math.PI,0.1],scr:[0,0,-3.5,6.5,Math.PI,-0.14],seat:[-3.6,0,-5.3,3.4,Math.PI,0.1],ses:[-20+6.2,0,-2.5,5.2,-Math.PI/2,-0.12],map:[-20+6.2,0,7.2,5.2,-Math.PI/2,-0.12],mom:[20-6.2,0,-2.5,5.2,Math.PI/2,-0.12],lift:[-3,0,22-4,3.6,0,0.1]}); },act:k=>thrAct(k),day:d=>{ LOB.day=d; },tick:thrTick}});
 // 🛗 المصعد + الدليل + رامي: الدور 6 صار المسرح
 acLift=function(){ $('lbLift').querySelector('h3').textContent='🛗 برج الأكاديمية — وين تبي تروح؟'; $('lbLc').textContent='✖ ابقَ هني'; const F=$('lbFl'); F.replaceChildren();
   const mk=(lab,nm,fn,hot)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<i></i><span></span>'; b.children[0].textContent=lab; b.children[1].textContent=nm; if(hot){ b.style.gridColumn='1 / -1'; b.style.borderColor='#F2B705'; } b.onclick=()=>{ $('lbLift').classList.remove('on'); fn(); }; F.append(b); };
@@ -6937,7 +6980,7 @@ acLift=function(){ $('lbLift').querySelector('h3').textContent='🛗 برج ال
   $('lbLift').classList.add('on'); };
 try{ TWD.an.fl[6]=['6','🎭','مسرح التداول VIP — الخبراء على الشارت الحي · ننتظر التأكيد','ac:thr']; }catch(e){ TRF.err='twd '+e.message; }
 { const _d=acDesk; acDesk=function(){ _d.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'🎭','مسرح التداول VIP','الدور 6 · الخبراء على الشارت الحي',()=>{ try{ lbGoHall('thr'); }catch(_){} },'g'); G.insertBefore(b,G.children[2]||null); }catch(_){} }; }
-Object.assign(window.__hq,{thr:()=>({err:TRF.err,v:LOB.v,on:LOB.on,hosts:(LOB.hosts||[]).length,props:LOB.props,inited:TRF.inited,ok:TRF.ok,sec:TRF.sec,free:TRF.free,open:TRF.open,cur:TRF.cur,alerts:TRF.alerts.length,plates:TRF.plates.length,tw:TWD.an.fl[6]&&TWD.an.fl[6][3]}),thrOpen:()=>lbOpen('quick','thr'),thrFeed:d=>thrOnFeed(d),thrPing:p=>{ TRF.sec=p.sec; TRF.free=p.free; TRF.ok=p.ok; TRF.all=!!p.all; thrHud(); thrDraw(true); },thrTix:()=>thrTix(),thrQa:L=>thrQa(L||null),thrXp:()=>thrXp(),thrClap:()=>thrClap(),thrAlert:(x,t,tf)=>thrAlert(x,t,tf),thrWeek:L=>{ TRF.week=L; TRF.open=false; thrDraw(true); },thrStory:()=>thrStory(true),thrAgree:()=>({TM:thrTeams(),A:thrAgree(),L:thrSlot().L})});
+Object.assign(window.__hq,{thr:()=>({err:TRF.err,v:LOB.v,on:LOB.on,hosts:(LOB.hosts||[]).length,props:LOB.props,inited:TRF.inited,ok:TRF.ok,sec:TRF.sec,free:TRF.free,open:TRF.open,cur:TRF.cur,alerts:TRF.alerts.length,plates:TRF.plates.length,tw:TWD.an.fl[6]&&TWD.an.fl[6][3]}),thrOpen:()=>lbOpen('quick','thr'),thrFeed:d=>thrOnFeed(d),thrPing:p=>{ TRF.sec=p.sec; TRF.free=p.free; TRF.ok=p.ok; TRF.all=!!p.all; thrHud(); thrDraw(true); },thrTix:()=>thrTix(),thrQa:L=>thrQa(L||null),thrXp:()=>thrXp(),thrClap:()=>thrClap(),thrAlert:(x,t,tf)=>thrAlert(x,t,tf),thrWeek:L=>{ TRF.week=L; TRF.open=false; thrDraw(true); },thrStory:()=>thrStory(true),thrBig:()=>thrBig(),thrAgree:()=>({TM:thrTeams(),A:thrAgree(),L:thrSlot().L})});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
