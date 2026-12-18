@@ -5817,6 +5817,98 @@ function t1fBuild(){ if(T1F.n) return; const DK=[]; const _m=new THREE.Matrix4()
 function t1fNight(force){ if(!T1F.winM) return; const n=(typeof twNightK==='function')?twNightK():0; const k=n>0.5?1:0; if(!force&&k===T1F.night) return; T1F.night=k; T1F.winM.map=k?T1F.winN:T1F.winD; T1F.winM.needsUpdate=true; }
 try{ t1fBuild(); setInterval(()=>{ try{ t1fNight(false); }catch(_){} },5000); }catch(e){ T1F.err=e.message; console.warn('t1off',e); }
 Object.assign(window.__hq,{t1f:()=>({desks:T1F.n,inst:T1F.inst.length,night:T1F.night,err:T1F.err})});
+//=== 🏢✨ v17.25 مكتب المشترك الخاص — لمسات واقعية + «📦 مشترياتي» (جاسم 18 ديسمبر 11:52 «خل عند كل مشترك مكتبه الخاص وكلشي يشتري يروح لمكتبه من كل المشتريات» + 11:56 «حط للمشترك لمسات حلوه بعد علشان يكون اكثر واقعيه · للمكتب الخاص للمشترك» · 12:16 «ابدأ»)
+//    واقعي: شباك أكبر بإطار رفيع وستاير · ورق جدران · سقف بكوفرات · نباتات · ركن قهوة (مكينة إسبريسو + فناجين + دلّة + لوحة) · علّاقة بشت · أغراض المكتب (دفتر · تلفون · نبتة صغيرة)
+//    📦 خزانة المشتريات (زجاج ورفوف منوّرة): الاشتراك · الدورات · التذاكر · الأدوات · جلسات الخبراء والدروس الخاصة · أغراض الشخصية · ديكور المكتب ← من hq_my_buys (لك بروحك)
+//    💳 بطاقة العضوية على المكتب · زر «📦 مشترياتي» · وإنت تزور مكتب أحد: مشترياته ما تبين
+const OFR={b:false,buys:null,err:null,cab:null,cabC:null,cabT:null,card:null,cardC:null,cardT:null,shelf:null};
+const OFRN={'look:shemagh':'👳 شماغ','look:suit2':'🤵 بدلة رمادي','look:suitw2':'👩‍💼 بدلة كحلي','look:bisht':'🧥 بشت','look:robot':'🤖 روبوت','nc:gold':'✨ اسم ذهبي','nc:green':'🟢 اسم أخضر','nc:pink':'🌸 اسم وردي','nc:blue':'🔵 اسم أزرق','aura:gold':'🌟 هالة ذهب','aura:blue':'💠 هالة زرقا','tag:falcon':'🦅 شارة الصقر','tag:star':'⭐ شارة النجمة','tag:brain':'🧠 شارة العقل','pet:cat':'🐈 قطوة','fx:balloon':'🎈 بالونات','fx:spark':'🎆 شرار',
+  'ow:cream':'🎨 جدار كريمي','ow:green':'🎨 جدار أخضر','ow:marble':'🏛️ جدار رخام','ofl:marble':'🏛️ أرضية رخام','ofl:carpet':'🟥 أرضية موكيت','opl:palm':'🌴 نخل','olt:gold':'💡 ثريا ذهب','oar:kuwait':'🖼️ لوحات الكويت','oar:bars':'🖼️ لوحات السبايك'};
+const OFRK={course:['🎓','الدورات'],ticket:['🎟️','تذاكر المحاضرات'],tool:['🛠️','الأدوات'],expert:['🧑‍🏫','جلسات الخبراء'],private:['🔒','الدروس الخاصة'],look:['👔','الشخصية'],decor:['🛋️','ديكور المكتب'],other:['🎁','ثانية']};
+function ofrSort(){ const D=OFR.buys||{}, subs=(D.subs||[]), own=(D.own||[]), buys=(D.buys||[]), now=Date.now();
+  const sig=subs.filter(s=>s.kind==='signals'||!s.edu), act=sig.find(s=>s.st==='active'&&Date.parse(s.e)>now)||null;
+  const G={course:[],ticket:[],tool:[],expert:[],private:[],look:[],decor:[],other:[]};
+  subs.filter(s=>s.edu||s.kind==='edu'||s.kind==='course').forEach(s=>G.course.push(s.nm));
+  buys.forEach(b=>{ (G[b.kind]||G.other).push((b.t||b.k||'')+(b.q>1?' ×'+b.q:'')); });
+  own.forEach(k=>{ const n=OFRN[k]; if(!n) return; (/^(ow|ofl|opl|olt|oar):/.test(k)?G.decor:G.look).push(n); });
+  return {act,sig,G}; }
+//--- 🖼️ الرسم: خزانة المشتريات + بطاقة العضوية
+function ofrPaint(){ const host=!!OFF.host; const {act,G}=ofrSort();
+  if(OFR.cabC){ const g=OFR.cabC.getContext('2d'), w=OFR.cabC.width, h=OFR.cabC.height; const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1a1238'); q.addColorStop(1,'#0a0820'); g.fillStyle=q; g.fillRect(0,0,w,h);
+    g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#FFE08A'; g.font='800 54px Tj,system-ui'; g.fillText('📦 مشترياتي',w/2,52);
+    if(host){ g.fillStyle='#c9ccef'; g.font='700 34px Tj,system-ui'; g.fillText('🔒 مشتريات صاحب المكتب خاصة',w/2,h/2); }
+    else { const rows=[['💎','الاشتراك',act?(act.nm+' · فعّال لين '+new Date(act.e).toLocaleDateString('ar-KW',{day:'numeric',month:'short'})):'—']].concat(['course','ticket','tool','expert','private','look','decor'].map(k=>[OFRK[k][0],OFRK[k][1],G[k].length?(G[k].length>2?G[k].slice(0,2).join(' · ')+' +'+(G[k].length-2):G[k].join(' · ')):'يطلع هني أول ما تشتري']));
+      rows.forEach(([ic,t,v],i)=>{ const y=118+i*96; g.fillStyle='rgba(255,255,255,.06)'; rr(g,24,y-40,w-48,82,16); g.fill(); g.textAlign='right'; g.fillStyle='#fff'; g.font='800 34px Tj,system-ui'; g.fillText(ic+' '+t,w-44,y-10); g.fillStyle=v==='—'||/أول ما/.test(v)?'#8C90C8':'#FFE08A'; fitFont(g,v,w-90,26,700); g.fillText(v,w-44,y+24); }); }
+    OFR.cabT.needsUpdate=true; }
+  if(OFR.cardC){ const g=OFR.cardC.getContext('2d'), w=OFR.cardC.width, h=OFR.cardC.height; const q=g.createLinearGradient(0,0,w,h); q.addColorStop(0,'#2a2008'); q.addColorStop(0.5,'#0e0c14'); q.addColorStop(1,'#2a2008'); g.fillStyle=q; rr(g,4,4,w-8,h-8,26); g.fill(); g.strokeStyle='#F2B705'; g.lineWidth=6; g.stroke();
+    g.fillStyle='#F2B705'; g.font='800 34px system-ui'; g.textAlign='left'; g.textBaseline='middle'; g.fillText('GOLDEN RATIO',28,48); g.textAlign='right'; g.direction='rtl'; g.font='800 30px Tj,system-ui'; g.fillStyle='#FFE08A'; g.fillText(host?'🔒 خاص':'💳 بطاقة العضوية',w-26,48);
+    g.fillStyle='#fff'; g.font='800 40px Tj,system-ui'; fitFont(g,(wkNick||'إنت'),w-60,40,800); g.fillText(host?'—':(wkNick||'إنت'),w-28,h/2+4); g.font='700 26px Tj,system-ui'; g.fillStyle=act&&!host?'#3DD68C':'#c9ccef'; const t=host?'':act?('✅ '+act.nm+' · لين '+new Date(act.e).toLocaleDateString('ar-KW',{day:'numeric',month:'short'})):'💎 اشترك وتطلع بطاقتك هني'; fitFont(g,t,w-60,26,700); g.fillText(t,w-28,h-52); OFR.cardT.needsUpdate=true; }
+  ofrShelf(); }
+//--- 📚 أغراض حقيقية على رفوف الخزانة حسب المشتريات (كتب الدورات · تذاكر · أقراص الأدوات · مجسّمات الشخصية)
+function ofrShelf(){ const S=OFR.shelf; if(!S) return; S.children.slice().forEach(c=>S.remove(c)); if(OFF.host) return; const {G}=ofrSort();
+  const bc=[0x7a1e2a,0x1d3a7a,0x1f5a3a,0x5a2a7a,0x8a5a10], nb=Math.min(8,G.course.length); for(let i=0;i<nb;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.42,0.3),M(bc[i%bc.length],{roughness:0.6})); b.position.set(-1.0+i*0.12,1.81,0); S.add(b); const sp=new THREE.Mesh(new THREE.BoxGeometry(0.092,0.05,0.302),goldM); sp.position.set(b.position.x,1.9,0); S.add(sp); }
+  const nt=Math.min(6,G.ticket.length); for(let i=0;i<nt;i++){ const t=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.01,0.16),new THREE.MeshStandardMaterial({color:0xF2C14E,metalness:0.7,roughness:0.3,emissive:0x3a2a00})); t.position.set(0.55,1.61+i*0.014,0); t.rotation.y=i*0.12; S.add(t); }
+  const nl=Math.min(5,G.tool.length+G.expert.length+G.private.length); for(let i=0;i<nl;i++){ const d=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.03,24),new THREE.MeshBasicMaterial({color:[0x7ad8ff,0xa98bff,0x3DD68C,0xF2B705,0xff8fb8][i%5]})); d.rotation.x=Math.PI/2; d.position.set(-0.9+i*0.36,1.17,0.05); S.add(d); }
+  const nk=Math.min(4,G.look.length); for(let i=0;i<nk;i++){ const m=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.36,12),M([0xf4f1e8,0x3a3a42,0x1f2a4a,0x5a3a24][i%4],{roughness:0.7})); m.position.set(-0.8+i*0.5,0.78,0); S.add(m); const hd=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),M(0xd8b896)); hd.position.set(m.position.x,1.0,0); S.add(hd); }
+  if(!nb&&!nt&&!nl&&!nk){ const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,0.34),new THREE.MeshBasicMaterial({map:t1oSignT('🛍️ مشترياتك تنحط هني'),transparent:true})); p.position.set(0,1.2,0.12); S.add(p); } }
+//--- 🧱 البناء
+function ofrBuild(){ if(OFR.b||!OFF.g) return; OFR.b=true; const G=OFF.g, W=12, D=9, HH=4.2; const add=(geo,m,x,y,z,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); (par||G).add(o); return o; };
+  try{
+  // 1) الشباك: أكبر + إطار أسود رفيع + ستاير + قضيب ذهب · الساعات ترتفع
+  G.children.forEach(o=>{ if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&Math.abs(o.position.x-(-W/2+0.1))<0.01&&o.position.z<0.2&&o.position.z>-3.3) o.visible=false; });
+  G.children.forEach(o=>{ if(o.isMesh&&(o.userData.of==='window'||o.material===OFF.skyM)){ o.scale.set(1.3,1.3,1); o.position.y=2.25; } });
+  (OFF.clk||[]).forEach(()=>{}); G.children.forEach(o=>{ if(Math.abs(o.position.x-(-W/2+0.06))<0.01&&Math.abs(o.position.y-3.55)<0.01) o.position.y=3.74; });
+  { const fr=M(0x15161a,{metalness:0.5,roughness:0.35}); const x=-W/2+0.1, z0=-1.6, ww=3.9, hh=2.21, y0=2.25; add(new THREE.BoxGeometry(0.08,0.06,ww+0.1),fr,x,y0+hh/2,z0); add(new THREE.BoxGeometry(0.08,0.06,ww+0.1),fr,x,y0-hh/2,z0); [z0-ww/2,z0,z0+ww/2].forEach(z=>add(new THREE.BoxGeometry(0.08,hh,0.05),fr,x,y0,z)); add(new THREE.BoxGeometry(0.3,0.05,ww+0.3),M(0xf1ece2,{roughness:0.4}),x+0.1,y0-hh/2-0.03,z0);
+    const cT=tex(256,512,(g,w,h)=>{ for(let i=0;i<w;i++){ const v=0.82+0.18*Math.sin(i/w*Math.PI*9); g.fillStyle='rgb('+Math.round(238*v)+','+Math.round(226*v)+','+Math.round(204*v)+')'; g.fillRect(i,0,1,h); } g.fillStyle='rgba(180,140,60,.5)'; g.fillRect(0,h-26,w,8); });
+    const cG=new THREE.PlaneGeometry(0.85,3.2,16,1); { const pa=cG.attributes.position; for(let i=0;i<pa.count;i++) pa.setZ(i,Math.sin(pa.getX(i)*22)*0.05); cG.computeVertexNormals(); } const cM=new THREE.MeshStandardMaterial({map:cT,side:THREE.DoubleSide,roughness:0.9});
+    [z0-ww/2-0.45,z0+ww/2+0.45].forEach(z=>{ const c=add(cG,cM,x+0.16,1.78,z); c.rotation.y=Math.PI/2; }); const rod=add(new THREE.CylinderGeometry(0.025,0.025,ww+2.0,8),goldM,x+0.2,3.42,z0); rod.rotation.x=Math.PI/2; [z0-ww/2-1.0,z0+ww/2+1.0].forEach(z=>add(new THREE.SphereGeometry(0.05,10,8),goldM,x+0.2,3.42,z)); }
+  // 2) سقف بكوفرات (لوح ثاني تحت السقف)
+  { const ct=tex(1024,768,(g,w,h)=>{ g.fillStyle='#efe9de'; g.fillRect(0,0,w,h); for(let i=0;i<4;i++) for(let j=0;j<3;j++){ const x=40+i*240, y=40+j*240; const q=g.createLinearGradient(x,y,x+200,y+200); q.addColorStop(0,'#e3dccd'); q.addColorStop(1,'#f8f4ec'); g.fillStyle=q; g.fillRect(x,y,200,200); g.strokeStyle='rgba(184,140,60,.55)'; g.lineWidth=4; g.strokeRect(x,y,200,200); } });
+    const c=add(new THREE.PlaneGeometry(W-0.3,D-0.3),new THREE.MeshStandardMaterial({map:ct,roughness:0.9}),0,HH-0.02,0); c.rotation.x=Math.PI/2; }
+  // 3) نباتات (زاويتين) + نبتة صغيرة على المكتب
+  { const lfG=new THREE.PlaneGeometry(0.5,0.9,1,4); { const pa=lfG.attributes.position; for(let i=0;i<pa.count;i++){ const yy=pa.getY(i)+0.45; pa.setZ(i,-0.3*yy*yy); } lfG.translate(0,0.45,0); lfG.computeVertexNormals(); } const lfM=new THREE.MeshStandardMaterial({map:t1fLeafT(),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.7});
+    const plant=(x,z,s)=>{ add(new THREE.CylinderGeometry(0.34*s,0.26*s,0.55*s,16),M(0xc6764a,{roughness:0.85}),x,0.275*s,z); for(let k=0;k<9;k++){ const l=new THREE.Mesh(lfG,lfM); l.position.set(x,0.5*s,z); l.rotateY(k/9*Math.PI*2+x); l.rotateX(-(0.35+(k%3)*0.22)); l.scale.setScalar(s*(0.85+(k%4)*0.12)); G.add(l); } };
+    plant(-5.35,-3.9,1.1); plant(4.1,3.95,1.0); plant(0.88,-1.6+0.0,0.32); }
+  // 4) ركن القهوة (قدّام يمين): خزانة جوز + رخام + مكينة إسبريسو + فناجين + لوحة فوقه
+  { const cx=2.0, cz=4.5-0.3; add(new THREE.BoxGeometry(1.8,0.85,0.5),M(0x3a2414,{roughness:0.45}),cx,0.43,cz); add(new THREE.BoxGeometry(1.86,0.05,0.54),M(0xf3eee4,{roughness:0.2}),cx,0.88,cz); [-0.45,0.45].forEach(dx=>add(new THREE.BoxGeometry(0.02,0.18,0.02),goldM,cx+dx,0.55,cz-0.26));
+    const em=new THREE.Group(); em.position.set(cx-0.45,0.9,cz); G.add(em); add(new THREE.BoxGeometry(0.36,0.4,0.32),M(0xb8bcc4,{metalness:0.8,roughness:0.25}),0,0.2,0,em); add(new THREE.BoxGeometry(0.3,0.12,0.02),M(0x111216),0,0.3,-0.165,em); add(new THREE.CylinderGeometry(0.035,0.035,0.08,10),M(0x111216),0,0.16,-0.2,em); add(new THREE.BoxGeometry(0.3,0.02,0.16),M(0x8a8f99,{metalness:0.8}),0,0.02,-0.1,em);
+    [[0.05,0],[0.2,0.08],[0.35,-0.04]].forEach(([dx,dz])=>{ add(new THREE.CylinderGeometry(0.04,0.032,0.07,12),M(0xf4f1ea),cx+dx,0.95,cz+dz); add(new THREE.CylinderGeometry(0.06,0.06,0.008,14),M(0xf4f1ea),cx+dx,0.915,cz+dz); });
+    const ar=add(new THREE.PlaneGeometry(1.5,1.0),new THREE.MeshBasicMaterial({map:tex(600,400,(g,w,h)=>{ g.fillStyle='#0d0b16'; g.fillRect(0,0,w,h); g.strokeStyle='#F2B705'; g.lineWidth=7; g.beginPath(); for(let i=0;i<=200;i++){ const t=i/200*Math.PI*3.2, r=4*Math.exp(0.306*t); const px=w/2+Math.cos(t+Math.PI)*r, py=h/2+Math.sin(t+Math.PI)*r; i?g.lineTo(px,py):g.moveTo(px,py); } g.stroke(); g.fillStyle='#FFE08A'; g.font='800 34px system-ui'; g.textAlign='center'; g.fillText('φ 1.618',w/2,h-30); })}),cx,2.2,4.5-0.04); ar.rotation.y=Math.PI; add(new THREE.BoxGeometry(1.6,1.1,0.04),goldM,cx,2.2,4.5-0.02);
+    OFOB.push([cx-0.95,cx+0.95,cz-0.3,4.5]);
+    m3Lib().then(()=>{ new THREE.GLTFLoader().load('m3d/lobby/lb_dallah.glb?v=1',gl=>{ const r0=gl.scene; const bb=new THREE.Box3().setFromObject(r0), s3=new THREE.Vector3(), ct=new THREE.Vector3(); bb.getSize(s3); bb.getCenter(ct); const sc=0.3/s3.y; r0.scale.setScalar(sc); r0.position.set(cx+0.65-ct.x*sc,0.905-bb.min.y*sc,cz-ct.z*sc); G.add(r0); }); }).catch(()=>{}); }
+  // 5) علّاقة بشت (قدّام يسار)
+  { const bx=-5.25, bz=3.85; add(new THREE.CylinderGeometry(0.2,0.24,0.04,16),goldM,bx,0.02,bz); add(new THREE.CylinderGeometry(0.025,0.025,1.9,8),M(0x3a2414),bx,0.97,bz); [0,1,2,3].forEach(k=>{ const h=add(new THREE.CylinderGeometry(0.012,0.012,0.2,6),goldM,bx+Math.cos(k*1.57)*0.08,1.85,bz+Math.sin(k*1.57)*0.08); h.rotation.z=Math.cos(k*1.57)*0.9; h.rotation.x=-Math.sin(k*1.57)*0.9; });
+    const pts=[]; for(let i=0;i<=10;i++){ const t=i/10; pts.push(new THREE.Vector2(0.12+0.26*Math.pow(t,0.8),1.85-t*1.25)); } const bi=add(new THREE.LatheGeometry(pts,24,0.4,Math.PI*2-0.8),M(0x2a1a12,{roughness:0.85,side:THREE.DoubleSide}),bx,0,bz); bi.rotation.y=-0.4;
+    const tr=add(new THREE.TorusGeometry(0.125,0.018,6,24),goldM,bx,1.83,bz); tr.rotation.x=Math.PI/2; OFOB.push([bx-0.3,bx+0.3,bz-0.3,bz+0.3]); }
+  // 6) أغراض المكتب: دفتر جلد + قلم ذهب + تلفون + بطاقة العضوية
+  { add(new THREE.BoxGeometry(0.24,0.02,0.32),M(0x2a1810,{roughness:0.6}),-0.25,0.905,-0.82); const pn=add(new THREE.CylinderGeometry(0.008,0.008,0.15,8),goldM,-0.1,0.92,-0.82); pn.rotation.z=Math.PI/2; pn.rotation.y=0.4;
+    const ph=add(new THREE.BoxGeometry(0.08,0.012,0.16),M(0x0c0c10,{metalness:0.4,roughness:0.2}),0.62,0.9,-0.8); ph.rotation.y=-0.3;
+    OFR.cardC=document.createElement('canvas'); OFR.cardC.width=512; OFR.cardC.height=320; OFR.cardT=new THREE.CanvasTexture(OFR.cardC); OFR.cardT.encoding=THREE.sRGBEncoding;
+    const cs=new THREE.Group(); cs.position.set(-1.0,0.9,-0.88); cs.rotation.y=0.35; G.add(cs); add(new THREE.BoxGeometry(0.36,0.025,0.1),goldM,0,0.012,0,cs); const cd=add(new THREE.PlaneGeometry(0.34,0.21),new THREE.MeshBasicMaterial({map:OFR.cardT}),0,0.12,0.0,cs); cd.rotation.x=-0.3; OFR.card=cd; }
+  // 7) 📦 خزانة المشتريات (قدّام يسار): جوز + زجاج + 3 رفوف منوّرة + لوحة المشتريات ورا
+  { const vx=-2.3, vz=4.5-0.32, wv=2.6, hv=2.4; const V=new THREE.Group(); V.position.set(vx,0,vz); V.rotation.y=Math.PI; G.add(V); OFR.cab=V; const wd=M(0x2e1c10,{roughness:0.45});
+    add(new THREE.BoxGeometry(wv,0.12,0.55),wd,0,0.06,0,V); add(new THREE.BoxGeometry(wv,0.1,0.55),wd,0,hv,0,V); [-wv/2,wv/2].forEach(x=>add(new THREE.BoxGeometry(0.08,hv,0.55),wd,x,hv/2,0,V));
+    OFR.cabC=document.createElement('canvas'); OFR.cabC.width=760; OFR.cabC.height=900; OFR.cabT=new THREE.CanvasTexture(OFR.cabC); OFR.cabT.encoding=THREE.sRGBEncoding; add(new THREE.PlaneGeometry(wv-0.16,hv-0.2),new THREE.MeshBasicMaterial({map:OFR.cabT}),0,hv/2+0.02,-0.25,V);
+    const led=new THREE.MeshBasicMaterial({color:0xffe6b0}); [0.6,1.1,1.55].forEach(y=>{ add(new THREE.BoxGeometry(wv-0.16,0.03,0.42),new THREE.MeshStandardMaterial({color:0xdbeeff,transparent:true,opacity:0.35,roughness:0.05,metalness:0.4}),0,y,0.02,V); add(new THREE.BoxGeometry(wv-0.2,0.012,0.02),led,0,y-0.03,0.2,V); });
+    const gl=add(new THREE.PlaneGeometry(wv-0.16,hv-0.12),new THREE.MeshStandardMaterial({color:0xdbeeff,transparent:true,opacity:0.12,roughness:0.03,metalness:0.6,depthWrite:false}),0,hv/2+0.04,0.27,V); gl.renderOrder=3; add(new THREE.BoxGeometry(0.02,0.22,0.03),goldM,0.15,1.2,0.29,V);
+    const sg=add(new THREE.PlaneGeometry(1.6,0.3),new THREE.MeshBasicMaterial({map:t1oSignT('📦 مشترياتي'),transparent:true}),0,hv+0.24,0.05,V);
+    OFR.shelf=new THREE.Group(); V.add(OFR.shelf); OFR.shelf.position.z=0.02;
+    const hb=new THREE.Mesh(new THREE.BoxGeometry(wv,hv,0.6),new THREE.MeshBasicMaterial({visible:false})); hb.position.set(0,hv/2,0); hb.userData.of='buys'; OFF.hot.push(hb); V.add(hb); OFOB.push([vx-wv/2-0.05,vx+wv/2+0.05,vz-0.32,4.5]); OFAN.push(['buys',vx,vz-1.0,1.3,'📦 مشترياتي']); }
+  // 8) ورق جدران (نقشة ناعمة تاخذ لون الجدار)
+  OFR.wp=tex(512,512,(g,w,h)=>{ g.fillStyle='#ffffff'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(0,0,0,.07)'; g.lineWidth=2; for(let i=0;i<6;i++) for(let j=0;j<6;j++){ const cx=i*w/6+(j%2?w/12:0), cy=j*h/6; g.beginPath(); g.moveTo(cx,cy-30); g.quadraticCurveTo(cx+22,cy,cx,cy+30); g.quadraticCurveTo(cx-22,cy,cx,cy-30); g.stroke(); } g.fillStyle='rgba(255,255,255,.05)'; for(let x=0;x<w;x+=64) g.fillRect(x,0,2,h); }); OFR.wp.wrapS=OFR.wp.wrapT=THREE.RepeatWrapping; OFR.wp.repeat.set(4,1.2);
+  ofrWall(); ofrPaint();
+  }catch(e){ OFR.err=e.message; console.warn('ofreal',e); } }
+function ofrWall(){ if(!OFF.wallM||!OFR.wp) return; if(!OFF.wallM.map||OFF.wallM.map===OFR.wp){ OFF.wallM.map=OFR.wp; OFF.wallM.needsUpdate=true; } }
+function ofrBuysSheet(){ if(OFF.host){ toast('🔒 مشتريات صاحب المكتب خاصة'); return; } try{ brAsk('buysGet'); }catch(_){} const {act,G}=ofrSort();
+  const sec=(ic,t,L,empty)=>'<div class="row2"><b>'+ic+' '+mEsc(t)+'</b><small>'+(L.length?L.map(mEsc).join(' · '):mEsc(empty))+'</small></div>';
+  const html=sec('💎','الاشتراك',act?[act.nm+' · فعّال لين '+new Date(act.e).toLocaleDateString('ar-KW',{day:'numeric',month:'long'})]:[],'ما عندك اشتراك فعّال — الباقات من مكتب نواف بالأكاديمية')+['course','ticket','tool','expert','private','look','decor'].map(k=>sec(OFRK[k][0],OFRK[k][1],G[k],'يطلع هني أول ما تشتري')).join('')+'<div class="note" style="font-size:13px;margin-top:8px">🛍️ كل شي تشتريه يوصل مكتبك على طول · المحفظة والمتجر يفتحون 20 ديسمبر</div>';
+  ofSheet('📦 مشترياتي','كل شي تشتريه يوصل مكتبك',html); }
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='buysD') return; OFR.buys=(d.d&&d.d.ok)?d.d:{subs:[],own:[],buys:[]}; try{ ofrPaint(); }catch(_){} try{ if($('shOf').classList.contains('on')&&$('ofHT').textContent==='📦 مشترياتي') ofrBuysSheet(); }catch(_){} });
+{ const _oo=ofOpen; ofOpen=function(){ const r=_oo.apply(this,arguments); try{ if(OFF.g){ ofrBuild(); ofrWall(); ofrPaint(); if(!OFF.host) brAsk('buysGet'); } }catch(e){ OFR.err=e.message; } return r; }; }
+{ const _od=ofDecor; ofDecor=function(){ const r=_od.apply(this,arguments); try{ ofrWall(); }catch(_){} return r; }; }
+{ const _oa=ofAct; ofAct=function(k){ if(k==='buys'){ if(!OFF.on) return; ofrBuysSheet(); return; } return _oa.apply(this,arguments); }; }
+try{ const bar=document.querySelector('#ofUI .ofb'); if(bar){ const b=document.createElement('button'); b.type='button'; b.dataset.k='buys'; b.innerHTML='<i>📦</i>مشترياتي'; b.onclick=()=>ofAct('buys'); bar.insertBefore(b,bar.children[2]||null); } }catch(_){}
+Object.assign(window.__hq,{ofo:()=>{ try{ ofOpen(); }catch(e){ return 'ERR '+e.message; } return !!OFF.on; },ofr:()=>({b:OFR.b,on:OFF.on,buys:OFR.buys,err:OFR.err,hot:OFF.hot.filter(h=>h.userData.of==='buys').length}),ofrFake:d=>{ OFR.buys=d; ofrPaint(); return ofrSort().G; },ofrSheet:()=>ofrBuysSheet(),ofrMv:(x,z,r,h)=>{ const g=OFF.me&&OFF.me.g; if(!g) return 0; g.position.set(x,0,z); g.rotation.y=r; if(h) g.visible=false; return 1; }});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
