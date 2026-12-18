@@ -5750,6 +5750,73 @@ function acPath(){ if(ACD.path) return; try{ const a=TWD.an.a, t=acTw(); if(!t) 
 { const _cs=castStep; castStep=function(dt,cm){ try{ if(ACD.path){ ACD.path.offset.y-=dt*0.35; } if(ACD.pathIn){ ACD.pathIn.offset.y-=dt*0.35; } }catch(_){} return _cs(dt,cm); }; }
 try{ acPath(); }catch(e){ ACD.err=e.message; }
 Object.assign(window.__hq,{ac:()=>({path:!!ACD.path,door:WZ.some(z=>/الأكاديمية/.test(z.t||'')),halls:HL_HALLS.map(h=>h[0]),lib:LB_CFG.lib&&LB_CFG.lib.sub,err:ACD.err,v:LOB.v,on:LOB.on,props:LOB.props,hosts:(LOB.hosts||[]).length}),acOpen:()=>lbOpen('quick','ac'),acTest:()=>acTest(0,0),acDesk:()=>acDesk(),acLift:()=>acLift(),acTix:()=>acTix(),acNawaf:()=>acNawaf(),acGo:k=>LB_CFG.ac.go(k)});
+//=== 🏢 v17.24 مكاتب الموظفين الواقعية — أدوار الشركة بالبرج الرئيسي (جاسم 18 ديسمبر 11:55 «شوف فكرة مكاتب الموضفين» + صور مكتب واقعي · 12:09 «ابدأ»)
+//    كل مكتب: سطح بلوط + خزانة سودا + فاصل قماش + شاشتين (لوحة بيانات + شارت) + كيبورد وماوس وكوب + كرسي شبك أسود بقاعدة نجمة
+//    أرضية بلوط فاتح · جدار زجاج من الأرض للسقف يطل على المدينة (نهار/ليل) · إضاءة معلّقة فوق كل صف · نباتات بأحواض فخار · غرفة اجتماعات زجاج (5 أدوار)
+//    كله InstancedMesh (خفيف) · الموظفين بأماكنهم مثل ما هم
+const T1F={n:0,inst:[],winD:null,winN:null,winM:null,night:-1,err:null};
+function t1fOakT(){ const t=tex(512,512,(g,w,h)=>{ for(let i=0;i<8;i++){ const y=i*h/8, c=['#d9b98c','#cfae7f','#dcbd92','#c9a777'][i%4]; g.fillStyle=c; g.fillRect(0,y,w,h/8); g.fillStyle='rgba(120,80,40,.10)'; for(let k=0;k<26;k++){ g.fillRect((k*97+i*53)%w,y+((k*31)%(h/8)),40+(k%5)*14,1.2); } g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(0,y,w,1.5); g.fillRect(((i*211)%w),y,1.5,h/8); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(7,7); t.anisotropy=4; return t; }
+function t1fScrT(){ return tex(1024,300,(g,w,h)=>{ // يسار: لوحة بيانات بيضا · يمين: شارت غامق بشموع
+    g.fillStyle='#f4f6fb'; g.fillRect(0,0,w/2,h); g.fillStyle='#2e5bd9'; g.fillRect(0,0,w/2,26); g.fillStyle='#dde3f3'; for(let r=0;r<6;r++) g.fillRect(16,44+r*34,150,18); for(let i=0;i<8;i++){ const bh=40+((i*37)%110); g.fillStyle=i%3?'#4a7cf0':'#9fb8f5'; g.fillRect(200+i*36,h-24-bh,24,bh); } g.fillStyle='#c7d0ea'; g.fillRect(200,h-22,290,2);
+    g.fillStyle='#0b1124'; g.fillRect(w/2,0,w/2,h); g.strokeStyle='rgba(255,255,255,.06)'; for(let y=30;y<h;y+=40){ g.beginPath(); g.moveTo(w/2,y); g.lineTo(w,y); g.stroke(); } let y=170; for(let i=0;i<22;i++){ const c=y+(Math.sin(i*0.9)*20+(i%4-1.5)*9); g.fillStyle=c<y?'#3DD68C':'#FF6B6B'; g.fillRect(w/2+16+i*22,Math.min(y,c),12,Math.max(4,Math.abs(c-y))); g.fillRect(w/2+21+i*22,Math.min(y,c)-8,2,Math.abs(c-y)+16); y=c; } g.fillStyle='#F2B705'; g.font='800 26px Tj,system-ui'; g.textAlign='right'; g.fillText('XAUUSD',w-14,30); }); }
+function t1fWinT(night){ return tex(2048,256,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); if(night){ q.addColorStop(0,'#060a24'); q.addColorStop(1,'#1a1f4a'); } else { q.addColorStop(0,'#8ec4f2'); q.addColorStop(1,'#dcecf8'); } g.fillStyle=q; g.fillRect(0,0,w,h);
+    let x=0, k=0; while(x<w){ const bw=40+(k*37)%70, bh=50+(k*53)%150; g.fillStyle=night?'#0d1236':(k%3?'#a9b6c8':'#93a3b8'); g.fillRect(x,h-bh,bw,bh); g.fillStyle=night?'rgba(255,214,120,.85)':'rgba(255,255,255,.45)'; for(let yy=h-bh+8;yy<h-6;yy+=12) for(let xx=x+5;xx<x+bw-6;xx+=10) if(((xx*7+yy*3+k)%5)<(night?2:3)) g.fillRect(xx,yy,5,6); x+=bw+4+(k%4)*6; k++; }
+    if(!night){ g.fillStyle='rgba(255,255,255,.35)'; for(let i=0;i<6;i++){ g.beginPath(); g.ellipse((i*373)%w,30+(i%3)*18,70,14,0,0,7); g.fill(); } }
+    g.fillStyle=night?'rgba(170,190,255,.06)':'rgba(255,255,255,.12)'; for(let i=0;i<16;i++){ g.save(); g.translate(i*w/16+30,0); g.rotate(0.3); g.fillRect(0,-20,18,h+40); g.restore(); }
+    g.fillStyle='#2b2f3a'; for(let i=0;i<=24;i++) g.fillRect(i*w/24-3,0,6,h); g.fillRect(0,0,w,8); g.fillRect(0,h-10,w,10); g.fillRect(0,h*0.12,w,3); }); }
+function t1fLeafT(){ return tex(128,256,(g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#3f8f48'; g.beginPath(); g.moveTo(w/2,h-4); g.bezierCurveTo(w*0.02,h*0.7,w*0.05,h*0.15,w/2,6); g.bezierCurveTo(w*0.95,h*0.15,w*0.98,h*0.7,w/2,h-4); g.fill(); g.strokeStyle='#2c6e35'; g.lineWidth=3; g.beginPath(); g.moveTo(w/2,h-4); g.lineTo(w/2,10); g.stroke(); g.lineWidth=1.5; for(let i=1;i<7;i++){ const y=h-i*h/7.5; g.beginPath(); g.moveTo(w/2,y); g.lineTo(w*0.18,y-24); g.moveTo(w/2,y); g.lineTo(w*0.82,y-24); g.stroke(); } }); }
+function t1fBuild(){ if(T1F.n) return; const DK=[]; const _m=new THREE.Matrix4(), _o=new THREE.Object3D();
+  // 1) نلقى المكاتب القديمة بالأدوار 1–8 (مكتب 2.1×1.05) ونخفيها
+  t1.updateMatrixWorld(true); t1.children.concat(scene.children).forEach(o=>{ if(!o.isGroup||o.visible===false||Math.abs(Math.abs(o.rotation.y)-Math.PI)>0.01) return; const n=Math.round(o.position.y/H); if(n<1||n>8||Math.abs(o.position.y-Y(n))>0.02) return;
+    const top=o.children.find(c=>c.isMesh&&c.geometry&&c.geometry.parameters&&Math.abs(c.geometry.parameters.width-2.1)<0.01&&Math.abs(c.geometry.parameters.depth-1.05)<0.01); if(!top) return; o.updateMatrixWorld(true); DK.push({m:o.matrixWorld.clone(),n,x:o.position.x,z:o.position.z}); o.visible=false; });
+  T1F.n=DK.length; if(!DK.length) return;
+  const G=new THREE.Group(); G.userData.keep=true; t1.add(G); T1F.g=G;
+  const part=(geo,mat,L)=>{ const im=new THREE.InstancedMesh(geo,mat,DK.length*L.length); let i=0; DK.forEach(d=>L.forEach(([x,y,z,ry,rx])=>{ _o.position.set(x,y,z); _o.rotation.set(rx||0,ry||0,0); _o.scale.set(1,1,1); _o.updateMatrix(); _m.multiplyMatrices(d.m,_o.matrix); im.setMatrixAt(i++,_m); })); im.frustumCulled=false; im.castShadow=false; im.receiveShadow=true; G.add(im); T1F.inst.push(im); return im; };
+  const oak=new THREE.MeshStandardMaterial({map:t1fOakT(),color:0xffffff,roughness:0.55}), blk=M(0x15161a,{roughness:0.45,metalness:0.35}), fab=M(0xc8b79a,{roughness:0.95}), bez=M(0x0b0c10,{roughness:0.3,metalness:0.4}), wht=M(0xf2f2f2,{roughness:0.4}), mesh=M(0x1c1d22,{roughness:0.85});
+  { const t=t1fOakT(); t.repeat.set(1,1); part(new THREE.BoxGeometry(1.75,0.05,0.86),new THREE.MeshStandardMaterial({map:t,roughness:0.5}),[[0,0.745,-0.02]]); }
+  part(new THREE.BoxGeometry(0.44,0.68,0.72),blk,[[0.6,0.36,-0.04]]); part(new THREE.BoxGeometry(0.05,0.72,0.76),blk,[[-0.82,0.36,-0.04]]);
+  part(new THREE.BoxGeometry(1.75,0.36,0.03),fab,[[0,0.95,-0.46]]); part(new THREE.BoxGeometry(1.79,0.02,0.05),blk,[[0,1.14,-0.46]]);
+  part(new THREE.BoxGeometry(0.58,0.35,0.025),bez,[[-0.31,1.1,-0.2,0.16],[0.31,1.1,-0.2,-0.16]]); part(new THREE.BoxGeometry(0.04,0.3,0.04),bez,[[-0.31,0.92,-0.24],[0.31,0.92,-0.24]]); part(new THREE.BoxGeometry(0.2,0.012,0.16),bez,[[-0.31,0.776,-0.24],[0.31,0.776,-0.24]]);
+  { const sT=t1fScrT(), sm=new THREE.MeshBasicMaterial({map:sT}); const gL=new THREE.PlaneGeometry(0.54,0.31), gR=gL.clone(); [gL,gR].forEach((g,k)=>{ const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setX(i,uv.getX(i)*0.5+(k?0.5:0)); });
+    part(gL,sm,[[-0.31,1.1,-0.186,0.16]]); part(gR,sm,[[0.31,1.1,-0.186,-0.16]]); }
+  part(new THREE.BoxGeometry(0.44,0.018,0.14),bez,[[0,0.778,0.16]]); part(new THREE.BoxGeometry(0.06,0.02,0.1),bez,[[0.33,0.78,0.18]]); part(new THREE.CylinderGeometry(0.045,0.04,0.1,12),wht,[[-0.62,0.82,0.06]]);
+  // الكرسي (مكان الموظف: محلي z=0.95)
+  part(new THREE.CylinderGeometry(0.32,0.32,0.04,5),blk,[[0,0.07,0.95]]); part(new THREE.CylinderGeometry(0.03,0.03,0.36,8),M(0x8a8f99,{metalness:0.8,roughness:0.3}),[[0,0.28,0.95]]);
+  part(new THREE.BoxGeometry(0.52,0.08,0.5),mesh,[[0,0.48,0.95]]); part(new THREE.BoxGeometry(0.5,0.62,0.05),mesh,[[0,0.9,1.21,0,-0.12]]); part(new THREE.BoxGeometry(0.05,0.04,0.32),blk,[[-0.27,0.68,0.98],[0.27,0.68,0.98]]);
+  // 2) أرضية بلوط فاتح لأدوار المكاتب (1 2 3 5 6 7)
+  const oakF=new THREE.MeshStandardMaterial({map:t1fOakT(),roughness:0.6});
+  t1.children.concat(scene.children).forEach(o=>{ if(!o.isMesh||!o.geometry||o.geometry.type!=='CircleGeometry'||!o.geometry.parameters||Math.abs(o.geometry.parameters.radius-RT)>0.01) return; const n=Math.round((o.position.y-0.03)/H); if([1,2,3,5,6,7].includes(n)&&Math.abs(o.position.y-(Y(n)+0.03))<0.01) o.material=oakF; });
+  // 3) جدار زجاج يطل على المدينة (بدل الجدار البنفسجي) — الأدوار 1–9
+  T1F.winD=t1fWinT(false); T1F.winN=t1fWinT(true); T1F.winD.wrapS=T1F.winN.wrapS=THREE.RepeatWrapping; T1F.winD.repeat.set(1.6,1); T1F.winN.repeat.set(1.6,1); T1F.winM=new THREE.MeshBasicMaterial({map:T1F.winD,side:THREE.DoubleSide});
+  [rwall,rwall2].forEach(gr=>gr.children.forEach(c=>{ if(c.position.y>Y(1)-0.5&&c.position.y<Y(10)){ c.material=T1F.winM; const n=Math.round((c.position.y-WH/2)/H); if(n>=1&&n<=8){ const hh=H-0.5; c.scale.y=hh/WH; c.position.y=Y(n)+hh/2; } } }));
+  // سقف فاتح بخطوط نور (تحت بلاطة الدور اللي فوق — يبين من داخل بس)
+  { const ct=tex(1024,1024,(g,w,h)=>{ g.fillStyle='#d9dce3'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(0,0,0,.06)'; g.lineWidth=2; for(let x=0;x<w;x+=64){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); } for(let y=0;y<h;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); } g.fillStyle='#fffaf0'; for(let r=0;r<6;r++) for(let c=0;c<3;c++) g.fillRect(140+c*280,120+r*150,200,14); });
+    const cm=new THREE.MeshBasicMaterial({map:ct}); for(let n=1;n<=8;n++){ const c=new THREE.Mesh(new THREE.CircleGeometry(RT+0.25,72),cm); c.rotation.x=Math.PI/2; c.position.y=Y(n+1)-0.47; G.add(c); } }
+  // 4) إضاءة معلّقة فوق كل صف مكاتب + أسلاك
+  { const rows={}; DK.forEach(d=>{ const z=Math.round(d.z*10)/10, k=d.n+'|'+z; (rows[k]=rows[k]||{n:d.n,z,a:1e9,b:-1e9}); rows[k].a=Math.min(rows[k].a,d.x); rows[k].b=Math.max(rows[k].b,d.x); });
+    const R=Object.values(rows), lb=new THREE.InstancedMesh(new THREE.BoxGeometry(1,0.06,0.16),M(0x15161a,{roughness:0.4,metalness:0.5}),R.length), le=new THREE.InstancedMesh(new THREE.BoxGeometry(1,0.01,0.12),new THREE.MeshBasicMaterial({color:0xfff6e4}),R.length), wr=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.008,0.008,1,4),blk,R.length*2);
+    R.forEach((r,i)=>{ const len=r.b-r.a+2.2, cx=(r.a+r.b)/2, y=Y(r.n)+3.5; _o.rotation.set(0,0,0); _o.position.set(cx,y,r.z); _o.scale.set(len,1,1); _o.updateMatrix(); lb.setMatrixAt(i,_o.matrix); _o.position.y=y-0.035; _o.updateMatrix(); le.setMatrixAt(i,_o.matrix);
+      [-1,1].forEach((s,j)=>{ _o.position.set(cx+s*len*0.4,y+1.75,r.z); _o.scale.set(1,3.5,1); _o.updateMatrix(); wr.setMatrixAt(i*2+j,_o.matrix); }); });
+    [lb,le,wr].forEach(m=>{ m.frustumCulled=false; G.add(m); T1F.inst.push(m); }); }
+  // 5) نباتات بأحواض فخار (3 بكل دور 1–7 غير الأستوديو)
+  { const P=[]; [1,2,3,5,6,7].forEach(n=>[[6.6,10.6],[-11.8,-5.6],[0.6,11.8]].forEach(([x,z])=>P.push([x,Y(n),z]))); [[8.4,-6.4],[-12,6.2]].forEach(([x,z])=>P.push([x,Y(4),z]));
+    const pot=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.4,0.3,0.6,16),M(0xc6764a,{roughness:0.85}),P.length), soil=new THREE.InstancedMesh(new THREE.CircleGeometry(0.37,16),M(0x3a2618,{roughness:1}),P.length);
+    const lfG=new THREE.PlaneGeometry(0.55,1.0,1,4); { const pa=lfG.attributes.position; for(let i=0;i<pa.count;i++){ const yy=pa.getY(i)+0.5; pa.setZ(i,-0.35*yy*yy); } lfG.translate(0,0.5,0); lfG.computeVertexNormals(); }
+    const NL=9, lf=new THREE.InstancedMesh(lfG,new THREE.MeshStandardMaterial({map:t1fLeafT(),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.7}),P.length*NL);
+    P.forEach(([x,y,z],i)=>{ _o.rotation.set(0,0,0); _o.scale.set(1,1,1); _o.position.set(x,y+0.3,z); _o.updateMatrix(); pot.setMatrixAt(i,_o.matrix); _o.position.set(x,y+0.58,z); _o.rotation.set(-Math.PI/2,0,0); _o.updateMatrix(); soil.setMatrixAt(i,_o.matrix);
+      for(let k=0;k<NL;k++){ const a=k/NL*Math.PI*2+i, tilt=0.35+(k%3)*0.22, s=0.8+(k%4)*0.15; _o.position.set(x,y+0.55,z); _o.rotation.set(0,0,0); _o.rotateY(a); _o.rotateX(-tilt); _o.scale.set(s,s,s); _o.updateMatrix(); lf.setMatrixAt(i*NL+k,_o.matrix); } });
+    [pot,soil,lf].forEach(m=>{ m.frustumCulled=false; G.add(m); T1F.inst.push(m); }); }
+  // 6) غرفة اجتماعات زجاج (قدّام يسار) بالأدوار 2 3 5 6 7: طاولة طويلة + 6 كراسي + شاشة
+  { const F=[2,3,5,6,7], x0=-9.2, x1=-3.6, z0=6.2, z1=10.8, gl=new THREE.MeshStandardMaterial({color:0xd6ecff,transparent:true,opacity:0.16,roughness:0.05,metalness:0.6,depthWrite:false,side:THREE.DoubleSide}), fr=M(0x111216,{metalness:0.6,roughness:0.3});
+    F.forEach(n=>{ const y=Y(n), R=new THREE.Group(); R.position.y=y; G.add(R); const b=(w,h,d,m,x,yy,z)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,yy,z); R.add(o); return o; };
+      b(x1-x0,2.9,0.04,gl,(x0+x1)/2,1.45,z0); b(0.04,2.9,z1-z0,gl,x1,1.45,(z0+z1)/2); b(x1-x0,0.06,0.08,fr,(x0+x1)/2,2.9,z0); b(0.08,0.06,z1-z0,fr,x1,2.9,(z0+z1)/2); b(0.06,2.9,0.06,fr,x1,1.45,z0);
+      b(3.4,0.06,1.1,new THREE.MeshStandardMaterial({map:(()=>{ const t=t1fOakT(); t.repeat.set(1,1); return t; })(),roughness:0.45}),(x0+x1)/2,0.75,(z0+z1)/2); b(0.12,0.72,0.6,blk,(x0+x1)/2-1.2,0.37,(z0+z1)/2); b(0.12,0.72,0.6,blk,(x0+x1)/2+1.2,0.37,(z0+z1)/2);
+      [-1,0,1].forEach(k=>[-1,1].forEach(s=>{ const cx=(x0+x1)/2+k*1.05, cz=(z0+z1)/2+s*0.85; b(0.48,0.08,0.46,mesh,cx,0.48,cz); b(0.46,0.55,0.05,mesh,cx,0.82,cz+s*0.22); b(0.05,0.4,0.05,blk,cx,0.24,cz); }));
+      const tv=b(2.2,1.25,0.05,bez,x0+0.15,1.7,(z0+z1)/2); tv.rotation.y=Math.PI/2; const sc=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.15),new THREE.MeshBasicMaterial({map:t1fScrT()})); sc.position.set(x0+0.18,1.7,(z0+z1)/2); sc.rotation.y=Math.PI/2; R.add(sc); }); }
+  t1fNight(true); }
+function t1fNight(force){ if(!T1F.winM) return; const n=(typeof twNightK==='function')?twNightK():0; const k=n>0.5?1:0; if(!force&&k===T1F.night) return; T1F.night=k; T1F.winM.map=k?T1F.winN:T1F.winD; T1F.winM.needsUpdate=true; }
+try{ t1fBuild(); setInterval(()=>{ try{ t1fNight(false); }catch(_){} },5000); }catch(e){ T1F.err=e.message; console.warn('t1off',e); }
+Object.assign(window.__hq,{t1f:()=>({desks:T1F.n,inst:T1F.inst.length,night:T1F.night,err:T1F.err})});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
