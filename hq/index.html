@@ -5518,6 +5518,60 @@ function t1oBuild(){ if(T1O.g) return; const G=new THREE.Group(); G.userData.kee
   WZ.push({x:-2,z:-8.3,r:2.5,t:'💁 داليا — وين حابب تروح؟',f:t1oDesk},{x:10.1,z:-1.9,r:2.1,t:'🛗 المصعد — القاعة الملكية والروف',f:t1oLift});
   try{ LB_CFG.t1.out=(to,n)=>{ if(to==='floor'&&n!=null){ wkStart(); wkEnter(1,true); wkFloor(n); return; } if(!(LOB.prevWK||to==='plaza')) return; wkStart(); try{ const g=WK.o.g, h=Math.atan2(-10.6,15.8); g.position.set(8.4,0,-0.4); g.rotation.y=h; WK.hd=h; WK.yaw=h+Math.PI; WK.in=0; WK.fl=0; WK.obs=null; document.body.classList.remove('wkin'); }catch(_){} toast('🛗 نزلت للاستقبال — البوابات مفتوحة قدامك 🌴'); }; }catch(_){}
 }
+//--- 🛋️ v17.22 أماكن فخمة باللوبي (جاسم 11:16 «حط بعد اماكن فخمه»): مجلس ملكي بدل الديوانية الحمرا · مكاتب كونسيرج بدل المكاتب البسيطة · جلستين انتظار فخمة · بيانو أسود
+function t1oRug(a,b,c){ return tex(512,512,(g,w,h)=>{ g.fillStyle=a; g.fillRect(0,0,w,h); g.strokeStyle=c; g.lineWidth=14; g.strokeRect(14,14,w-28,h-28); g.lineWidth=4; g.strokeRect(40,40,w-80,h-80); g.fillStyle=b; g.fillRect(48,48,w-96,h-96);
+  g.fillStyle=a; g.beginPath(); g.ellipse(w/2,h/2,w*0.26,h*0.2,0,0,7); g.fill(); g.strokeStyle=c; g.lineWidth=5; g.stroke(); g.fillStyle=c; for(let i=0;i<12;i++){ const t=i/12*Math.PI*2; g.beginPath(); g.arc(w/2+Math.cos(t)*w*0.17,h/2+Math.sin(t)*h*0.13,7,0,7); g.fill(); } g.beginPath(); g.arc(w/2,h/2,16,0,7); g.fill();
+  g.strokeStyle='rgba(242,183,5,.35)'; g.lineWidth=2; for(let i=0;i<8;i++){ g.beginPath(); g.moveTo(60+i*55,60); g.lineTo(60+i*55+20,90); g.stroke(); g.beginPath(); g.moveTo(60+i*55,h-60); g.lineTo(60+i*55+20,h-90); g.stroke(); } }); }
+function t1oLux(){ if(!T1O.g||T1O.lux) return; T1O.lux={hid:0,desks:0,props:{},seats:0}; const G=T1O.g, add=(geo,m,x,y,z,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); (par||G).add(o); return o; };
+  // 1) نخفي الديوانية الحمرا القديمة (الكنب + السجادة + الطاولة والفناجين) — الناس يظلون بأماكنهم
+  scene.children.concat(t1.children).forEach(o=>{ if(!o.isMesh) return; const p=o.position; if(p.x>0.2&&p.x<9.8&&p.z>-3.3&&p.z<4.3&&p.y>=0&&p.y<0.75){ o.visible=false; T1O.lux.hid++; } });
+  // 2) المكاتب القديمة بالدور الأرضي ← مكاتب كونسيرج (جوز + رخام أسود + ذهب + شاشة رفيعة + كرسي جلد)
+  const walM=M(0x3a2414,{roughness:.45,metalness:.1}), blkM=M(0x0c0b12,{roughness:.08,metalness:.6}), lthM=M(0x1b1416,{roughness:.55,metalness:.05});
+  scene.children.concat(t1.children).forEach(o=>{ if(!o.isGroup||o===T1O.g||Math.abs(o.position.y)>0.05||Math.abs(Math.abs(o.rotation.y)-Math.PI)>0.01) return; const x=o.position.x, z=o.position.z; if(!((Math.abs(x+10)<0.05&&z>-3.5&&z<5.6)||(Math.abs(x+6)<0.05&&Math.abs(z-1.15)<0.05))) return;
+    o.visible=false; T1O.lux.desks++; const d=new THREE.Group(); d.position.set(x,0,z); d.rotation.y=Math.PI; G.add(d);
+    add(new THREE.BoxGeometry(2.2,0.06,0.95),blkM,0,0.03,-0.05,d); add(new THREE.BoxGeometry(2.05,0.78,0.78),walM,0,0.45,-0.08,d);
+    [0.3,0.62].forEach(y=>add(new THREE.BoxGeometry(2.07,0.025,0.02),goldM,0,y,-0.48,d)); add(new THREE.BoxGeometry(2.3,0.06,1.0),blkM,0,0.87,-0.05,d); add(new THREE.BoxGeometry(2.3,0.03,0.03),goldM,0,0.885,-0.56,d);
+    add(new THREE.BoxGeometry(0.06,0.32,0.06),goldM,0,1.05,0.12,d); const mf=add(new THREE.BoxGeometry(0.92,0.54,0.04),blkM,0,1.36,0.1,d); mf.rotation.x=-0.08; const sc=add(new THREE.PlaneGeometry(0.86,0.48),new THREE.MeshBasicMaterial({color:0x1a3a6a}),0,1.36,0.125,d); sc.rotation.x=-0.08;
+    const ch=new THREE.Group(); ch.position.set(0,0,0.95); d.add(ch); add(new THREE.CylinderGeometry(0.05,0.05,0.42,8),goldM,0,0.21,0,ch); add(new THREE.CylinderGeometry(0.34,0.34,0.04,16),goldM,0,0.02,0,ch); add(new THREE.BoxGeometry(0.66,0.14,0.62),lthM,0,0.48,0,ch); add(new THREE.BoxGeometry(0.66,0.95,0.12),lthM,0,1.0,0.33,ch); add(new THREE.BoxGeometry(0.68,0.05,0.14),goldM,0,1.48,0.33,ch);
+    T1O.lux.lampAt=(T1O.lux.lampAt||[]).concat([[x-0.75,z+0.15,0]]); });
+  // 3) سجاجيد فخمة (المجلس + الجلستين)
+  const rug=(x,z,w,d2,ry,cols)=>{ const m=add(new THREE.PlaneGeometry(w,d2),new THREE.MeshStandardMaterial({map:t1oRug(...cols),roughness:.95,polygonOffset:true,polygonOffsetFactor:-3}),x,0.05,z); m.rotation.set(-Math.PI/2,0,ry||0); return m; };
+  rug(4.8,0.6,8.6,6.6,0,['#5c0f1c','#7a1626','#d4a640']);
+  const LNG=[[-7.6,8.6],[6.6,8.9]].map(([x,z])=>({x,z,ry:Math.atan2(-x,-z)}));
+  LNG.forEach(L=>rug(L.x,L.z,4.4,3.6,L.ry,['#0f1a3a','#16244e','#d4a640']));
+  // 4) القطع الحقيقية (Meshy): مجلس + طاولة + دلّة + أباجورات · جلسات انتظار · بيانو · أباجورات المكاتب
+  const PR=[];
+  PR.push({k:'t1_majlis',pos:[[0.75,0.6,Math.PI/2],[8.85,0.6,-Math.PI/2],[4.8,-2.45,0]],sz:5.2,fit:'w',seat:3});
+  PR.push({k:'t1_ctable',pos:[[4.8,0.9,0]],sz:1.8,fit:'w',tbl:1});
+  PR.push({k:'lb_dallah',pos:[[4.8,0.9,0.4]],sz:0.42,fit:'h',onTbl:1});
+  PR.push({k:'lb_lamp',pos:[[0.7,-2.6,0],[8.9,-2.6,0]],sz:1.8,fit:'h'});
+  LNG.forEach(L=>{ const fx=Math.sin(L.ry), fz=Math.cos(L.ry), px=Math.cos(L.ry), pz=-Math.sin(L.ry);
+    PR.push({k:'lb_sofa',pos:[[L.x-fx*1.25,L.z-fz*1.25,L.ry]],sz:2.6,fit:'w',seat:2});
+    PR.push({k:'lb_table',pos:[[L.x,L.z,L.ry]],sz:1.1,fit:'w'});
+    PR.push({k:'lb_chair',pos:[[L.x+fx*1.3+px*0.85,L.z+fz*1.3+pz*0.85,L.ry+Math.PI],[L.x+fx*1.3-px*0.85,L.z+fz*1.3-pz*0.85,L.ry+Math.PI]],sz:0.95,fit:'w',seat:1});
+    PR.push({k:'lb_lamp',pos:[[L.x-fx*1.3+px*1.9,L.z-fz*1.3+pz*1.9,0]],sz:1.8,fit:'h'}); });
+  PR.push({k:'op_piano',pos:[[5.6,-10.2,-0.5]],sz:2.4,fit:'w'});
+  if(T1O.lux.lampAt) PR.push({k:'lib_lamp',pos:T1O.lux.lampAt,sz:0.5,fit:'h',y:0.9});
+  m3Lib().then(()=>{ const ldr=new THREE.GLTFLoader(), cache={}; let tblH=0.75;
+    PR.forEach(P=>{ const url=(P.k.startsWith('lb_')?'m3d/lobby/':P.k.startsWith('t1_')?'m3d/t1/':'m3d/hl/')+P.k+'.glb?v='+(P.k.startsWith('lb_')?'1':P.k.startsWith('t1_')?(typeof T1H!=='undefined'?T1H.V:'1'):(typeof HLX!=='undefined'?HLX.V:'1'));
+      if(!cache[url]) cache[url]=new Promise((ok,no)=>ldr.load(url,ok,undefined,no));
+      cache[url].then(gl=>{ const r0=gl.scene; r0.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(r0), s3=new THREE.Vector3(), ct=new THREE.Vector3(); bb.getSize(s3); bb.getCenter(ct); const sc=P.fit==='w'?P.sz/Math.max(s3.x,s3.z):P.sz/s3.y; if(P.tbl) tblH=s3.y*sc;
+        P.pos.forEach(([x,z,ry])=>{ const r=r0.clone(true); r.position.set(-ct.x*sc,-bb.min.y*sc,-ct.z*sc); r.scale.setScalar(sc); r.traverse(q=>{ if(q.isMesh){ q.castShadow=false; q.receiveShadow=true; } }); const w=new THREE.Group(); w.add(r); w.position.set(x,P.onTbl?tblH:(P.y||0),z); w.rotation.y=ry; G.add(w);
+          const hx=s3.x*sc/2+0.15, hz=s3.z*sc/2+0.15, c=Math.abs(Math.cos(ry)), sn=Math.abs(Math.sin(ry)), ex=hx*c+hz*sn, ez=hx*sn+hz*c;
+          if(P.k==='lb_lamp'||P.k==='lib_lamp'||P.k==='lb_dallah'){ if(P.k==='lb_lamp') OBC.push([x,z,0.35]); }
+          else if(P.k!=='t1_majlis') OBR.push([x-ex,x+ex,z-ez,z+ez]);
+          if(P.k==='op_piano') WZ.push({x:x+Math.sin(ry)*2.2,z:z+Math.cos(ry)*2.2,r:1.9,t:'🎹 اعزف على البيانو',f:t1oPiano});
+          if(P.seat){ const n=P.seat, len=s3.x*sc, dep=s3.z*sc, sh=Math.min(0.62,s3.y*sc*0.42), fx=Math.sin(ry), fz=Math.cos(ry); for(let i=0;i<n;i++){ const o=n===1?0:(i-(n-1)/2)*len*(n===3?0.3:0.42); SEATS.push({x:x+Math.cos(ry)*o+fx*dep*0.12,z:z-Math.sin(ry)*o+fz*dep*0.12,y:0,ry,h:Math.max(0,sh-0.5),tw:0,fl:0,kind:'sofa',tbl:'t1o'+P.k+i,by:null}); T1O.lux.seats++; } } });
+        T1O.lux.props[P.k]=true; }).catch(()=>{ T1O.lux.props[P.k]='x'; }); }); }).catch(()=>{ T1O.lux.err='m3Lib'; });
+  // صندوق الاقتراحات الأحمر ← صندوق أسود وذهب بلوحة · ونشيل البساط الذهبي القديم قدّام الباب
+  t1.children.forEach(o=>{ const p=o.position; if(o.isGroup&&Math.abs(p.x+2.6)<0.05&&Math.abs(p.z-4.6)<0.05&&Math.abs(p.y)<0.05&&o!==G){ o.visible=false; T1O.lux.mail=1; } if(o.isMesh&&Math.abs(p.x+2)<0.05&&Math.abs(p.z-5.6)<0.05&&p.y<0.1){ o.visible=false; } });
+  { const mb=new THREE.Group(); mb.position.set(-2.6,0,4.6); G.add(mb); add(new THREE.BoxGeometry(0.7,0.08,0.6),goldM,0,0.04,0,mb); add(new THREE.BoxGeometry(0.56,1.05,0.46),M(0x0c0b12,{roughness:.1,metalness:.6}),0,0.6,0,mb); add(new THREE.BoxGeometry(0.62,0.06,0.52),goldM,0,1.15,0,mb); add(new THREE.BoxGeometry(0.32,0.03,0.48),goldM,0,1.0,0,mb);
+    const st=add(new THREE.PlaneGeometry(1.1,0.3),new THREE.MeshBasicMaterial({map:t1oSignT('📮 اقتراحاتك'),transparent:true}),0,1.42,0,mb); st.rotation.y=Math.PI*0.1; const st2=st.clone(); st2.rotation.y=Math.PI+Math.PI*0.1; mb.add(st2); }
+  // الطاولة والمجلس: عائق بس على الكنب (تقدر توقف قدامه وتجلس)
+  OBR.push([0.25,1.3,-2.0,3.2],[8.3,9.35,-2.0,3.2],[2.2,7.4,-3.0,-1.9]); OBC.push([4.8,0.9,0.95]); }
+function t1oPiano(){ const a=acGet(); if(!a||(typeof SND!=='undefined'&&SND.off)) return; const hz=n=>440*Math.pow(2,(n-69)/12); const t0=a.currentTime+0.05;
+  [[62,0],[66,0.28],[69,0.56],[74,0.84],[73,1.26],[71,1.54],[69,1.82],[66,2.1],[67,2.52],[69,2.8],[71,3.08],[74,3.5]].forEach(([n,dt2])=>{ [1,2.001].forEach((m,j)=>{ const o=a.createOscillator(), e=a.createGain(); o.type=j?'triangle':'sine'; o.frequency.value=hz(n)*m; e.gain.setValueAtTime(0.0001,t0+dt2); e.gain.exponentialRampToValueAtTime(j?0.03:0.16,t0+dt2+0.02); e.gain.exponentialRampToValueAtTime(0.0001,t0+dt2+1.3); o.connect(e); e.connect(a.destination); o.start(t0+dt2); o.stop(t0+dt2+1.4); }); });
+  toast('🎹 حلو! كمّل تمشى باللوبي'); }
 //--- 🧱 المشي: حلقة جدار الزجاج فيها 3 فتحات (بدل الأسطوانة المسكّرة) · الكاميرا تدخل اللوبي وما تطلع من السقف
 function t1oRing(p,rad){ const r=Math.hypot(p.x,p.z), rin=RT-0.5-rad, rout=RT+0.75+rad; if(r>=rout||r<=rin) return; const th=Math.atan2(p.x,p.z);
   for(let k=0;k<3;k++){ const c=T1O.ang[k], d=t1oAD(th,c); if(Math.abs(d)<T1O.hw+0.02){ const lim=T1O.hw-(0.34+rad)/r; if(Math.abs(d)>lim){ const nt=c+Math.sign(d)*lim; p.x=Math.sin(nt)*r; p.z=Math.cos(nt)*r; } return; } }
@@ -5567,7 +5621,8 @@ function t1oStep(dt){ if(!T1O.g) return; const now=Date.now(), n=(typeof twNight
   if(near<22) bubbles.forEach(b=>{ if(b.p===d) b.s.visible=true; }); }
 { const _cs=castStep; castStep=function(dt,cm){ try{ t1oStep(dt); }catch(e){ T1O.err=e.message; } return _cs(dt,cm); }; }
 try{ t1oBuild(); }catch(e){ T1O.err=e.message; console.warn('t1open',e); }
-Object.assign(window.__hq,{t1o:()=>({g:!!T1O.g,in:T1O.in,dal:!!T1O.dalia,cast:!!(T1O.dalia&&(T1O.dalia.cast||T1O.dalia.castQ)),wz:WZ.filter(z=>/داليا|المصعد —/.test(z.t)).length,tw1:WZ.some(z=>z.tw1),rdr:RDR.filter(D=>!D.g.visible).length,err:T1O.err}),t1oPut:(x,z,h)=>{ if(!WK) wkStart(); const g=WK.o.g; g.position.set(x,0,z); g.rotation.y=h||0; WK.hd=h||0; WK.yaw=(h||0)+Math.PI; WK.cd=null; return [g.position.x,g.position.z]; },t1oPos:()=>WK?[+WK.o.g.position.x.toFixed(2),+WK.o.g.position.z.toFixed(2),WK.in,+(WK.cd||0).toFixed(2)]:null,t1oDesk:()=>t1oDesk(),t1oLift:()=>t1oLift(),t1oSim:(x,z,h,dist)=>{ const q={x,z}; for(let t=0;t<dist;t+=0.12){ q.x+=Math.sin(h)*0.12; q.z+=Math.cos(h)*0.12; wkCol(q,0.45); } return [+q.x.toFixed(2),+q.z.toFixed(2),+Math.hypot(q.x,q.z).toFixed(2)]; },t1oCam:(px,pz,yaw,pitch,mx)=>{ const pe=Math.max(pitch,-0.12), head=new THREE.Vector3(px,1.7,pz), dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pe),Math.sin(pe),Math.cos(yaw)*Math.cos(pe)); let D=mx; const sv=WK; for(let t=0.6;t<=mx;t+=0.25){ if(wkBlock(head.clone().addScaledVector(dir,t))){ D=Math.max(0.9,t-0.35); break; } } const c=head.clone().addScaledVector(dir,D); return [c.x,c.y,c.z,D]; }});
+try{ t1oLux(); }catch(e){ T1O.err='lux '+e.message; console.warn('t1lux',e); }
+Object.assign(window.__hq,{t1o:()=>({g:!!T1O.g,in:T1O.in,dal:!!T1O.dalia,cast:!!(T1O.dalia&&(T1O.dalia.cast||T1O.dalia.castQ)),wz:WZ.filter(z=>/داليا|المصعد —/.test(z.t)).length,tw1:WZ.some(z=>z.tw1),lux:T1O.lux,rdr:RDR.filter(D=>!D.g.visible).length,err:T1O.err}),t1oPut:(x,z,h)=>{ if(!WK) wkStart(); const g=WK.o.g; g.position.set(x,0,z); g.rotation.y=h||0; WK.hd=h||0; WK.yaw=(h||0)+Math.PI; WK.cd=null; return [g.position.x,g.position.z]; },t1oPos:()=>WK?[+WK.o.g.position.x.toFixed(2),+WK.o.g.position.z.toFixed(2),WK.in,+(WK.cd||0).toFixed(2)]:null,t1oDesk:()=>t1oDesk(),t1oLift:()=>t1oLift(),t1oSim:(x,z,h,dist)=>{ const q={x,z}; for(let t=0;t<dist;t+=0.12){ q.x+=Math.sin(h)*0.12; q.z+=Math.cos(h)*0.12; wkCol(q,0.45); } return [+q.x.toFixed(2),+q.z.toFixed(2),+Math.hypot(q.x,q.z).toFixed(2)]; },t1oCam:(px,pz,yaw,pitch,mx)=>{ const pe=Math.max(pitch,-0.12), head=new THREE.Vector3(px,1.7,pz), dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pe),Math.sin(pe),Math.cos(yaw)*Math.cos(pe)); let D=mx; const sv=WK; for(let t=0.6;t<=mx;t+=0.25){ if(wkBlock(head.clone().addScaledVector(dir,t))){ D=Math.max(0.9,t-0.35); break; } } const c=head.clone().addScaledVector(dir,D); return [c.x,c.y,c.z,D]; }});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
