@@ -2002,7 +2002,7 @@ function qkPaint(){ const G=$('qkG'); G.replaceChildren(); const inSite=window.p
   mk('🎤 قاعة المحلل','لايف المحللين بشاشتهم','#hall');
   mk('🎟️ محاضرات المحللين','احجز مقعدك','#lectures');
   mk('📈 الشارت والتوصيات','تحليل اليوم','#chart');
-  mk('📊 نتائجنا','الصفقات اللي سكّرت','#results');
+  if(HQADM) mk('📊 نتائجنا','الصفقات اللي سكّرت','#results');   /* 📚 v17.18 النتايج للمدير بس */
   mk('👑 الاشتراك','الباقات','#sub'); }
 function qkOpen(){ closeCard(); closeSheets(); qkPaint(); $('shQuick').classList.add('on'); }
 $('bQuick').onclick=qkOpen;
@@ -4476,10 +4476,10 @@ Object.assign(window.__hq,{lobDay:d=>{ LOB.day=null; lbSetDay(!!d); lbDoorView()
 //    للأدمن والمتميزين بس (HQADM) · نفس محرك اللوبي (LOB.v='t1') · قاعة 48×36 م وارتفاعها 34 م + قبة زجاج 15 م
 //    💎 ثريا شلال كريستال (من القبة لين 10 م فوق الأرض) · 💧 شلال مويه 14×24 م بالشعار الذهبي · 3 بلكونات ذهب · 4 مصاعد ذهب
 //    🛋️ مجلس VIP (كنب مجلس + دلّة + مبخرة + موظف) · 🏆 قاعة الإنجازات (كؤوس + لوحة أبطال الأسبوع والشهر — الأسماء المستعارة بس)
-//    🌆 لاونج السطح: 360° على المدينة الحقيقية (نصوّرها مرة) + شاشة الشارت الحي + شاشة «التحليل التلقائي» + مردوف وسبيچه يعلّقون
+//    🌆 الروف: 360° على المدينة الحقيقية (نصوّرها مرة) + شاشة الشارت الحي + شاشة «التحليل التلقائي» + مردوف وسبيچه يعلّقون
 const T1H={LY:200,hall:null,lng:null,sky:null,cube:null,AN_H:null,AN_L:null,OB_L:[],lifts:[],crys:null,spk:null,anaT:null,anaAt:0,talkAt:0,talkI:0,mus:null,butler:null,brd:null,V:'1'};
 const LB_CFG={t2:{W:20,D:15,H:20,OB:LBOB.map(a=>a.slice()),AN:LBAN,title:'🏛️ لوبي قولدن ريشيو',sub:'البرج 2 · حيّاك الله',chips:[['lift','🛗','المصاعد'],['desk','💁','الاستقبال'],['aqua','🐠','الحوض'],['view','🌅','الإطلالة'],['chand','✨','الثريا'],['dir','🗺️','الدليل'],['exit','🚪','الساحة']],hint:'👈 يسار الشاشة تمشي · يمين تطالع (فوق تشوف الثريا) 👉'},
-  t1:{tw:1,fade:'👑 أهلاً بالمتميز… نجهّز القاعة الملكية',w1:nm=>'أهلاً بالمتميز'+(nm?' '+nm:'')+' 👑',w2:f=>f?'القاعة الملكية — مكانك الخاص بالبرج الرئيسي':'هلا والله… القاعة نوّرت برجعتك',say0:f=>f?'يا هلا بالمتميز 👑':'هلا والله 👋',say1:'القهوة جاهزة ☕',vp:'t1_',W:24,D:18,H:34,OB:[[-20.2,-15.8,-10.6,-5.4],[15.8,20.2,-10.6,-5.4],[15.8,20.2,3.4,8.6],[-20.2,-15.8,3.4,8.6],[-8.2,8.2,-18,-14.2]],AN:null,title:'👑 القاعة الملكية',sub:'البرج الرئيسي · أهلاً بالمتميز',chips:[['lift','🛗','المصاعد'],['majlis','🛋️','المجلس'],['trophy','🏆','الإنجازات'],['fall','💧','الشلال'],['chand','✨','الثريا'],['lounge','🌆','السطح'],['exit','🚪','الساحة']],hint:'👈 يسار الشاشة تمشي · يمين تطالع (فوق تشوف القبة) 👉'}};
+  t1:{tw:1,fade:'👑 أهلاً بالمتميز… نجهّز القاعة الملكية',w1:nm=>'أهلاً بالمتميز'+(nm?' '+nm:'')+' 👑',w2:f=>f?'القاعة الملكية — مكانك الخاص بالبرج الرئيسي':'هلا والله… القاعة نوّرت برجعتك',say0:f=>f?'يا هلا بالمتميز 👑':'هلا والله 👋',say1:'القهوة جاهزة ☕',vp:'t1_',W:24,D:18,H:34,OB:[[-20.2,-15.8,-10.6,-5.4],[15.8,20.2,-10.6,-5.4],[15.8,20.2,3.4,8.6],[-20.2,-15.8,3.4,8.6],[-8.2,8.2,-18,-14.2]],AN:null,title:'👑 القاعة الملكية',sub:'البرج الرئيسي · أهلاً بالمتميز',chips:[['lift','🛗','المصاعد'],['majlis','🛋️','المجلس'],['trophy','🏆','الإنجازات'],['fall','💧','الشلال'],['chand','✨','الثريا'],['lounge','🌆','الروف'],['exit','🚪','الساحة']],hint:'👈 يسار الشاشة تمشي · يمين تطالع (فوق تشوف القبة) 👉'}};
 T1H.AN_H=LB_CFG.t1.AN=[['exit',0,16.7,1.4,'🚪 الخروج للساحة'],['lift',-15.6,-8,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',15.6,-8,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',15.6,6,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],['lift',-15.6,6,2.4,'🛗 المصعد الذهبي — اختار وين تروح'],
   ['butler',-8.6,2.6,1.6,'☕ اطلب قهوة'],['majlis',-12,11,2.6,'🛋️ مجلس VIP — اجلس وتقهوى'],['trophy',8.2,-1.5,2.8,'🏆 قاعة الإنجازات'],['fall',0,-11.5,3.2,'💧 شلال قولدن ريشيو'],['chand',0,2,3.2,'✨ طالع الثريا الشلال'],['host',0,12.6,2.4,'👋 سلّم على مردوف وسبيچه']];
 T1H.AN_L=[['down',0,11.2,1.8,'🛗 انزل للقاعة الملكية'],['scr1',-6.2,-6.2,2.6,'📈 الشارت الحي — كبّره'],['scr2',6.2,-6.2,2.6,'🧠 التحليل التلقائي — اسمع مردوف وسبيچه']];
@@ -4492,7 +4492,7 @@ function lbDispose(){ try{ [].concat(LOB.hosts,[LOB.rec,T1H.butler]).forEach(h=>
     tx.forEach(t=>{ try{ t.dispose(); }catch(_){} }); if(LOB.sc.environment) LOB.sc.environment.dispose(); }catch(e){ console.warn('lb dispose',e); }
   Object.assign(LOB,{built:false,bv:null,sc:null,g:null,mir:null,floor:null,lifts:[],fish:null,fishP:[],rays:[],weeds:[],bub:null,spk:null,smoke:[],chand:[],door:[],water:[],guide:[],hosts:[],props:{},seats:[],glow:[],view:null,doorV:null,mantas:null,wwT:null,glowRing:null,exitSign:null,rec:null,day:null});
   Object.assign(T1H,{hall:null,lng:null,sky:null,lifts:[],crys:null,crysM:null,spk:null,anaT:null,butler:null,brd:null,fallT:null,scr:[]}); }
-//--- 🌆 الغرفة: القاعة ولا لاونج السطح
+//--- 🌆 الغرفة: القاعة ولا الروف
 function lbRoom(r,instant){ lgUI(r==='lounge'&&LOB.v==='t1'&&!!T1H.hall); if(LOB.v!=='t1'||!T1H.hall){ LOB.room='hall'; LOB.fy=0; LOB.rh=LBH; return; } const L=r==='lounge'; LOB.room=L?'lounge':'hall'; LOB.fy=L?T1H.LY:0; LOB.rh=L?9.5:LBH;
   T1H.hall.visible=!L; T1H.lng.visible=L; if(T1H.sky) T1H.sky.visible=!L; LOB.mir.visible=!L&&LOB.q==='hi'; LBW=L?12.6:24; LBD=L?12.6:18; LBAN=L?T1H.AN_L:T1H.AN_H; LBOB=L?T1H.OB_L:LB_CFG.t1.live;
   if(L){ t1hCube(); LOB.sc.background=T1H.cube?T1H.cube.texture:new THREE.Color(0x0a0b1c); } else LOB.sc.background=new THREE.Color(0x0a0b1c);
@@ -4578,7 +4578,7 @@ function t1hBuild(){ LOB.built=true; const W=24, D=18, H=34, hi=LOB.q==='hi'; co
   // 🏆 قاعة الإنجازات: لوحة الأبطال + 3 قواعد للكؤوس
   { const bd=new THREE.Mesh(new THREE.PlaneGeometry(6.4,8.0),new THREE.MeshBasicMaterial({map:t1hBoardTex()})); bd.position.set(W-0.3,5.6,-1.5); bd.rotation.y=-Math.PI/2; HALL.add(bd); T1H.brd=bd; add(new THREE.BoxGeometry(0.2,8.4,6.8),gold,W-0.18,5.6,-1.5);
     [[13.2,-6.4],[11.4,-1.5],[13.2,3.4]].forEach(([x,z])=>{ add(new THREE.BoxGeometry(1.4,1.2,1.4),dark,x,0.6,z); add(new THREE.BoxGeometry(1.52,0.1,1.52),gold,x,1.22,z); LBOB.push([x-0.9,x+0.9,z-0.9,z+0.9]); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lbGlowT(),transparent:true,opacity:0.45,blending:THREE.AdditiveBlending,depthWrite:false})); sp.scale.set(3,3,1); sp.position.set(x,2.4,z); HALL.add(sp); }); }
-  // 🌆 لاونج السطح (فوق — تحت المخ): أرضية + زجاج 360° + شاشتين ضخمة + جلسات
+  // 🌆 الروف (فوق — تحت المخ): أرضية + زجاج 360° + شاشتين ضخمة + جلسات
   { const L=LNG, R=13.5; const lf=new THREE.Mesh(new THREE.CircleGeometry(R+0.4,96),S(0xffffff,{map:lbMarble('#1c1a24','rgba(200,170,110,A)',5,0),roughness:0.12,metalness:0.3})); lf.rotation.x=-Math.PI/2; L.add(lf);
     [[R*0.55,0.1],[R*0.9,0.08]].forEach(([r,t])=>{ const g=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,120),gold); g.rotation.x=Math.PI/2; g.position.y=0.02; L.add(g); });
     const gl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,9.5,96,1,true),S(0xd8f0ff,{transparent:true,opacity:0.07,roughness:0.02,metalness:0.6,depthWrite:false,side:THREE.DoubleSide})); gl.position.y=4.75; gl.renderOrder=5; L.add(gl);
@@ -4625,13 +4625,13 @@ function t1hProps(){ if(!LOB.built||LOB.bv!=='t1') return; m3Lib().then(()=>{ co
         if(k==='lb_mabkhara'&&LOB.q==='hi'){ const sm=new THREE.Sprite(new THREE.SpriteMaterial({map:lbSmokeT(),transparent:true,opacity:0,depthWrite:false})); par.add(sm); LOB.smoke.push({s:sm,x,z,t:Math.random()*4}); } });
       LOB.props[k]=true; }).catch(()=>{ LOB.props[k]='x'; }); }); }); }
 //--- 🛗 المصعد الذهبي
-function t1hLift(){ $('lbLift').querySelector('h3').textContent='🛗 المصعد الذهبي — وين تبي تروح؟'; $('lbLc').textContent=LOB.room==='lounge'?'✖ ابقَ بالسطح':'✖ ابقَ بالقاعة'; const F=$('lbFl'); F.replaceChildren();
+function t1hLift(){ $('lbLift').querySelector('h3').textContent='🛗 المصعد الذهبي — وين تبي تروح؟'; $('lbLc').textContent=LOB.room==='lounge'?'✖ ابقَ بالروف':'✖ ابقَ بالقاعة'; const F=$('lbFl'); F.replaceChildren();
   const mk=(lab,nm,fn,hot)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<i></i><span></span>'; b.children[0].textContent=lab; b.children[1].textContent=nm; if(hot) b.style.gridColumn='1 / -1'; if(hot) b.style.borderColor='#F2B705'; b.onclick=()=>{ $('lbLift').classList.remove('on'); fn(); }; F.append(b); };
-  if(LOB.room==='lounge') mk('👑','القاعة الملكية (تحت)',()=>t1hGo('down'),true); else mk('🌆','لاونج السطح — الشاشات والتحليل (للمتميزين)',()=>t1hGo('lounge'),true);
+  if(LOB.room==='lounge') mk('👑','القاعة الملكية (تحت)',()=>t1hGo('down'),true); else mk('🌆','الروف — الشاشات والتحليل (للمتميزين)',()=>t1hGo('lounge'),true);
   FL.slice().reverse().forEach(f=>{ if(f.n===0) return; mk(f.lab,f.nm,()=>lbClose('floor',f.n)); }); $('lbLift').classList.add('on'); }
 function t1hGo(k){ const f=$('lbFade'); const fade=fn=>{ f.textContent=''; f.classList.add('on'); setTimeout(()=>{ fn(); f.classList.remove('on'); },300); };
   if(k==='exit'){ lbClose('plaza'); return; }
-  if(k==='lounge'){ if(LOB.room==='lounge'){ toast('🌆 إنت بالسطح الحين'); return; } f.textContent='🛗 طالعين للسطح…'; f.classList.add('on'); setTimeout(()=>{ lbRoom('lounge'); setTimeout(()=>f.classList.remove('on'),250); },550); return; }
+  if(k==='lounge'){ if(LOB.room==='lounge'){ toast('🌆 إنت بالروف الحين'); return; } f.textContent='🛗 طالعين للسطح…'; f.classList.add('on'); setTimeout(()=>{ lbRoom('lounge'); setTimeout(()=>f.classList.remove('on'),250); },550); return; }
   if(k==='down'){ f.textContent='🛗 نازلين للقاعة…'; f.classList.add('on'); setTimeout(()=>{ lbRoom('hall'); setTimeout(()=>f.classList.remove('on'),250); },550); return; }
   if(LOB.room==='lounge'){ lbRoom('hall'); }
   fade(()=>{ if(k==='lift'){ lbLookAt(-15.6,0,-4.6,4.6,Math.PI,0.02); setTimeout(t1hLift,320); } else if(k==='majlis'){ lbLookAt(-12,0,11,4.6,Math.PI,0.12); } else if(k==='trophy'){ lbLookAt(7.4,0,-1.5,4.2,Math.PI/2,0.02); }
@@ -4649,8 +4649,9 @@ function t1hTalk(now){ const H=LOB.hosts; if(H.length<2) return; let L=[]; try{ 
   const t=L[T1H.talkI%L.length]; const h=H[T1H.talkI%2]; T1H.talkI++; try{ say(h,t,5.2); h.m3t=3; }catch(_){} if(now) toast('🧠 '+t); }
 //--- 💬 v17.16 (جاسم 19:47 «لمن اصعد السطح خل المتميزين يكلمون مردوف وسبيچه عادي»): شريط سوالف باللاونج (اكتب أو 🎙️) ← يرد اللي ناديته بالاسم أو الأقرب لك
 //    الرد من hqtalk (نفس كلام المدينة: لهجة كويتية، جملة قصيرة، بدون أسعار ولا توصيات، ويقول بصراحة إنه ذكاء اصطناعي لو أحد سأل) · يلف لك ويرد بصوته لو الصوت شغّال
-const LGR=['حيّاك الله بالسطح 👑','الشارت قدامك على الشاشة 📈 تابعه ويانا','سؤال حلو 👌 نرجع له بالمحاضرة','نورت لاونج المتميزين ✨','خلنا نتابع الشمعة القادمة سوا 🕯️'];
-function lgUI(on){ document.body.classList.toggle('lglng',!!on); const i=$('wkMsg'); if(!i) return; if(on){ if(!i.dataset.ph0) i.dataset.ph0=i.placeholder; i.placeholder='👑 كلّم مردوف وسبيچه… اكتب أو 🎙️'; $('wkLog').replaceChildren(); wkLog('🎙️ مردوف','حيّاك بالسطح 👑 اسألني أو اسأل سبيچه أي شي'); }
+const LGR=['حيّاك الله بالروف 👑','الشارت قدامك على الشاشة 📈 تابعه ويانا','سؤال حلو 👌 نرجع له بالمحاضرة','نورت لاونج المتميزين ✨','خلنا نتابع الشمعة القادمة سوا 🕯️'];
+function lgUI(on){ document.body.classList.toggle('lglng',!!on); try{ const tb=document.querySelector('#lbUI .lbt b'), ts=document.querySelector('#lbUI .lbt small'); if(tb){ if(on){ if(!tb.dataset.t0){ tb.dataset.t0=tb.textContent; tb.dataset.s0=ts?ts.textContent:''; } tb.textContent='🌆 الروف'; if(ts) ts.textContent='البرج الرئيسي · للمتميزين'; } else if(tb.dataset.t0){ tb.textContent=tb.dataset.t0; if(ts) ts.textContent=tb.dataset.s0||''; delete tb.dataset.t0; } } }catch(_){}   /* 🌆 v17.18 (جاسم «ابي تسمي الروف») */
+  const i=$('wkMsg'); if(!i) return; if(on){ if(!i.dataset.ph0) i.dataset.ph0=i.placeholder; i.placeholder='👑 كلّم مردوف وسبيچه… اكتب أو 🎙️'; $('wkLog').replaceChildren(); wkLog('🎙️ مردوف','حيّاك بالروف 👑 اسألني أو اسأل سبيچه أي شي'); }
   else if(i.dataset.ph0){ i.placeholder=i.dataset.ph0; delete i.dataset.ph0; $('wkLog').replaceChildren(); } }
 function lgSay(){ const i=$('wkMsg'), t=i.value.trim(), H=LOB.hosts; if(!t||H.length<2) return; if(BAD.test(t)){ i.value=''; toast('🚫 ممنوع روابط أو أرقام أو أسعار — حماية للكل'); return; } i.value='';
   const me=LOB.me; try{ if(me) say(me,t.length>26?t.slice(0,25)+'…':t,3.6); }catch(_){} wkLog((typeof wkNick!=='undefined'&&wkNick)||'أنا',t);
@@ -4658,10 +4659,19 @@ function lgSay(){ const i=$('wkMsg'), t=i.value.trim(), H=LOB.hosts; if(!t||H.le
   const fem=h===H[1], nm=fem?'سبيچه':'مردوف', now=performance.now(); h.faceT=now+15000; T1H.talkAt=Math.max(T1H.talkAt,now+30000);
   h.hist=(h.hist||[]).slice(-6); h.hist.push({u:t.slice(0,160)}); try{ say(h,'…',1.4); }catch(_){}
   const id=++talkSeq, done=(r,err)=>{ if(!r) r=err==='limit'?'نكمل السالفة بعد شوي 🙏 كثرت الأسئلة هالساعة':LGR[Math.floor(Math.random()*LGR.length)]; h.hist.push({a:r}); h.faceT=performance.now()+9000; try{ say(h,r.length>70?r.slice(0,68)+'…':r,5.5); h.m3t=4; }catch(_){} wkLog('🎙️ '+nm,r); };
-  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm,role:(fem?'مذيعة':'مذيع')+' قولدن ريشيو، يسولف مع المتميزين بلاونج السطح',look:fem?'hijab':'ghutra',place:'لاونج السطح',fem},hist:h.hist.slice(-6)});
+  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm,role:(fem?'مذيعة':'مذيع')+' قولدن ريشيو، يسولف مع المتميزين بالروف',look:fem?'hijab':'ghutra',place:'الروف',fem},hist:h.hist.slice(-6)});
   if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(9,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
+//--- 📺 v17.18 (جاسم 18 ديسمبر «ابي لمن اضغط على الشاشه تفتح الشاشه كامله الي بالروف»): ضغطة على أي شاشة بالروف ← الشاشة كاملة
+{ let T0=null; addEventListener('pointerdown',e=>{ T0=(LOB.on&&LOB.v==='t1'&&LOB.room==='lounge'&&e.target&&e.target.tagName==='CANVAS')?{x:e.clientX,y:e.clientY,t:performance.now()}:null; },true);
+  addEventListener('pointerup',e=>{ const a=T0; T0=null; if(!a||!LOB.on||LOB.room!=='lounge'||!T1H.scr||!T1H.scr.length) return; if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>10||performance.now()-a.t>450) return;
+    try{ const r=e.target.getBoundingClientRect(), v=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1), rc=new THREE.Raycaster(); rc.setFromCamera(v,pcam); if(rc.intersectObjects(T1H.scr,false).length&&typeof scrZoom==='function') scrZoom(); }catch(_){} },true); }
 { const _ws=wkSay; wkSay=function(){ if(LOB.on&&LOB.v==='t1'&&LOB.room==='lounge') return lgSay(); return _ws.apply(this,arguments); }; }
-{ const _lc=lbClose; lbClose=function(){ lgUI(false); return _lc.apply(this,arguments); }; }
+//--- 🔎 v17.18 (جاسم «لمن بكتب رساله يطلعني») — ما انعادت عندنا: لو طلعت من الروف خلال 15 ث من الكتابة ← المدير يشوف السبب (اسم الدالة اللي طلعته) علشان نصلحه بالضبط
+{ const LGK={at:0}; ['focusin','keydown','input'].forEach(ev=>addEventListener(ev,e=>{ if(e.target&&e.target.id==='wkMsg'&&LOB.on&&LOB.room==='lounge') LGK.at=performance.now(); },true));
+  const why=(k,args)=>{ try{ if(!(HQADM||HQBOSS)||performance.now()-LGK.at>15000) return; const st=String(new Error().stack||'').split('\n').slice(2,6).map(x=>(x.match(/at ([\w$.]+)/)||[])[1]||'').filter(Boolean).join(' ← '); const m='🔎 طلعة من الروف: '+k+'('+[...args].map(String).join(',')+') · '+st; console.warn(m); try{ localStorage.setItem('gr-lgwhy',m.slice(0,300)); }catch(_){} toast(m.slice(0,140)); }catch(_){} };
+  const _lr=lbRoom; lbRoom=function(r){ if(LOB.room==='lounge'&&r!=='lounge') why('lbRoom',arguments); return _lr.apply(this,arguments); };
+  const _lc=lbClose; lbClose=function(){ if(LOB.room==='lounge') why('lbClose',arguments); lgUI(false); return _lc.apply(this,arguments); }; }
+
 { const st=document.createElement('style'); st.textContent='body.lobby.lglng #wkChat{display:block}'; document.head.append(st); }
 //--- 🎵 موسيقى القاعة: عود ووتريات (مقام حجاز) — أصلية تتولد بالجهاز
 function t1hMusic(on){ const a=acGet(); if(!a) return; if(!on){ const M=T1H.mus; T1H.mus=null; if(M){ M.stop=true; try{ M.g.gain.setTargetAtTime(0,a.currentTime,0.5); }catch(_){} setTimeout(()=>{ try{ M.g.disconnect(); }catch(_){} },2600); } return; }
@@ -4683,7 +4693,7 @@ Object.assign(LB_CFG.t1,{build:()=>t1hBuild(),music:on=>t1hMusic(on),lift:()=>t1
 //--- 🔌 الدخول: باب البرج الرئيسي (للأدمن والمتميزين) · زر بشريط الأدوار · القائمة السريعة
 { const _we=wkEnter; wkEnter=function(tw,direct){ if(tw===1&&!direct&&WK&&!WK.in&&HQADM){ lbOpen('door','t1'); return; } return _we.apply(this,arguments); }; }
 { const _rb=railBuild; railBuild=function(){ const was=railCur; _rb.apply(this,arguments); if(cur===1&&HQADM&&(was!==railCur||!rail.querySelector('.lbr1'))){ const b=document.createElement('button'); b.className='lbr lbr1'; b.innerHTML='<i>👑</i><span>القاعة</span><b class="s"></b>'; b.onclick=e=>{ e.stopPropagation(); lbOpen('rail','t1'); }; rail.appendChild(b); } }; }
-{ const _qp=qkPaint; qkPaint=function(){ _qp.apply(this,arguments); const G=$('qkG'); if(!G||!HQADM) return; const b=document.createElement('button'); b.className='g'; b.textContent='👑 القاعة الملكية — البرج الرئيسي'; const s0=document.createElement('small'); s0.textContent='قبة · ثريا شلال · مجلس VIP · لاونج السطح'; b.append(s0); b.onclick=()=>{ try{ closeSheets(); }catch(_){} lbOpen('quick','t1'); }; G.prepend(b); }; }
+{ const _qp=qkPaint; qkPaint=function(){ _qp.apply(this,arguments); const G=$('qkG'); if(!G||!HQADM) return; const b=document.createElement('button'); b.className='g'; b.textContent='👑 القاعة الملكية — البرج الرئيسي'; const s0=document.createElement('small'); s0.textContent='قبة · ثريا شلال · مجلس VIP · الروف'; b.append(s0); b.onclick=()=>{ try{ closeSheets(); }catch(_){} lbOpen('quick','t1'); }; G.prepend(b); }; }
 Object.assign(window.__hq,{lbEval:f=>{ try{ return f(LOB,T1H,THREE); }catch(e){ return 'ERR '+e.message; } },t1hOpen:s=>lbOpen(s||'test','t1'),t1hRoom:r=>lbRoom(r||'lounge'),t1h:()=>({v:LOB.v,room:LOB.room,fy:LOB.fy,built:LOB.built,bv:LOB.bv,props:LOB.props,seats:LOB.seats.length,crys:T1H.crysN||0,cube:!!T1H.cube,an:LBAN.length,fl:LOB.floor?{v:LOB.floor.visible,t:LOB.floor.material.transparent,o:LOB.floor.material.opacity,pv:!!(LOB.floor.parent&&LOB.floor.parent.visible),map:!!LOB.floor.material.map,y:LOB.floor.position.y,rx:+LOB.floor.rotation.x.toFixed(2)}:null})});
 //=== 🎭📚📈 v17.06 قاعات البرج 2 الفخمة (جاسم 16 ديسمبر 08:02 «1–19 طبق» + 11:07 «ابدأ فيهم وحده وحده لمن تخلص بلغني»)
 //    نفس محرك اللوبي (LOB.v) · كل قاعة مشهد لحاله · 🎭 المسرح الكبير (الدور 8) · 📚 مكتبة الأكاديمية (الدور 2) · 📈 غرفة التداول (الدور 5 — للمشتركين)
