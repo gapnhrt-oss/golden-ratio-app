@@ -5580,7 +5580,7 @@ function t1oLux(){ if(!T1O.g||T1O.lux) return; T1O.lux={hid:0,desks:0,props:{},s
     PR.push({k:'lb_table',pos:[[L.x,L.z,L.ry]],sz:1.1,fit:'w'});
     PR.push({k:'lb_chair',pos:[[L.x+fx*1.3+px*0.85,L.z+fz*1.3+pz*0.85,L.ry+Math.PI],[L.x+fx*1.3-px*0.85,L.z+fz*1.3-pz*0.85,L.ry+Math.PI]],sz:0.95,fit:'w',seat:1});
     PR.push({k:'lb_lamp',pos:[[L.x-fx*1.3+px*1.9,L.z-fz*1.3+pz*1.9,0]],sz:1.8,fit:'h'}); });
-  PR.push({k:'op_piano',pos:[[5.6,-10.2,-0.5]],sz:2.4,fit:'w'});
+  PR.push({k:'op_piano',pos:[[11.4,4.7,-1.95]],sz:2.4,fit:'w'});   // 🎹 v17.40 البيانو انتقل يمين (مكانه صار باب مسرح التداول جنب الاستقبال)
   if(T1O.lux.lampAt) PR.push({k:'lib_lamp',pos:T1O.lux.lampAt,sz:0.5,fit:'h',y:0.9});
   m3Lib().then(()=>{ const ldr=new THREE.GLTFLoader(), cache={}; let tblH=0.75;
     PR.forEach(P=>{ const url=(P.k.startsWith('lb_')?'m3d/lobby/':P.k.startsWith('t1_')?'m3d/t1/':'m3d/hl/')+P.k+'.glb?v='+(P.k.startsWith('lb_')?'1':P.k.startsWith('t1_')?(typeof T1H!=='undefined'?T1H.V:'1'):(typeof HLX!=='undefined'?HLX.V:'1'));
@@ -6731,11 +6731,11 @@ function thrAgreeT(A){ return A.d?'🤝 '+A.L.map(i=>TRFT[i][1]+' '+thrTN(i)).jo
 function thrIdea(TM,ts){ TM=TM||thrTeams(); const P=(ts&&ts.length?ts:[0,1,2,3]).map(ti=>TRFT[ti][1]+' '+thrTN(ti)+': '+(TM[ti].dir>0?'شراء':TM[ti].dir<0?'بيع':'ما حسم')); const A=thrAgree(TM); return P.join(' · ')+(A.d?' — '+A.L.length+' فرق اتفقت 🤝 ننتظر التأكيد':' — ننتظر التأكيد'); }
 function thrSesNow(){ const o={}; THSES.forEach(([k,,tz,a,b])=>{ const t=thrTZ(tz); o[k]=TRF.open&&t.h>=a&&t.h<b; }); return o; }
 //=== 🏗️ البناء
-function thrBuild(){ const W=20, D=22, H=14; const ft=tex(1024,800,(g,w,h)=>{ g.fillStyle='#07080f'; g.fillRect(0,0,w,h); for(let y=0;y<10;y++) for(let x=0;x<13;x++){ g.fillStyle=['#0c0e1a','#0a0c17','#0e101d'][(x*3+y)%3]; g.fillRect(x*w/13+2,y*h/10+2,w/13-4,h/10-4); } g.strokeStyle='rgba(242,183,5,.25)'; g.lineWidth=2; for(let x=0;x<=w;x+=w/13){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); } });
-  const B=sbShell({W,D,H,fl:6,exT:'🚪 الخروج للساحة',exX:3,lfX:-3,floorT:ft,floorR:0.12,hemi:0.42,chc:0xd8dcff,chi:1.0,chr:70,wallC:0x0b0d1c,ceil:'#06070f',led:0xb07cff,bg:0x030308}); const {add,S,gold,G}=B;
+function thrBuild(){ const W=20, D=22, H=14; const ft=tex(1024,1024,(g,w,h)=>{ g.fillStyle='#34080f'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(212,166,64,.22)'; g.lineWidth=3; for(let i=-h;i<w+h;i+=48){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+h,h); g.stroke(); g.beginPath(); g.moveTo(i,h); g.lineTo(i+h,0); g.stroke(); } g.fillStyle='rgba(212,166,64,.3)'; for(let y=0;y<h;y+=48) for(let x=0;x<w;x+=48){ g.beginPath(); g.arc(x+24,y+24,3.5,0,7); g.fill(); } });   /* 🎭 v17.40 سجاد عنابي بنقشة ذهب (كان بلاط غامق) */
+  const B=sbShell({W,D,H,fl:6,exT:'🚪 الاستقبال',exX:3,lfX:-3,floorT:ft,floorR:0.12,hemi:0.46,chc:0xffdcb0,chi:1.05,chr:70,wallC:0x2a0a14,ceil:'#0d070c',led:0xffcf7a,bg:0x050204}); const {add,S,gold,G}=B;
   const blk=S(0x0a0b12,{roughness:0.3,metalness:0.55}), navy=S(0x121633,{roughness:0.6});
   // 🎭 المنصة + المنصة العالية (الصف الورّاني) + حافة ذهب + شريط نور
-  add(new THREE.BoxGeometry(W*2-2,1.0,9),S(0x0d0f1c,{roughness:0.25,metalness:0.4}),0,0.5,-D+4.5); add(new THREE.BoxGeometry(W*2-2,0.1,0.18),gold,0,1.02,-D+9); add(new THREE.BoxGeometry(W*2-2,0.08,0.06),new THREE.MeshBasicMaterial({color:0xb07cff}),0,0.6,-D+9.06);
+  add(new THREE.BoxGeometry(W*2-2,1.0,9),S(0x0d0f1c,{roughness:0.25,metalness:0.4}),0,0.5,-D+4.5); add(new THREE.BoxGeometry(W*2-2,0.1,0.18),gold,0,1.02,-D+9); add(new THREE.BoxGeometry(W*2-2,0.08,0.06),new THREE.MeshBasicMaterial({color:0xffc861}),0,0.6,-D+9.06);
   add(new THREE.BoxGeometry(W*2-2,1.0,3.6),S(0x101326,{roughness:0.3,metalness:0.4}),0,1.5,-D+3.0); add(new THREE.BoxGeometry(W*2-2,0.08,0.12),gold,0,2.02,-D+4.8);
   for(let i=0;i<3;i++){ const hh=(i+1)*0.33; add(new THREE.BoxGeometry(6,hh,0.6),navy,0,hh/2,-D+9.3+(2-i)*0.6); }
   LBOB.push([-W+1,W-1,-D,-D+9.2]);
@@ -6766,7 +6766,7 @@ function thrBuild(){ const W=20, D=22, H=14; const ft=tex(1024,800,(g,w,h)=>{ g.
   const seats=[]; const hi=LOB.q==='hi', rows=hi?10:7, per=hi?7:5; TRF.seatXZ=[]; for(let r=0;r<rows;r++){ const z=-9.6+r*2.15; for(let c=0;c<per;c++) for(let s=-1;s<=1;s+=2){ const x=s*(2.4+c*1.15); seats.push([x,0,z,Math.PI]); TRF.seatXZ.push([x,z,r<2]); } LBOB.push([-2.4-per*1.15-0.3,-2.0,z-0.55,z+0.55]); LBOB.push([2.0,2.4+per*1.15+0.3,z-0.55,z+0.55]); }
   { const vt=tex(512,128,(g,w,h)=>{ g.fillStyle='#3a2a08'; g.fillRect(0,0,w,h); g.strokeStyle='#F2B705'; g.lineWidth=10; g.strokeRect(5,5,w-10,h-10); }); [-1,1].forEach(s=>{ const cp=add(new THREE.PlaneGeometry(per*1.15+0.6,4.4),S(0xffffff,{map:vt,roughness:0.8}),s*(2.4+per*1.15/2-0.3),0.015,-9.6+1.07); cp.rotation.x=-Math.PI/2; cp.renderOrder=3; });
     [-1,1].forEach(s=>{ const sg=add(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:lbSign('👑 مقاعد VIP','المتميزين قدّام','#F2B705'),transparent:true}),s*(W-1.2),2.6,-8.5); sg.rotation.y=-s*Math.PI/2; }); }
-  { const cpT=tex(64,512,(g,w,h)=>{ g.fillStyle='#2a1458'; g.fillRect(0,0,w,h); g.fillStyle='#F2B705'; g.fillRect(4,0,6,h); g.fillRect(w-10,0,6,h); }); cpT.wrapT=THREE.RepeatWrapping; cpT.repeat.set(1,6); const cp=add(new THREE.PlaneGeometry(2.8,D*2-12),S(0xffffff,{map:cpT,roughness:0.9}),0,0.02,6); cp.rotation.x=-Math.PI/2; cp.renderOrder=3; }
+  { const cpT=tex(64,512,(g,w,h)=>{ g.fillStyle='#7a1222'; g.fillRect(0,0,w,h); g.fillStyle='#F2B705'; g.fillRect(4,0,6,h); g.fillRect(w-10,0,6,h); }); cpT.wrapT=THREE.RepeatWrapping; cpT.repeat.set(1,6); const cp=add(new THREE.PlaneGeometry(2.8,D*2-12),S(0xffffff,{map:cpT,roughness:0.9}),0,0.02,6); cp.rotation.x=-Math.PI/2; cp.renderOrder=3; }
   // 🕐 لوحة الجلسات والرصيد (يسار) · 🎬 شنو صار اليوم (يمين)
   { const L=sbCanvas(1024,640); TRF.boardL=L; const pl=add(new THREE.PlaneGeometry(7.2,4.5),new THREE.MeshBasicMaterial({map:L.t,toneMapped:false}),-W+0.14,4.4,-2.5); pl.rotation.y=Math.PI/2; add(new THREE.BoxGeometry(0.12,4.8,7.5),gold,-W+0.05,4.4,-2.5);
     const R=sbCanvas(1024,640); TRF.boardR=R; const pr=add(new THREE.PlaneGeometry(7.2,4.5),new THREE.MeshBasicMaterial({map:R.t,toneMapped:false}),W-0.14,4.4,-2.5); pr.rotation.y=-Math.PI/2; add(new THREE.BoxGeometry(0.12,4.8,7.5),gold,W-0.05,4.4,-2.5); }
@@ -6920,7 +6920,7 @@ function thrTick(dt){ const now=performance.now(), F=TRF.feed;
     if(TRF.inited&&TRF.ok&&LOB.on&&LOB.v==='thr'&&old!==-2){ if(key>=0){ const e=XPS[key], ti=thrTeam(e[0]); thrSay(e[0],e[0]==='risk'?'🛡️ أختم قصة الساعة: '+thrIdea(TRF.TM):e[0]==='k'?'🕯️ '+thrTfTxt():'🎤 دوري الحين! '+TRFT[ti][1]+' '+TRFT[ti][2]+' · '+e[1]+' '+e[6]+' — خمس دقايق على الشارت الحي',null,7); setTimeout(()=>{ if(LOB.v==='thr'&&TRF.cur===key) mkVoice(e[0]==='k'?'th_ktf':'xp_'+e[0]); },1200); } else { thrSay('tm','✋ وقت الأسئلة! اكتبوا أسئلتكم والخبراء يردّون','th_qa',5); } }
     TRF.tipAt=now+20000; thrDraw(true); }
   // 👋 الترحيب أول ما تدخل
-  if(!TRF.hiSaid&&TRF.inited&&now-TRF.feedAt>1500){ TRF.hiSaid=true; if(TRF.ok){ thrSay('tm','هلا فيكم بمسرح التداول 🎭 كل خمس دقايق خبير على الشارت — وإذا لقطنا شي نقول «ننتظر التأكيد»','th_hi',7); setTimeout(()=>{ try{ const s2=thrSlot(); if(LOB.on&&LOB.v==='thr'&&TRF.ok&&(s2.qa||s2.s>=1)&&!($('shT1o')&&$('shT1o').classList.contains('on'))) thrStory(true); }catch(_){} },8000); } else toast('🎟️ رصيدك بالمسرح خلص — الشباك جنب المدخل'); }
+  if(!TRF.hiSaid&&TRF.inited&&now-TRF.feedAt>1500){ TRF.hiSaid=true; if(TRF.ok){ thrSay('tm','هلا فيكم بمسرح التداول 🎭 كل خمس دقايق خبير على الشارت — وإذا لقطنا شي نقول «ننتظر التأكيد»','th_hi',7); setTimeout(()=>{ try{ const s2=thrSlot(); if(LOB.on&&LOB.v==='thr'&&TRF.ok&&(s2.qa||s2.s>=1)&&!($('shT1o')&&$('shT1o').classList.contains('on'))&&!(typeof TSE!=='undefined'&&TSE.auto)) thrStory(true); }catch(_){} },8000); } else toast('🎟️ رصيدك بالمسرح خلص — اضغط «🎟️ رصيدي» تحت'); }
   // 💬 الخبير اللي على المنصة يشرح (كل 25 ثانية)
   if(TRF.ok&&now>TRF.tipAt&&key>=0&&TRF.inited){ TRF.tipAt=now+25000; const e=XPS[key], k0=e[0], ti=thrTeam(k0), mates=ti>=0?TRFT[ti][5].filter(k=>k!==k0):[], n0=TRF.tipI++;
     if(mates.length&&n0%2===1){ const mk=mates[Math.floor(n0/2)%mates.length], mi=thrI(mk), m2=XPS[mi], a=thrDir(key), b=thrDir(mi), dt=d=>d>0?'شراء':'بيع';
@@ -7084,7 +7084,7 @@ addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e
 setInterval(()=>{ if(!(LOB.on&&LOB.v==='thr')){ if(TRF.hud) TRF.hud.hidden=true; if(TRF.bigOn) thrBigClose(); if(TRF.rawOn) thrRawClose(); const b=$('thrFbBar'); if(b) b.hidden=true; if(TRF.wantTf){ if(TRF.wantTf!=='M15') try{ brAsk('chTf',{tf:null}); }catch(_){} TRF.wantTf=null; } } else { const o=$('thrOutB'); if(o) o.hidden=true; } },1000);
 { const _ls=lbSit; lbSit=function(i){ _ls.apply(this,arguments); try{ const st=LOB.seats[i]; if(LOB.v==='thr'&&st&&LW.sit){ LW.yaw=st.ry; LW.pitch=0.1; toast('💺 قعدت — قدّامك المنصة والشاشة 🎭'); } }catch(_){} }; }   // 🪑 بالمسرح تقعد وتشوف المنصة (مو وجهك)
 Object.assign(LB_CFG,{
-  thr:{tw:4,W:20,D:22,H:14,OB:[],AN:[['exit',3,22-1.3,1.4,'🚪 الخروج للساحة'],['lift',-3,22-1.6,1.3,'🛗 المصعد'],['tix',20-4.2,22-6.0,2.0,'🎟️ شباك المسرح — رصيدك'],['stage',0,-22+10.8,3.0,'🎤 الخبراء على المنصة'],['scr',0,-6.5,2.2,'⛶ كبّر الشاشة — كل شي بجهازك'],['ses',-20+2.6,-2.5,2.4,'🕐 الجلسات'],['map',-20+2.6,7.2,2.4,'🗺️ خريطة الفرق'],['mom',20-2.6,-2.5,2.4,'🎬 شنو صار اليوم']],
+  thr:{tw:4,W:20,D:22,H:14,OB:[],AN:[['exit',3,22-1.3,1.4,'🚪 الاستقبال'],['lift',-3,22-1.6,1.3,'🛗 المصعد'],['tix',20-4.2,22-6.0,2.0,'🎟️ شباك المسرح — رصيدك'],['stage',0,-22+10.8,3.0,'🎤 الخبراء على المنصة'],['scr',0,-6.5,2.2,'⛶ كبّر الشاشة — كل شي بجهازك'],['ses',-20+2.6,-2.5,2.4,'🕐 الجلسات'],['map',-20+2.6,7.2,2.4,'🗺️ خريطة الفرق'],['mom',20-2.6,-2.5,2.4,'🎬 شنو صار اليوم']],
     title:'🎭 مسرح التداول VIP',sub:'🎓 برج الأكاديمية · الدور 6',chips:[['big','⛶','كبّر الشاشة'],['tix','🎟️','رصيدي'],['story','📖','القصة'],['ask','✋','اسأل'],['clap','👏','صفّق'],['xp','🎤','الخبراء'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · الخبراء على المنصة 👉',
     fade:'🎭 حيّاك… المسرح مباشر',w1:nm=>'هلا'+(nm?' '+nm:'')+' بمسرح التداول 🎭',w2:f=>f?'الخبراء على الشارت الحي — كل 5 دقايق خبير':'رجعت للمسرح 🎭',say0:()=>'هلا فيك 🎭',say1:'',vp:null,outTxt:'🌴 نطلع للساحة…',noDoor:true,
     build:()=>thrBuild(),out:()=>{ if(TRF.hud) TRF.hud.hidden=true; acOut(); },lift:()=>acLift(),music:sbMus(84,'synth',0.07),
@@ -7094,11 +7094,195 @@ acLift=function(){ $('lbLift').querySelector('h3').textContent='🛗 برج ال
   const mk=(lab,nm,fn,hot)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<i></i><span></span>'; b.children[0].textContent=lab; b.children[1].textContent=nm; if(hot){ b.style.gridColumn='1 / -1'; b.style.borderColor='#F2B705'; } b.onclick=()=>{ $('lbLift').classList.remove('on'); fn(); }; F.append(b); };
   const go=v=>LOB.v===v?null:()=>lbGoHall(v);
   if(LOB.v!=='ac') mk('G','💁 الاستقبال — اللوبي',()=>lbGoHall('ac'),true);
-  [['9','🌇 الدروس الخاصة',go('pvt')],['8','🎓 الشهادات',go('crt')],['7','🎙️ الاستوديو',go('std')],['6','🎭 مسرح التداول VIP',go('thr')],['5','🎭 المسرح',go('op')],['4','🎯 التدريب',go('trn')],['3','🎓 الصفوف',go('cls')],['2','📚 المكتبة',go('lib')],['1','🛠️ سوق الأدوات',go('mk')]].forEach(([n,t,f])=>{ if(f) mk(n,t,f); });
+  [['9','🌇 الدروس الخاصة',go('pvt')],['8','🎓 الشهادات',go('crt')],['7','🎙️ الاستوديو',go('std')],['6','🎭 مسرح التداول ← البرج الرئيسي',go('thr')],['5','🎭 المسرح',go('op')],['4','🎯 التدريب',go('trn')],['3','🎓 الصفوف',go('cls')],['2','📚 المكتبة',go('lib')],['1','🛠️ سوق الأدوات',go('mk')]].forEach(([n,t,f])=>{ if(f) mk(n,t,f); });
   $('lbLift').classList.add('on'); };
-try{ TWD.an.fl[6]=['6','🎭','مسرح التداول VIP — الخبراء على الشارت الحي · ننتظر التأكيد','ac:thr']; }catch(e){ TRF.err='twd '+e.message; }
-{ const _d=acDesk; acDesk=function(){ _d.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'🎭','مسرح التداول VIP','الدور 6 · الخبراء على الشارت الحي',()=>{ try{ lbGoHall('thr'); }catch(_){} },'g'); G.insertBefore(b,G.children[2]||null); }catch(_){} }; }
+try{ TWD.an.fl[6]=['6','🎭','مسرح التداول VIP — صار بالبرج الرئيسي جنب الاستقبال','ac:thr']; }catch(e){ TRF.err='twd '+e.message; }
+{ const _d=acDesk; acDesk=function(){ _d.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'🎭','مسرح التداول VIP','صار بالبرج الرئيسي · جنب الاستقبال',()=>{ try{ lbGoHall('thr'); }catch(_){} },'g'); G.insertBefore(b,G.children[2]||null); }catch(_){} }; }
 Object.assign(window.__hq,{thr:()=>({err:TRF.err,v:LOB.v,on:LOB.on,hosts:(LOB.hosts||[]).length,props:LOB.props,inited:TRF.inited,ok:TRF.ok,sec:TRF.sec,free:TRF.free,open:TRF.open,cur:TRF.cur,alerts:TRF.alerts.length,plates:TRF.plates.length,tw:TWD.an.fl[6]&&TWD.an.fl[6][3]}),thrOpen:()=>lbOpen('quick','thr'),thrFeed:d=>thrOnFeed(d),thrPing:p=>{ TRF.sec=p.sec; TRF.free=p.free; TRF.ok=p.ok; TRF.all=!!p.all; thrHud(); thrDraw(true); },thrTix:()=>thrTix(),thrQa:L=>thrQa(L||null),thrXp:()=>thrXp(),thrClap:()=>thrClap(),thrAlert:(x,t,tf)=>thrAlert(x,t,tf),thrWeek:L=>{ TRF.week=L; TRF.open=false; thrDraw(true); },thrStory:()=>thrStory(true),thrBig:()=>thrBig(),thrSug:()=>thrSugSheet(),thrRaw:()=>thrRaw(),thrIdeaTf:i=>XPS.map((e,j)=>e[0]+':'+thrIdeaTf(j)).join(' '),thrRep:d=>thrRep(d),thrOut:d=>thrOut(d),thrTf:()=>thrTfL(),thrAgree:()=>({TM:thrTeams(),A:thrAgree(),L:thrSlot().L})});
+
+//=== 🎭 v17.40 — مسرح التداول VIP صار بالبرج الرئيسي جنب الاستقبال (جاسم 19 ديسمبر 12:53 «نخلي الفكره بالبرج الرئيسي بالدور الارضي عند الاستقبال… الي بيدخل يطلعله على طول دفع نفس السعر… اول مايدخل يقعد بس يشوف يمين ويسار ويكبر الشاشه ويطلعله علامة تعجب يشرحله شنو الي موجود وشنو الي يصير ويكون المكان راقي حيل… ونخلي موضف الاستقبال يشرح شنو في ويقول عن VIP» + «بالبرج الرئيسي»)
+//    1) باب فخم جنب الاستقبال: إطار ذهب + ستاير مخمل + لوحة بلمبات تومض + سجادة حمرا + حبال مخمل + بوستر «الحين بالمسرح»
+//    2) الباب ← ورقة الدخول والدفع على طول (نفس السعر: الساعة 1 د.ك · المشترك نصها · 5 دقايق ببلاش كل يوم · أسبوع الافتتاح ببلاش)
+//    3) داخل: تقعد على طول بمقصورة VIP — تطالع يمين ويسار (سحب) · تقرّب (إصبعين / 🔍) · تكبّر الشاشة (🖥️) · بدون مشي
+//    4) ❗ علامات ذهب تشرح كل شي (الشاشة · المنصة · منير · أمين · اللوحات · VIP) + زر «❗ شنو يصير؟» — الكاميرا تلف على الشي اللي تسأل عنه
+//    5) المسرح أفخم: ستاير مخمل على جنب الشاشة · أعمدة ذهب · ثريتين كريستال · أباجورات جدار · جدران عنابي · سجاد بنقشة ذهب
+//    6) داليا تشرح المسرح بصوتها + زر بقائمتها · الطلعة ترجعك للاستقبال قدّام الباب
+const TVP={ac:2.59,r:15.0,g:null,post:null,postAt:0,bulbs:[],bOn:null,bOff:null,bk:-1,near:false,okAt:0,f:null,wz:null,gsrc:'',err:null};
+const TSE={X:0,Z:4.4,EY:2.05,y:0,p:0.16,z:1,ty:null,tp:null,tz:null,P:new Map(),pz:null,mk:[],scr:null,ray:null,was:false,at:0,help:false,err:null};
+const thrClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function thrW(lx,lz){ const a=TVP.ac, th=a+Math.PI, c=Math.cos(th), s=Math.sin(th); return [Math.sin(a)*TVP.r+lx*c+lz*s, Math.cos(a)*TVP.r-lx*s+lz*c]; }
+const thrFU=()=>{ const D=TRF.gateD&&TRF.gateD.ok?TRF.gateD:TRF.feed, fu=D&&D.me&&D.me.fu; return fu?Date.parse(fu):Date.parse('2026-12-25T22:00:00Z'); };
+function thrMktClosed(){ const D=TRF.gateD; if(D&&D.ok&&D.open===false) return true; try{ const o={}; new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hour12:false}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value); const d=o.weekday, h=(+o.hour)%24; return d==='Sat'||(d==='Fri'&&h>=17)||(d==='Sun'&&h<18); }catch(_){ return false; } }
+//--- 🎨 خامات: مخمل · فستون · لوحة بلمبات · نطلّة على المسرح · علامة ❗
+function thrVelvetT(){ return tex(256,512,(g,w,h)=>{ for(let x=0;x<w;x++){ const f=0.42+0.58*Math.pow(Math.sin(x/w*Math.PI*5),2); g.fillStyle='rgb('+Math.round(40+118*f)+','+Math.round(6+16*f)+','+Math.round(12+22*f)+')'; g.fillRect(x,0,1,h); }
+  const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'rgba(0,0,0,.4)'); q.addColorStop(0.35,'rgba(0,0,0,0)'); q.addColorStop(1,'rgba(0,0,0,.3)'); g.fillStyle=q; g.fillRect(0,0,w,h); g.fillStyle='#d4a640'; g.fillRect(0,h-18,w,18); g.fillStyle='rgba(90,60,8,.7)'; for(let x=0;x<w;x+=5) g.fillRect(x,h-18,2,18); }); }
+function thrSwagT(){ const t=tex(512,128,(g,w,h)=>{ g.clearRect(0,0,w,h); const n=4, sw=w/n; for(let i=0;i<n;i++){ const x=i*sw, q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#5a0a16'); q.addColorStop(1,'#9a1428'); g.fillStyle=q; g.beginPath(); g.moveTo(x,0); g.lineTo(x+sw,0); g.lineTo(x+sw,h*0.35); g.quadraticCurveTo(x+sw/2,h*1.15,x,h*0.35); g.closePath(); g.fill(); g.strokeStyle='#d4a640'; g.lineWidth=7; g.beginPath(); g.moveTo(x+sw,h*0.35); g.quadraticCurveTo(x+sw/2,h*1.15,x,h*0.35); g.stroke(); } g.fillStyle='#d4a640'; g.fillRect(0,0,w,10); }); t.wrapS=THREE.RepeatWrapping; return t; }
+function thrMarqT(){ return tex(1024,240,(g,w,h)=>{ rr(g,8,8,w-16,h-16,30); const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#3a0812'); q.addColorStop(1,'#14040a'); g.fillStyle=q; g.fill(); g.lineWidth=8; g.strokeStyle='#F2B705'; g.stroke(); rr(g,26,26,w-52,h-52,22); g.lineWidth=3; g.strokeStyle='rgba(242,183,5,.6)'; g.stroke();
+  g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; const gg=g.createLinearGradient(0,40,0,150); gg.addColorStop(0,'#FFF1BF'); gg.addColorStop(1,'#E0A82E'); g.fillStyle=gg; fitFont(g,'🎭 مسرح التداول VIP',w-120,92,800); g.fillText('🎭 مسرح التداول VIP',w/2,100); g.fillStyle='#FFE08A'; fitFont(g,'الخبراء على الشارت الحي · ادخل واقعد',w-160,44,700); g.fillText('الخبراء على الشارت الحي · ادخل واقعد',w/2,180); }); }
+function thrPeekT(){ return tex(512,640,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1a0610'); q.addColorStop(1,'#07030a'); g.fillStyle=q; g.fillRect(0,0,w,h);
+  const gl=g.createRadialGradient(w/2,h*0.3,10,w/2,h*0.3,w*0.7); gl.addColorStop(0,'rgba(255,200,110,.35)'); gl.addColorStop(1,'rgba(255,200,110,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h);
+  g.fillStyle='#d4a640'; g.fillRect(56,70,w-112,200); g.fillStyle='#0a0d22'; g.fillRect(64,78,w-128,184);
+  for(let i=0;i<14;i++){ const x=86+i*24, up=i%3!==1, y0=150+Math.sin(i)*30-i*3; g.fillStyle=up?'#3DD68C':'#FF6B6B'; g.fillRect(x,y0,10,26+(i%4)*8); g.fillRect(x+4,y0-10,2,46+(i%4)*8); }
+  g.fillStyle='rgba(242,183,5,.85)'; g.fillRect(40,300,w-80,6);
+  for(let i=0;i<7;i++){ const x=70+i*62; g.fillStyle='#120812'; g.beginPath(); g.arc(x,330,13,0,7); g.fill(); g.fillRect(x-16,342,32,34); }
+  for(let r=0;r<4;r++) for(let i=0;i<9;i++){ const x=40+i*(w-80)/8, y=430+r*52; g.fillStyle='#6e1020'; rr(g,x-20,y,40,30,8); g.fill(); g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(x-20,y+22,40,8); }
+  const v=g.createLinearGradient(0,h*0.6,0,h); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.6)'); g.fillStyle=v; g.fillRect(0,0,w,h); }); }
+let THR_MT=null; const thrMarkT=()=>THR_MT||(THR_MT=tex(128,128,(g,w,h)=>{ g.clearRect(0,0,w,h); const q=g.createRadialGradient(w/2,h/2-8,6,w/2,h/2,w/2-4); q.addColorStop(0,'#FFF1BF'); q.addColorStop(0.7,'#F2B705'); q.addColorStop(1,'#a87808'); g.fillStyle=q; g.beginPath(); g.arc(w/2,h/2,w/2-6,0,7); g.fill(); g.lineWidth=6; g.strokeStyle='#fff'; g.stroke(); g.fillStyle='#1a1300'; g.font='900 84px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('!',w/2,h/2+4); }));
+//--- 🚪 باب المسرح باللوبي (جنب الاستقبال، يمين جدار الشعار)
+function thrDoorBuild(){ if(TVP.g||!T1O.g) return; const a=TVP.ac, G=new THREE.Group(); G.position.set(Math.sin(a)*TVP.r,0,Math.cos(a)*TVP.r); G.rotation.y=a+Math.PI; T1O.g.add(G); TVP.g=G;
+  const add=(geo,m,x,y,z,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); (par||G).add(o); return o; };
+  const stM=M(0x1d1a3a,{metalness:.35,roughness:.35}), ropeM=M(0x8a0f1f,{roughness:.6});
+  add(new THREE.BoxGeometry(4.8,5.0,0.16),M(0x14122c,{roughness:.45,metalness:.35}),0,2.5,-0.34);
+  add(new THREE.PlaneGeometry(2.9,3.75),new THREE.MeshBasicMaterial({map:thrPeekT()}),0,1.9,-0.24);
+  const cu=thrVelvetT(); [-1,1].forEach(s=>{ const geo=new THREE.PlaneGeometry(1.0,3.8,10,1), p=geo.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i); p.setZ(i,Math.sin((x+0.5)*Math.PI*4)*0.05+0.04); } geo.computeVertexNormals(); add(geo,new THREE.MeshStandardMaterial({map:cu,roughness:.78,side:THREE.DoubleSide}),s*1.05,1.9,-0.1);
+    const tb=add(new THREE.TorusGeometry(0.2,0.035,6,18),goldM,s*1.12,1.45,-0.02); tb.rotation.x=Math.PI/2; add(new THREE.SphereGeometry(0.07,10,8),goldM,s*1.32,1.3,0.02); add(new THREE.CylinderGeometry(0.03,0.07,0.32,8),goldM,s*1.32,1.1,0.02); });
+  { const sw=thrSwagT(); sw.repeat.x=1.5; add(new THREE.PlaneGeometry(3.2,0.6),new THREE.MeshStandardMaterial({map:sw,transparent:true,roughness:.8,side:THREE.DoubleSide}),0,3.55,-0.04); }
+  [-1,1].forEach(s=>{ const x=s*1.95; add(new THREE.BoxGeometry(0.5,4.3,0.62),stM,x,2.15,-0.05); [-0.26,0.26].forEach(dx=>add(new THREE.BoxGeometry(0.04,4.3,0.66),goldM,x+dx,2.15,-0.05)); add(new THREE.BoxGeometry(0.64,0.22,0.74),goldM,x,0.11,-0.05); add(new THREE.BoxGeometry(0.64,0.18,0.74),goldM,x,4.22,-0.05);
+    const gw=new THREE.Sprite(new THREE.SpriteMaterial({map:lbGlowT(),color:0xffd9a0,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})); gw.scale.set(1.6,1.6,1); gw.position.set(x,4.9,0.3); G.add(gw); });
+  add(new THREE.BoxGeometry(4.6,0.26,0.74),goldM,0,4.42,-0.05);
+  add(new THREE.PlaneGeometry(3.9,0.92),new THREE.MeshBasicMaterial({map:thrMarqT(),transparent:true}),0,5.05,0.0);
+  TVP.bOn=new THREE.MeshBasicMaterial({color:0xfff1b0}); TVP.bOff=new THREE.MeshBasicMaterial({color:0x7a5410}); { const bg=new THREE.SphereGeometry(0.045,8,6), bw=3.9, bh=0.92, pts=[]; for(let i=0;i<=13;i++){ pts.push([-bw/2+i*bw/13,bh/2]); } for(let j=1;j<3;j++) pts.push([bw/2,bh/2-j*bh/3]); for(let i=13;i>=0;i--) pts.push([-bw/2+i*bw/13,-bh/2]); for(let j=1;j<3;j++) pts.push([-bw/2,-bh/2+j*bh/3]); TVP.bulbs=pts.map(([x,y])=>add(bg,TVP.bOn,x,5.05+y,0.06)); }
+  { const ct=tex(64,512,(g,w,h)=>{ g.fillStyle='#8e1626'; g.fillRect(0,0,w,h); g.fillStyle='#F2B705'; g.fillRect(4,0,5,h); g.fillRect(w-9,0,5,h); g.fillStyle='rgba(242,183,5,.25)'; for(let y=20;y<h;y+=46) g.fillRect(w/2-6,y,12,12); }); const cp=add(new THREE.PlaneGeometry(2.3,5.4),new THREE.MeshStandardMaterial({map:ct,roughness:.9,polygonOffset:true,polygonOffsetFactor:-3}),0,0.056,2.6); cp.rotation.x=-Math.PI/2; }
+  { const SZ=[0.9,2.9,4.9]; [-1,1].forEach(s=>{ const x=s*1.45; SZ.forEach(z=>{ add(new THREE.CylinderGeometry(0.17,0.19,0.05,16),goldM,x,0.03,z); add(new THREE.CylinderGeometry(0.035,0.035,0.92,8),goldM,x,0.5,z); add(new THREE.SphereGeometry(0.07,12,8),goldM,x,0.98,z); });
+      for(let j=0;j<SZ.length-1;j++){ const z0=SZ[j], z1=SZ[j+1], cv2=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,0.9,z0),new THREE.Vector3(x,0.62,(z0+z1)/2),new THREE.Vector3(x,0.9,z1)); add(new THREE.TubeGeometry(cv2,16,0.028,6,false),ropeM,0,0,0); }
+      const w=thrW(x,2.9); OBG.push({x:w[0],z:w[1],r:a+Math.PI,hx:0.1,hz:2.05}); }); }
+  { const E=new THREE.Group(); E.position.set(-2.85,0,1.7); E.rotation.y=0.45; G.add(E); const c=document.createElement('canvas'); c.width=360; c.height=520; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; TVP.post={c,t};
+    add(new THREE.BoxGeometry(1.1,1.55,0.05),goldM,0,1.55,-0.03,E); add(new THREE.PlaneGeometry(1.02,1.47),new THREE.MeshBasicMaterial({map:t}),0,1.55,0.0,E);
+    [[-0.32,0.1,0.08],[0.32,0.1,0.08],[0,-0.3,-0.25]].forEach(([x,z,rx])=>{ const l=add(new THREE.CylinderGeometry(0.025,0.025,1.6,6),goldM,x,0.78,z,E); l.rotation.x=rx; }); const w=thrW(-2.85,1.7); OBC.push([w[0],w[1],0.55]); thrPostDraw(); }
+  try{ thrIdeasMove(); }catch(e){ TVP.err='ideas '+e.message; }
+  TVP.f=thrW(0,1.2); { const w=thrW(0,2.4); TVP.wz={x:w[0],z:w[1],r:2.3,t:'🎭 مسرح التداول VIP — ادخل',f:()=>thrGate('door')}; WZ.push(TVP.wz); } }
+function thrIdeasMove(){ let m=null; const v=new THREE.Vector3(); scene.traverse(o=>{ if(m||!o.isMesh||!o.geometry||!o.geometry.parameters||o.geometry.parameters.width!==5.6) return; o.getWorldPosition(v); if(Math.abs(v.x-4.8)<0.05&&Math.abs(v.z+5.96)<0.06&&v.y>0.5&&v.y<4.5) m=o; }); TVP.ideasN=m?1:0; if(!m) return; if(m.parent!==scene){ scene.attach(m); } const x=-13.3, z=6.6, ry=Math.atan2(-x,-z); m.position.set(x,2.75,z); m.rotation.y=ry; m.scale.setScalar(0.8); TVP.ideas=m;
+  const bk=new THREE.Mesh(new THREE.BoxGeometry(4.7,2.5,0.1),M(0x14122c,{roughness:.45,metalness:.35})); bk.position.set(x-Math.sin(ry)*0.08,2.75,z-Math.cos(ry)*0.08); bk.rotation.y=ry; T1O.g.add(bk); const fr=new THREE.Mesh(new THREE.BoxGeometry(4.78,2.58,0.06),goldM); fr.position.set(x-Math.sin(ry)*0.12,2.75,z-Math.cos(ry)*0.12); fr.rotation.y=ry; T1O.g.add(fr);
+  const i=OBR.findIndex(b=>b[0]===2.0&&b[1]===7.6&&b[2]===-6.2&&b[3]===-5.7); if(i>=0) OBR.splice(i,1); }
+function thrPostDraw(){ const P=TVP.post; if(!P) return; const g=P.c.getContext('2d'), w=P.c.width, h=P.c.height; g.clearRect(0,0,w,h); rr(g,4,4,w-8,h-8,22); const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1b1748'); q.addColorStop(1,'#0b0a24'); g.fillStyle=q; g.fill(); g.lineWidth=6; g.strokeStyle='#F2B705'; g.stroke();
+  g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#FFE08A'; fitFont(g,'🎭 الحين بالمسرح',w-40,40,800); g.fillText('🎭 الحين بالمسرح',w/2,52); g.fillStyle='rgba(242,183,5,.5)'; g.fillRect(40,84,w-80,3);
+  let L1, L2, L3; if(thrMktClosed()){ L1='🔁'; L2='إعادة أحلى لحظات الأسبوع'; L3='السوق مسكّر — ببلاش'; } else { const sl=thrSlot(); if(sl.qa){ L1='✋'; L2='وقت الأسئلة'; L3='باقي '+Math.max(1,Math.ceil(sl.left/60))+' د'; } else { const e=XPS[sl.i]||XPS[0]; L1=e[1]; L2=e[2]+' على المنصة'; L3=e[6]+' · باقي '+Math.max(1,Math.ceil(sl.left/60))+' د'; } }
+  g.font='92px system-ui'; g.fillText(L1,w/2,168); g.fillStyle='#fff'; fitFont(g,L2,w-40,38,800); g.fillText(L2,w/2,258); g.fillStyle='#C9CCEF'; fitFont(g,L3,w-40,28,700); g.fillText(L3,w/2,302); g.fillStyle='rgba(242,183,5,.5)'; g.fillRect(40,336,w-80,3);
+  const free=Date.now()<thrFU(), t4=free?'🎉 ببلاش لين الجمعة 25 ديسمبر':'🎟️ الساعة 1 د.ك · المشترك نصها'; g.fillStyle=free?'#3DD68C':'#FFE08A'; fitFont(g,t4,w-40,28,800); g.fillText(t4,w/2,376);
+  const t5='13 خبير · الشارت الحي · ننتظر التأكيد ⏳'; g.fillStyle='#E6E8FF'; fitFont(g,t5,w-40,22,700); g.fillText(t5,w/2,416);
+  g.fillStyle='#F2B705'; rr(g,56,446,w-112,52,26); g.fill(); g.fillStyle='#1a1300'; fitFont(g,'👆 قرّب من الباب وادخل',w-150,26,800); g.fillText('👆 قرّب من الباب وادخل',w/2,473); P.t.needsUpdate=true; }
+function thrDoorStep(){ if(!TVP.g) return; const now=Date.now(); if(!TVP.ideas&&now-(TVP.idAt||0)>2000&&(TVP.idTry||0)<40){ TVP.idAt=now; TVP.idTry=(TVP.idTry||0)+1; try{ thrIdeasMove(); }catch(_){} }
+  if(TVP.bulbs.length){ const k=Math.floor(now/170)%3; if(k!==TVP.bk){ TVP.bk=k; TVP.bulbs.forEach((b,i)=>{ b.material=(i%3===k)?TVP.bOff:TVP.bOn; }); } }
+  if(!(WK&&!WK.in&&!LOB.on)) return; const p=WK.o.g.position, d=Math.hypot(p.x-TVP.f[0],p.z-TVP.f[1]);
+  if(d<1.5&&!TVP.near){ TVP.near=true; const S=$('shT1o'); if(!(S&&S.classList.contains('on'))) thrGate('door'); } else if(d>3.4) TVP.near=false;
+  if(d<30&&now-TVP.postAt>15000){ TVP.postAt=now; try{ thrPostDraw(); }catch(_){} } }
+{ const _cs=castStep; castStep=function(dt,cm){ try{ thrDoorStep(); }catch(e){ TVP.err=e.message; } return _cs(dt,cm); }; }
+//--- 🎟️ ورقة الدخول والدفع (تطلع على طول أول ما تقرّب من الباب)
+function thrGate(src){ try{ closeCard(); closeSheets(); }catch(_){} TVP.gsrc=src||''; if(!TRF.gateD||Date.now()-(TRF.gateDAt||0)>45e3){ try{ brAsk('thrGet'); }catch(_){} } thrGatePaint(true); }
+function thrGatePaint(open){ const S0=$('shT1o'); if(!open&&!(S0&&S0.classList.contains('on')&&S0.dataset.k==='gate')) return; const {S,G}=t1oSheet('🎭 مسرح التداول VIP','تدخل ← تقعد بمقعدك VIP ← تتابع 13 خبير على الشارت الحي'); S.dataset.k='gate';
+  let D=TRF.gateD; if(D&&!D.ok&&!D.login) D=null; const me=(D&&D.me)||{}, kd=me.kd||1, fu=me.fu&&Date.parse(me.fu)>Date.now(); let st, can=true;
+  if(!D) st=['⏳','نشيك رصيدك…','لحظات — وتقدر تدخل على طول'];
+  else if(D.login){ st=['🔑','سجّل دخولك أول','المسرح للي عندهم حساب — التسجيل ببلاش']; can=false; }
+  else if(me.adm) st=['👑','المدير — مفتوح لك دايماً',''];
+  else if(fu) st=['🎉','أسبوع الافتتاح — ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص'];
+  else if(D.open===false) st=['🔁','السوق مسكّر — إعادة أحلى لحظات الأسبوع','ببلاش السبت والأحد'];
+  else if(D.all) st=['🎁','المسرح ببلاش الحين',''];
+  else if((+me.free||0)>0||(+me.sec||0)>0) st=['🎟️',[(+me.free>0?'🎁 ببلاش اليوم '+thrMM(+me.free):''),(+me.sec>0?'رصيدك '+thrMM(+me.sec):'')].filter(Boolean).join(' · '),'ينقص بس وإنت قاعد بالمسرح ⏸️'];
+  else { st=['🎟️','رصيدك خلص','اشترِ دقايق تحت وادخل على طول']; can=false; }
+  const r0=t1oBtn(G,st[0],st[1],st[2],null); r0.style.borderColor=can?'#3DD68C':'#ff5a6a';
+  if(D&&D.login) t1oBtn(G,'🔑','سجّل دخولك','من الموقع — وارجع للمدينة',()=>t1oSite('#sub'),'g');
+  else if(can){ const b=t1oBtn(G,'🎭','ادخل واقعد','مقعدك VIP جاهز — تطالع يمين ويسار وتكبّر الشاشة',()=>thrEnter(),'g'); b.style.gridColumn='1/-1'; b.style.fontSize='17px'; }
+  t1oBtn(G,'💰','السعر','الساعة 1 د.ك · المشترك بالتوصيات نص دينار · 5 دقايق ببلاش كل يوم · الرصيد محفوظ لو طلعت',null);
+  [[15,'15 دقيقة'],[30,'نص ساعة'],[60,'ساعة'],[180,'3 ساعات'],[300,'5 ساعات']].forEach(([m,t])=>{ const p=Math.round(m/60*kd*1000)/1000; t1oBtn(G,'🎟️',t+' — '+p+' د.ك',me.mem?'سعر المشترك 💎':'',()=>brAsk('thrBuy',{m}),!can&&m===60?'g':''); });
+  t1oBtn(G,'💳','اشحن المحفظة','الخطوة الأولى · تفتح 20 ديسمبر',()=>{ toast('💳 المحفظة تفتح 20 ديسمبر — تشحن مرة وتشتري منها كل شي'); try{ sbOpenHall('wal'); }catch(_){} });
+  t1oBtn(G,'❓','شنو بالمسرح؟','13 خبير · كل 5 دقايق خبير على المنصة · إذا لقطوا شي «ننتظر التأكيد» ⏳ · آخر 10 دقايق من كل ساعة ✋ أسئلة',null);
+  S.classList.add('on'); }
+function thrEnter(){ TVP.okAt=Date.now(); try{ $('shT1o').classList.remove('on'); }catch(_){} if(LOB.on){ if(LOB.v!=='thr') lbGoHall('thr'); return; } lbOpen('door','thr'); }
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='thrD') return; TRF.gateD=d.d||null; TRF.gateDAt=Date.now(); try{ thrGatePaint(false); }catch(_){} try{ if(TVP.post&&!LOB.on) thrPostDraw(); }catch(_){} });
+// أي طريق للمسرح (المصعد · رامي · «تعال 👉» · الدليل) يمر على ورقة الدخول أول
+{ const _lo=lbOpen; lbOpen=function(src,v){ if(v==='thr'&&!LOB.on&&!LOB.busy&&Date.now()-TVP.okAt>15000){ thrGate(src); return; } return _lo.apply(this,arguments); }; }
+{ const _lg=lbGoHall; lbGoHall=function(v){ if(v==='thr'&&Date.now()-TVP.okAt>15000){ try{ $('lbLift').classList.remove('on'); }catch(_){} thrGate('hall'); return; } return _lg.apply(this,arguments); }; }
+//--- 💁 داليا تشرح المسرح (صوتها) + زر بقائمتها + تذكره بعد الترحيب
+Object.assign(T1OT,{thr:'🎭 جنبي في مسرح التداول VIP! تلاتعشر خبير عم يحللوا الشارت مباشرة — فوت، اقعد بمقعدك وتابع 💛',thrh:'🎭 وعنّا جديد: مسرح التداول VIP جنبي هون — الخبراء على الشارت مباشرة!'});
+{ const _s=t1oSay; t1oSay=function(k){ _s.apply(this,arguments); if(k==='hi'||k==='hi2'){ setTimeout(()=>{ const S=$('shT1o'); if(T1O.in&&!LOB.on&&!(S&&S.classList.contains('on'))) _s('thrh'); },k==='hi'?7500:4200); } }; }
+{ const _d=t1oDesk; t1oDesk=function(){ _d.apply(this,arguments); try{ const G=$('t1oG'); const b=t1oBtn(G,'🎭','مسرح التداول VIP','جنبي هني · تقعد وتتابع الخبراء على الشارت الحي',()=>{ t1oSay('thr'); setTimeout(()=>thrGate('dalia'),350); },'g'); b.style.gridColumn='1/-1'; G.prepend(b); }catch(_){} }; WZ.forEach(z=>{ if(z.f===_d) z.f=t1oDesk; }); }
+//--- 🏛️ المسرح نفسه: أفخم + مقصورة VIP + علامات ❗
+function thrChand(G,x,z){ const C=new THREE.Group(); C.position.set(x,14,z); G.add(C); const gm=LOB.goldM||goldM; const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.2,6),gm); rod.position.y=-0.6; C.add(rod);
+  const T=[[1.6,-1.3],[1.1,-1.8],[0.6,-2.3]]; T.forEach(([r,y])=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.05,6,40),gm); t.rotation.x=Math.PI/2; t.position.y=y; C.add(t); });
+  const pts=[]; T.forEach(([r,y])=>{ const n=Math.round(r*12); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; for(let k=0;k<3;k++) pts.push([Math.sin(a)*r,y-0.14-k*0.2,Math.cos(a)*r]); } }); for(let k=0;k<6;k++) pts.push([0,-2.5-k*0.2,0]);
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff0c8,emissiveIntensity:.7,metalness:.15,roughness:.05}), im=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.07,0),m,pts.length), o=new THREE.Object3D(); pts.forEach((p,i)=>{ o.position.set(p[0],p[1],p[2]); o.scale.set(1,1.7,1); o.rotation.y=i; o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); C.add(im);
+  const gw=new THREE.Sprite(new THREE.SpriteMaterial({map:lbGlowT(),color:0xffe2a8,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false})); gw.scale.set(5,5,1); gw.position.y=-1.8; C.add(gw); (LOB.chand=LOB.chand||[]).push(C); return C; }
+function thrLux(){ const G=LOB.g; if(!G||G.userData.thrLux) return; G.userData.thrLux=1; const W=20, D=22, gold=LOB.goldM||goldM; const S=(c,x)=>new THREE.MeshStandardMaterial(Object.assign({color:c},x||{}));
+  const add=(geo,m,x,y,z,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); (par||G).add(o); return o; };
+  // 1) ستاير مخمل حمرا على جنب الشاشة + فستون فوقها + أعمدة ذهب (إطار المسرح)
+  const cu=thrVelvetT(), sw=thrSwagT(); sw.repeat.x=2;
+  [-1,1].forEach(s=>{ const geo=new THREE.PlaneGeometry(6.2,13.6,28,1), p=geo.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i); p.setZ(i,Math.sin((x+3.1)/6.2*Math.PI*7)*0.22); } geo.computeVertexNormals(); add(geo,S(0xffffff,{map:cu,roughness:0.78,metalness:0.05,side:THREE.DoubleSide}),s*16.75,6.8,-21.2);
+    add(new THREE.PlaneGeometry(6.6,1.5),S(0xffffff,{map:sw,transparent:true,roughness:0.8,side:THREE.DoubleSide}),s*16.75,13.2,-20.9);
+    add(new THREE.BoxGeometry(0.55,14,0.55),gold,s*13.75,7,-21.25); add(new THREE.BoxGeometry(0.85,0.4,0.85),gold,s*13.75,0.2,-21.25); add(new THREE.BoxGeometry(0.85,0.5,0.85),gold,s*13.75,13.7,-21.25);
+    const tb=add(new THREE.TorusGeometry(0.55,0.07,8,24),gold,s*14.3,4.6,-20.85); tb.rotation.x=Math.PI/2; add(new THREE.SphereGeometry(0.16,12,10),gold,s*14.75,4.3,-20.7); add(new THREE.CylinderGeometry(0.05,0.16,0.6,10),gold,s*14.75,3.9,-20.7); });
+  // 2) جدار: لوح خشب غامق تحت + حزام ذهب + أباجورات جدار دافية
+  [-1,1].forEach(s=>{ add(new THREE.BoxGeometry(0.08,1.2,D*2-0.4),S(0x1a0a08,{roughness:.5,metalness:.2}),s*(W-0.06),0.6,0); add(new THREE.BoxGeometry(0.1,0.06,D*2-0.4),gold,s*(W-0.08),1.22,0); });
+  { const bm=new THREE.MeshBasicMaterial({color:0xffe6b8}), glT=lbGlowT(); [[-1,-15],[-1,-9.6],[-1,13],[-1,17.5],[1,-15],[1,-9.6],[1,4],[1,9.5],[1,15]].forEach(([s,z])=>{ const x=s*(W-0.08); add(new THREE.BoxGeometry(0.06,0.7,0.36),gold,x,5.8,z); add(new THREE.CylinderGeometry(0.03,0.03,0.4,6),gold,x-s*0.2,6.0,z).rotation.z=Math.PI/2; add(new THREE.SphereGeometry(0.13,12,10),bm,x-s*0.38,6.15,z);
+      const gw=new THREE.Sprite(new THREE.SpriteMaterial({map:glT,color:0xffd59a,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false})); gw.scale.set(1.8,1.8,1); gw.position.set(x-s*0.4,6.15,z); G.add(gw); }); }
+  // 3) ثريتين كريستال
+  thrChand(G,-9,-8); thrChand(G,9,-8);
+  // 4) 💺 مقصورة VIP (مكانك): منصة رخام أسود بحافة ذهب + درابزين مخمل قدّامك + طاولة صغيرة وفنجان
+  { const z0=TSE.Z; add(new THREE.BoxGeometry(2.9,0.75,2.7),S(0x14090c,{roughness:.35,metalness:.3}),0,0.375,z0+0.2); add(new THREE.BoxGeometry(3.0,0.06,2.8),gold,0,0.78,z0+0.2);
+    add(new THREE.BoxGeometry(2.6,0.62,0.08),S(0x7a1020,{roughness:.8}),0,1.14,z0-1.0); add(new THREE.BoxGeometry(2.7,0.07,0.14),gold,0,1.48,z0-1.0); [-1.3,-0.43,0.43,1.3].forEach(x=>add(new THREE.CylinderGeometry(0.035,0.035,0.7,8),gold,x,1.13,z0-1.0));
+    add(new THREE.CylinderGeometry(0.28,0.28,0.04,20),gold,0.95,1.33,z0-0.3); add(new THREE.CylinderGeometry(0.04,0.06,0.55,8),gold,0.95,1.05,z0-0.3); add(new THREE.CylinderGeometry(0.05,0.04,0.08,12),S(0xffffff,{roughness:.3}),0.95,1.39,z0-0.3); }
+  // 5) ❗ علامات ذهب تشرح كل شي (تضغطها ← تشرح وتلف الكاميرا عليها)
+  TSE.mk=[]; [['scr',[-14.9,11.6,-20.6],1.5],['stage',[-3.4,2.6,-13.4],1.0],['k',null,0.9],['risk',null,0.9],['ses',[-19.5,7.4,-2.5],1.1],['map',[-19.5,7.4,7.2],1.1],['mom',[19.5,7.4,-2.5],1.1],['vip',[-5.2,2.5,-8.6],1.0]].forEach(([k,p,s])=>{ if(!p){ const q=thrPos(k); p=[q.x,q.y+2.7,q.z+0.6]; }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:thrMarkT(),transparent:true,depthWrite:false,depthTest:false})); sp.position.set(p[0],p[1],p[2]); sp.scale.set(s,s,1); sp.renderOrder=9; G.add(sp); TSE.mk.push({k,o:sp,s}); });
+  TSE.scr=null; G.traverse(o=>{ if(o.isMesh&&o.material&&TRF.big&&o.material.map===TRF.big.t) TSE.scr=o; }); }
+{ const _b=LB_CFG.thr.build; LB_CFG.thr.build=function(){ const r=_b.apply(this,arguments); try{ thrLux(); }catch(e){ TSE.err='lux '+e.message; console.warn('thrLux',e); } return r; }; }
+//--- 💺 تقعد على طول: الكاميرا بمقصورتك · تسحب ← تطالع يمين ويسار · إصبعين ← تقرّب · ما في مشي
+const _tsE=new THREE.Vector3(), _tsT=new THREE.Vector3(), _tsV=new THREE.Vector3();
+function thrSeatOn(){ return LOB.on&&LOB.v==='thr'&&!!LOB.g; }
+function thrSeatCam(dt,K){ const now=performance.now(); if(!TSE.was){ TSE.was=true; TSE.at=now; TSE.y=0; TSE.p=innerWidth>innerHeight?0.2:0.16; TSE.z=1; TSE.ty=TSE.tp=TSE.tz=null; TSE.P.clear(); TSE.pz=null; TSE.help=false; TSE.auto=false; document.body.classList.add('thrseat'); }
+  if(LOB.cine&&now-TSE.at>2600) try{ lbCineEnd(); }catch(_){}
+  if(LOB.me){ LOB.me.g.visible=false; LOB.me.g.position.set(TSE.X,0,TSE.Z); }
+  if(K){ if(K.l) TSE.y+=dt*1.1; if(K.r) TSE.y-=dt*1.1; if(K.u) TSE.p+=dt*0.8; if(K.d) TSE.p-=dt*0.8; }
+  if(TSE.ty!=null){ const f=Math.min(1,dt*3.2); TSE.y+=(TSE.ty-TSE.y)*f; TSE.p+=(TSE.tp-TSE.p)*f; if(Math.abs(TSE.ty-TSE.y)<0.003&&Math.abs(TSE.tp-TSE.p)<0.003) TSE.ty=TSE.tp=null; }
+  if(TSE.tz!=null){ TSE.z+=(TSE.tz-TSE.z)*Math.min(1,dt*3); if(Math.abs(TSE.tz-TSE.z)<0.01){ TSE.z=TSE.tz; TSE.tz=null; } }
+  TSE.y=thrClamp(TSE.y,-1.65,1.65); TSE.p=thrClamp(TSE.p,-0.5,0.8); TSE.z=thrClamp(TSE.z,1,3.2);
+  const yaw=Math.PI+TSE.y, cp=Math.cos(TSE.p); _tsE.set(TSE.X,LOB.fy+TSE.EY,TSE.Z+LBZ); pcam.position.copy(_tsE); _tsT.set(_tsE.x+Math.sin(yaw)*cp,_tsE.y+Math.sin(TSE.p),_tsE.z+Math.cos(yaw)*cp); pcam.lookAt(_tsT);
+  const asp=innerWidth/innerHeight, fov=(asp<1?78:60)/TSE.z; if(Math.abs(pcam.fov-fov)>0.01||Math.abs(pcam.aspect-asp)>0.001){ pcam.fov=fov; pcam.aspect=asp; pcam.updateProjectionMatrix(); }
+  const t=now/1000; TSE.mk.forEach((m,i)=>{ const s=m.s*(1+0.12*Math.sin(t*3+i)); m.o.scale.set(s,s,1); m.o.visible=!LOB.cine; });
+  if(!TSE.help&&!LOB.cine&&now-TSE.at>3800){ TSE.help=true; let seen=null; try{ seen=localStorage.getItem('gr-thr-help'); }catch(_){} const S=$('shT1o'); if(!seen&&!(S&&S.classList.contains('on'))){ TSE.auto=true; thrHelp(); } } }
+{ const _st=lbStep; lbStep=function(dt){ const on=thrSeatOn(); let K=null; if(on){ K=LW.keys; LW.keys={}; LW.jx=LW.jy=0; LW.sjx=LW.sjy=0; } else if(TSE.was){ TSE.was=false; document.body.classList.remove('thrseat'); }
+    try{ _st(dt); }finally{ if(K) LW.keys=K; } if(on) try{ thrSeatCam(dt,K); }catch(e){ if(!TSE.err) TSE.err='seat '+e.message; } }; }
+setInterval(()=>{ if(!thrSeatOn()&&document.body.classList.contains('thrseat')){ document.body.classList.remove('thrseat'); TSE.was=false; } },1000);
+{ const isOn=()=>thrSeatOn()&&!LOB.busy;
+  addEventListener('pointerdown',e=>{ if(!isOn()||e.target!==cv) return; e.stopImmediatePropagation(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} TSE.P.set(e.pointerId,{x:e.clientX,y:e.clientY,t0:performance.now(),m:0}); if(TSE.P.size===2){ const [a,b]=[...TSE.P.values()]; TSE.pz={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:TSE.z}; } TSE.ty=TSE.tp=TSE.tz=null; },true);
+  addEventListener('pointermove',e=>{ if(!isOn()) return; const q=TSE.P.get(e.pointerId); if(!q) return; e.stopImmediatePropagation(); const dx=e.clientX-q.x, dy=e.clientY-q.y; q.x=e.clientX; q.y=e.clientY; q.m+=Math.abs(dx)+Math.abs(dy);
+    if(TSE.P.size>=2&&TSE.pz){ const [a,b]=[...TSE.P.values()]; TSE.z=thrClamp(TSE.pz.z*Math.hypot(a.x-b.x,a.y-b.y)/TSE.pz.d,1,3.2); return; }
+    if(q.m>5){ TSE.y-=dx*0.0045/TSE.z; TSE.p-=dy*0.0035/TSE.z; } },true);
+  const up=e=>{ if(!isOn()) return; const q=TSE.P.get(e.pointerId); if(!q) return; e.stopImmediatePropagation(); TSE.P.delete(e.pointerId); if(TSE.P.size<2) TSE.pz=null; if(e.type==='pointerup'&&q.m<8&&performance.now()-q.t0<450&&TSE.P.size===0) try{ thrSeatTap(e.clientX,e.clientY); }catch(er){ TSE.err='tap '+er.message; } };
+  addEventListener('pointerup',up,true); addEventListener('pointercancel',up,true);
+  addEventListener('wheel',e=>{ if(!isOn()||e.target!==cv) return; e.stopImmediatePropagation(); e.preventDefault(); TSE.ty=TSE.tp=TSE.tz=null; TSE.z=thrClamp(TSE.z*(e.deltaY<0?1.1:0.9),1,3.2); },{capture:true,passive:false}); }
+function thrSeatTap(x,y){ let best=null, bd=52; TSE.mk.forEach(m=>{ if(!m.o.visible) return; m.o.getWorldPosition(_tsV); _tsV.project(pcam); if(_tsV.z>1) return; const sx=(_tsV.x+1)/2*innerWidth, sy=(1-_tsV.y)/2*innerHeight, d=Math.hypot(sx-x,sy-y); if(d<bd){ bd=d; best=m.k; } }); if(best){ thrInfo(best); return; }
+  const ray=TSE.ray||(TSE.ray=new THREE.Raycaster()); ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),pcam);
+  try{ const hs=(LOB.hosts||[]).map(h=>h.g), hit=ray.intersectObjects(hs,true)[0]; if(hit){ const i=hs.findIndex(g=>{ let q=hit.object; while(q){ if(q===g) return true; q=q.parent; } return false; }); if(i>=0&&XPS[i]){ try{ mkCard(XPS[i][0]); }catch(_){} return; } } }catch(_){}
+  if(TSE.scr&&ray.intersectObject(TSE.scr,false)[0]) thrRaw(); }
+//--- ❗ الشرح: كل شي بالمسرح بكلام بسيط · الكاميرا تلف على الشي
+function thrNow(){ if(TRF.feed&&TRF.open===false) return '🔁 الحين: إعادة أحلى لحظات الأسبوع — ببلاش'; const sl=thrSlot(), mn=Math.max(1,Math.ceil(sl.left/60)); if(sl.qa) return '✋ الحين وقت الأسئلة — باقي '+mn+' د'; const e=XPS[sl.i]; if(!e) return ''; const nk=sl.nx, ne=nk&&nk!=='qa'?XPS[thrI(nk)]:null; return '🎤 الحين: '+e[1]+' '+e[2]+' ('+e[6]+') · باقي '+mn+' د'+(ne?' · بعده '+ne[1]+' '+ne[2]:nk==='qa'?' · بعده ✋ الأسئلة':''); }
+function thrInfoL(){ const k=thrPos('k'), r=thrPos('risk'), path=TRFT.map(T=>T[1]+' '+thrTN(TRFT.indexOf(T))).join(' ← ')+' ← 🕯️ منير ← 🛡️ أمين';
+  return {
+  scr:['🖥️','الشاشة الضخمة',[0,8.6,-21.6],1.15,[['📈','الشارت الحي للذهب','وعليه أداة الخبير اللي على المنصة الحين مرسومة'],['📊','فريم الفكرة','الشارت يتغيّر للفريم اللي فيه فكرة الخبير'],['🔔','آخر التنبيهات','كل ما لقط خبير شي يطلع هني'],['📦','صندوق التوصية','⏳ تتكوّن — ننتظر التأكيد · ✅ تأكّدت · ❌ انلغت'],['🔒','التفاصيل للمشتركين','المشترك يشوف الدخول والوقف والأهداف · الباقي يشوف الاتجاه']],[['🖥️','كبّر الشاشة','تفتح كاملة بجهازك وتقرّب بإصبعينك',()=>thrRaw()],['📋','كل التفاصيل','الشاشة مرتبة كبطاقات',()=>thrBig()]]],
+  stage:['🎤','المنصة والخبراء',[0,3.0,-18.6],1.5,[['🧑‍🏫','13 خبير — كل واحد بأداة','قدّام كل مكتب لوحة: 👀 يراقب · 🎤 على المنصة · 🔔 لقطت شي'],['⏱️','كل 5 دقايق خبير','اللي عليه بقعة النور يشرح على الشارت الحي'],['🧩','الفرق','الأدوات اللي تكمّل بعض ورا بعض بصف — لمبة الفريق تنوّر إذا اتفق'],['👆','اضغط على أي خبير','تطلع بطاقته']],[['🎤','الخبراء ودور كل واحد','',()=>thrXp()]]],
+  k:['🕯️','منير — التأكيد',[k.x,2.8,k.z],2.2,[['🕯️','يقرا الشموع من الكبير للصغير','الأسبوعي ← اليومي ← الأربع ساعات ← الساعة'],['✅','إذا الشمعة أكّدت يقول «تأكّدت»','وإذا لا: «نصبر شوي، وما نستعجل»'],['📋','لوحته جنبه','تبين وين رايح كل فريم']],[]],
+  risk:['🛡️','أمين — الحارس',[r.x,2.8,r.z],2.2,[['🛡️','آخر كلمة قبل أي توصية','يشيك المخاطرة والوقف'],['⏳','«فرصة تتكوّن — ننتظر التأكيد»','وبعدها ✅ تأكّدت أو ❌ انلغت خلال 5 دقايق']],[]],
+  map:['🗺️','خريطة الفرق',[-19.8,4.4,7.2],1.9,[['🧭','مسار القرار — الفكرة تمشي ورا بعض',path]],[['📖','قصة الساعة كاملة','شنو صار لين الحين',()=>thrStory(false)]]],
+  ses:['🕐','لوحة الجلسات',[-19.8,4.4,-2.5],1.9,[['🌏','آسيا · 🇬🇧 لندن · 🇺🇸 نيويورك','أي جلسة مفتوحة الحين'],['📣','سحر تعلن بصوتها','«بدأت جلسة …» أول ما تفتح']],[]],
+  mom:['🎬','شنو صار اليوم',[19.8,4.4,-2.5],1.9,[['🔔','تنبيهات اليوم كلها','تعليم مو توصية']],[]],
+  vip:['👑','مقاعد VIP',[-5.5,1.2,-8.5],1.4,[['👑','الصفين القدّام للمتميزين','بسجادة ذهب — وأساميهم بتاج'],['💺','وإنت بمقصورتك الخاصة','بالنص — تشوف كل شي']],[]],
+  qa:['✋','وقت الأسئلة',[0,3.0,-18.6],1.3,[['✋','آخر 10 دقايق من كل ساعة','اكتب سؤالك والخبراء يردّون'],['👍','3 أسئلة لكل واحد بالساعة','وتقدر تعطي 👍 لأسئلة غيرك']],[['✋','اسأل الحين','',()=>thrQa(null)]]] }; }
+function thrLook(at,z){ const dx=at[0]-TSE.X, dy=at[1]-TSE.EY, dz=at[2]-TSE.Z; let y=Math.atan2(dx,dz)-Math.PI; y=Math.atan2(Math.sin(y),Math.cos(y)); const zz=z||1, asp=innerWidth/innerHeight, vf=((asp<1?78:60)/zz)*Math.PI/180; TSE.ty=thrClamp(y,-1.65,1.65); TSE.tp=thrClamp(Math.atan2(dy,Math.hypot(dx,dz))-vf*(asp<1?0.2:0.1),-0.5,0.8); TSE.tz=zz; }
+function thrInfo(k){ const I=thrInfoL()[k]; if(!I) return; try{ closeSheets(); }catch(_){} if(I[2]&&thrSeatOn()) thrLook(I[2],I[3]); const {S,G}=t1oSheet(I[0]+' '+I[1],thrNow()); S.dataset.k='info';
+  I[4].forEach(r=>{ const b=t1oBtn(G,r[0],r[1],r[2],null); b.style.lineHeight='1.5'; }); I[5].forEach(a=>t1oBtn(G,a[0],a[1],a[2],a[3],'g')); t1oBtn(G,'❗','كل الشرح','شنو فيه المسرح',()=>thrHelp()); S.classList.add('on'); }
+function thrHelp(){ try{ closeSheets(); localStorage.setItem('gr-thr-help','1'); }catch(_){} TSE.help=true; const {S,G}=t1oSheet('❗ شنو يصير بالمسرح؟',thrNow()); S.dataset.k='help';
+  const b0=t1oBtn(G,'💺','إنت قاعد بمقصورة VIP','👆 اسحب يمين ويسار تشوف · بإصبعين تقرّب · اضغط علامة ❗ الذهبية على أي شي يشرح لك',null); b0.style.lineHeight='1.5';
+  const L=thrInfoL(); ['scr','stage','k','risk','map','ses','mom','vip','qa'].forEach(k=>{ const I=L[k]; t1oBtn(G,I[0],I[1],I[4][0]?I[4][0][1]:'',()=>thrInfo(k),k==='scr'?'g':''); });
+  t1oBtn(G,'🎟️','رصيدي','الدقايق محفوظة لك',()=>thrTix()); t1oBtn(G,'🚪','الطلعة للاستقبال','رصيدك يوقف وينحفظ ⏸️',()=>lbClose('plaza')); S.classList.add('on'); }
+//--- ⚙️ إعداد القاعة: أزرار تحت للقعدة · الطلعة ترجعك للاستقبال قدّام الباب
+function thrBackLobby(){ wkStart(); try{ const w=thrW(0,2.4), g=WK.o.g, h=Math.atan2(-w[0],-w[1]); g.position.set(w[0],0,w[1]); g.rotation.y=h; WK.hd=h; WK.yaw=h+Math.PI; WK.in=0; WK.fl=0; WK.obs=null; WK.cd=null; document.body.classList.remove('wkin'); }catch(_){} TVP.near=true; try{ T1O.in=true; T1O.hiAt=Date.now(); }catch(_){} toast('🏛️ رجعت للاستقبال — رصيدك محفوظ ⏸️'); }
+{ const C=LB_CFG.thr, _go=C.go; Object.assign(C,{sub:'🏛️ البرج الرئيسي · جنب الاستقبال',hint:'👆 اسحب يمين ويسار · بإصبعين تقرّب · اضغط ❗ يشرح لك',fade:'🎭 حيّاك… مقعدك VIP جاهز',outTxt:'🏛️ نطلع للاستقبال…',w2:f=>f?'مقعدك VIP جاهز — الخبراء على الشارت الحي':'رجعت لمقعدك 🎭',
+    chips:[['help','❗','شنو يصير؟'],['raw','🖥️','كبّر الشاشة'],['zoom','🔍','قرّب'],['ask','✋','اسأل'],['clap','👏','صفّق'],['story','📖','القصة'],['xp','🎤','الخبراء'],['big','📋','التفاصيل'],['tix','🎟️','رصيدي'],['exit','🚪','الاستقبال']],
+    go:k=>{ if(k==='help'){ thrHelp(); return; } if(k==='raw'){ thrRaw(); return; } if(k==='zoom'){ TSE.ty=TSE.tp=null; TSE.tz=TSE.z<1.5?2:TSE.z<2.5?3:1; toast(TSE.tz>1?'🔍 قرّبنا ×'+TSE.tz+' — وبإصبعين تقدر بعد':'🔍 رجعنا للمنظر الكامل'); return; } if(k==='exit'){ lbClose('plaza'); return; } return _go(k); },
+    out:(to,n)=>{ if(TRF.hud) TRF.hud.hidden=true; document.body.classList.remove('thrseat'); TSE.was=false; if(to==='floor'&&n!=null){ wkStart(); wkEnter(4,true); wkFloor(n); return; } thrBackLobby(); }}); }
+{ const st=document.createElement('style'); st.textContent='body.thrseat #lbAct,body.thrseat #lbJoy{display:none!important}body.thrseat #lbHint{top:calc(env(safe-area-inset-top,0px) + 114px)}body.thrseat #lbUI .lbb button[data-k="help"]{border-color:#F2B705;background:linear-gradient(180deg,#5a4206,#2a1e02);animation:thrPulse 1.6s ease-in-out infinite}@keyframes thrPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}50%{box-shadow:0 0 0 6px rgba(242,183,5,.4)}}'; document.head.append(st); }
+try{ thrDoorBuild(); }catch(e){ TVP.err='door '+e.message; console.warn('thrDoor',e); }
+Object.assign(window.__hq,{thrIn:()=>{ TVP.okAt=Date.now(); lbOpen('quick','thr'); },thrGate:()=>thrGate('test'),thrDoor:()=>({ideas:TVP.ideasN,ip:TVP.ideas?[+TVP.ideas.position.x.toFixed(2),+TVP.ideas.position.z.toFixed(2)]:null,g:!!TVP.g,wz:!!TVP.wz,near:TVP.near,f:TVP.f,bulbs:TVP.bulbs.length,err:TVP.err,piano:(T1O.lux&&T1O.lux.props&&T1O.lux.props.op_piano)||null}),thrSeat:()=>({on:thrSeatOn(),y:+TSE.y.toFixed(3),p:+TSE.p.toFixed(3),z:+TSE.z.toFixed(2),mk:TSE.mk.length,scr:!!TSE.scr,cam:[+pcam.position.x.toFixed(2),+pcam.position.y.toFixed(2),+(pcam.position.z-LBZ).toFixed(2)],fov:+pcam.fov.toFixed(1),body:document.body.classList.contains('thrseat'),me:LOB.me?LOB.me.g.visible:null,err:TSE.err}),thrInfo:k=>thrInfo(k),thrHelp:()=>thrHelp(),thrLook:(x,y,z,zz)=>thrLook([x,y,z],zz),thrTap:(x,y)=>thrSeatTap(x,y),thrDbg:()=>{ const out=[], v=new THREE.Vector3(); scene.traverse(o=>{ if(!o.isMesh||!o.geometry||!o.geometry.parameters) return; const pr=o.geometry.parameters; if(pr.width>4.5&&pr.width<6&&o.material&&o.material.map){ o.getWorldPosition(v); if(v.y<5&&Math.hypot(v.x,v.z)<16) out.push([pr.width,pr.height,+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),o.parent===scene]); } }); return out; },thrMk:()=>TSE.mk.map(m=>{ m.o.getWorldPosition(_tsV); _tsV.project(pcam); return [m.k,Math.round((_tsV.x+1)/2*innerWidth),Math.round((1-_tsV.y)/2*innerHeight),_tsV.z<1]; })});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
