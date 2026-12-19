@@ -754,16 +754,21 @@ const castWait=[]; let castWT=0, castPx=0;
 function castVis(g){ for(let p=g;p;p=p.parent){ if(!p.visible) return false; } return true; }
 const _cfr=new THREE.Frustum(), _cpm=new THREE.Matrix4(), _cps=new THREE.Sphere(new THREE.Vector3(),2.2);
 function castPoll(dt){ if(!castWait.length) return; castWT-=dt; if(castWT>0) return; castWT=0.4;
-  const cm=curCam(); castPx=2.1*cam.zoom*innerHeight/Math.max(1e-3,cam.top-cam.bottom); if(cm!==pcam&&!window.__hqCastAll&&castPx<15) return;   // من بعيد (الشخص أقل من 15 بكسل) المجسم الصغير يكفي — الصور تنزل لما تقرّب
+  const cm=curCam(); castPx=2.1*cam.zoom*innerHeight/Math.max(1e-3,cam.top-cam.bottom); const tiny=cm!==pcam&&!window.__hqCastAll&&castPx<15; for(const q of castWait) castHide(q,!tiny); if(tiny) return;   // من بعيد (الشخص أقل من 15 بكسل) المجسم الصغير يكفي — الصور تنزل لما تقرّب
   cm.updateMatrixWorld(); _cpm.multiplyMatrices(cm.projectionMatrix,cm.matrixWorldInverse); _cfr.setFromProjectionMatrix(_cpm);
   for(let i=castWait.length-1;i>=0;i--){ const o=castWait[i]; if(!o.g.parent){ castWait.splice(i,1); continue; } if(!castVis(o.g)) continue;
     o.g.getWorldPosition(_cps.center); _cps.center.y+=1; if(!window.__hqCastAll&&(!_cfr.intersectsSphere(_cps)||(cm===pcam&&_cps.center.distanceTo(cm.position)>48))) continue;
     castWait.splice(i,1); castGo(o); } }
-function castOn(o){ if(!o||o.cast||o.castQ||window.__hqNoCast) return; const k=castKind(o); if(!k||!CAST[k]||!CAST[k].w) return; o.castQ=k; castWait.push(o); }
-function castGo(o){ const k=o.castQ; const w=castTex(k,'w'); if(!w) return;
+function castOn(o){ if(!o||o.cast||o.castQ||window.__hqNoCast) return; const k=castKind(o); if(!k||!CAST[k]||!CAST[k].w) return; o.castQ=k; castWait.push(o); castHide(o,true); }
+//--- 🧍 v17.44 (جاسم 16:36 «لمن اكون توني داش الشخصيات القديمه الي تظهر · ابي الجديد بس»): الشكل القديم (المكعبات) ما يطلع وإنت قريب — الشخص يبين أول ما توصل صورته الجديدة
+//    (من بعيد فوق والشخص أقل من 15 بكسل يظل الصغير · ولو الصورة ما وصلت خلال 20 ث يرجع القديم بدل ما يختفي)
+function castHide(o,h){ if(!o||!o.g||!!o.castHid===h) return; o.castHid=h;
+  if(h){ const L=o.castHL=[]; o.g.children.forEach(c=>{ if(c.isSprite||c===o.rm||!c.visible) return; if(c.isMesh&&c.geometry&&c.geometry.type==='RingGeometry') return; c.visible=false; L.push(c); }); if(o.tag&&o.tag.material){ o.tagOp=o.tag.material.opacity; o.tag.material.opacity=0; } }
+  else { (o.castHL||[]).forEach(c=>{ c.visible=true; }); o.castHL=null; if(o.tag&&o.tag.material&&o.tagOp!=null){ o.tag.material.opacity=o.tagOp; o.tagOp=null; } } }
+function castGo(o){ const k=o.castQ; const w=castTex(k,'w'); if(!w){ castHide(o,false); return; } setTimeout(()=>{ if(!(o.cast&&o.cast.on)) castHide(o,false); },20000);
   const geo=new THREE.PlaneGeometry(1,1); geo.translate(0,.5,0); const ms=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({visible:false})); ms.visible=false; ms.renderOrder=2; o.g.add(ms);
   o.cast={k,w,s:castTex(k,'s'),i:castTex(k,'i'),fw:castTex(k,'f'),bw:castTex(k,'b'),ms,geo,m:'',f:-1,fl:false,px:null,pz:null,sp:0,vx:null,vz:null,t:Math.random()*9,H:CASTH[k]||2.15,on:false};
-  const go=()=>{ o.g.children.forEach(c=>{ if(c===ms||c.isSprite||c===o.rm) return; if(c.isMesh&&(c.geometry.type==='RingGeometry'||c.material.visible===false)) return; c.visible=false; }); ms.visible=true; o.cast.on=true; castL.push(o); };
+  const go=()=>{ castHide(o,false); o.g.children.forEach(c=>{ if(c===ms||c.isSprite||c===o.rm) return; if(c.isMesh&&(c.geometry.type==='RingGeometry'||c.material.visible===false)) return; c.visible=false; }); ms.visible=true; o.cast.on=true; castL.push(o); };
   w.ready?go():w.wait.push(go); }
 const _cv=new THREE.Vector3(), _cq=new THREE.Quaternion(), _cq2=new THREE.Quaternion(), _cr=new THREE.Vector3(), _cd=new THREE.Vector3(), _cf=new THREE.Vector3(), _cY=new THREE.Vector3(0,1,0);
 const _ftv=new THREE.Vector3(); let folTagOn=false;
@@ -4386,7 +4391,7 @@ function cityTexFree(root){ if(!LOWMEM&&!window.__hqLowMem) return 0; let n=0; c
   return n; }
 //--- 🧩 v17.36b أثر الخطوات: لو المدينة انقفلت فجأة (الجوال يطيح من الذاكرة)، أول ما ترجع تنفتح ترسل آخر خطوة لسجل الأخطاء — نعرف وين يطيح بالضبط
 const BC={k:'gr-hq-bc',set(st){ try{ let tx=0; try{ tx=ren.info.memory.textures; }catch(_){} localStorage.setItem(this.k,JSON.stringify({s:st,t:Date.now(),v:LOB.v||'',tx,fr:LOB.freed||0})); }catch(_){} }};
-(()=>{ try{ const o=JSON.parse(localStorage.getItem(BC.k)||'null'); if(o&&o.s&&!/^(city|out)$/.test(o.s)&&Date.now()-o.t<10*60e3){ const m='🧩 المدينة انقفلت فجأة؟ آخر خطوة: '+o.s+(o.v?' · القاعة '+o.v:'')+' · قبل '+Math.round((Date.now()-o.t)/1000)+' ث · صور بكرت الشاشة '+o.tx+(o.fr?' · انشال '+o.fr:'')+(window.__hqLM?' · جوال':''); setTimeout(()=>{ try{ brAsk('hqErr',{m,s:'hq-bc'}); }catch(_){} },6000); } }catch(_){} BC.set('boot'); setTimeout(()=>{ if(!LOB.on) BC.set('city'); },15000); })();
+(()=>{ try{ const o=JSON.parse(localStorage.getItem(BC.k)||'null'); if(o&&o.s&&!/^(city|out)$/.test(o.s)&&Date.now()-o.t<10*60e3){ window.__hqCrash=o; const m='🧩 المدينة انقفلت فجأة؟ آخر خطوة: '+o.s+(o.v?' · القاعة '+o.v:'')+' · قبل '+Math.round((Date.now()-o.t)/1000)+' ث · صور بكرت الشاشة '+o.tx+(o.fr?' · انشال '+o.fr:'')+(window.__hqLM?' · جوال':''); setTimeout(()=>{ try{ brAsk('hqErr',{m,s:'hq-bc'}); }catch(_){} },6000); } }catch(_){} BC.set('boot'); setTimeout(()=>{ if(!LOB.on) BC.set('city'); },15000); })();
 { let n=0; addEventListener('error',e=>{ if(++n>4) return; try{ brAsk('hqErr',{m:'🧩 '+String(e.message||'').slice(0,200),s:String(e.filename||'').split('/').pop()+':'+e.lineno}); }catch(_){} }); }
 function lbOpen(src,v){ if(LOB.on||LOB.busy) return; v=(typeof LB_CFG!=='undefined'&&LB_CFG[v])?v:'t2'; const CF0=LB_CFG[v]; closeCard(); closeSheets(); try{ if(!$('scrZ').hidden) $('scrZx').click(); }catch(_){} if(typeof OFF!=='undefined'&&OFF.on) ofClose(); if(SKY.on) skyGo(false); if(POV.on) povOff();
   LOB.busy=true; const f=$('lbFade'); f.textContent=CF0.fade||'🏛️ حيّاك… نجهّز اللوبي'; f.classList.add('on');
@@ -7467,6 +7472,25 @@ function pkOpen(tab){ tab=tab||'fd'; if(!PKS.d||Date.now()-PKS.at>60000){ PKS.wa
 //--- 🎓 الشهادة اللي تنحفظ صورة = باسمك الكامل (البرواز والشاشات تظل بالاسم المستعار)
 { const _cs=acCertSave; acCertSave=function(C){ try{ const fn=String(window.HQFN||'').trim(); if(fn&&C) C=Object.assign({},C,{nk:fn}); }catch(_){} return _cs.call(this,C); }; }
 Object.assign(window.__hq,{toastT:t=>{ toast(t); return $('toast').textContent; },pk:t=>pkOpen(t),pkState:()=>({has:!!PKS.d,at:PKS.at,err:PKS.err,free:!!window.HQFREE,fn:!!window.HQFN})});
+//=== 📱 v17.44 (جاسم 16:36 «بالمسرح لمن ضغطت على الشاشه فتحت بس لمن لفيت التليفون بالعرض رجعني بره المدينه جني توني داش»)
+//    السبب (سجل الأخطاء 16:35): الآيفون طيّح المدينة من الذاكرة وهو بالمسرح (آخر خطوة stay:thr) — لفّة التلفون تعيد حجز لوحة الـ3D كاملة ورا الشاشة المكبّرة
+//    الحل بالجوال: الشاشة المكبّرة مفتوحة (المسرح · المكتب) ← نوقف رسم الـ3D اللي ورا ونصغّر لوحته (ما تنشاف أصلاً) · ترجع كاملة لمن تسكّرها
+//    + لفّة التلفون داخل القاعات: نفضّي اللوحة القديمة قبل الجديدة · ولو طاحت المدينة وإنت بالمسرح ← «🎭 ارجع للمسرح» بضغطة
+const OVL={on:false,n:0,err:null};
+function ovlOpen(){ try{ return !!((typeof TRF!=='undefined'&&(TRF.rawOn||TRF.bigOn))||(typeof OFA!=='undefined'&&OFA.big)); }catch(_){ return false; } }
+function ovlSync(){ const want=!!window.__hqLM&&ovlOpen(); if(want===OVL.on) return; OVL.on=want; try{ if(want){ OVL.n++; ren.setSize(8,8,false); } else fit(); }catch(e){ OVL.err=String(e&&e.message||e); } }
+{ const _rr=ren.render.bind(ren); ren.render=function(s,c){ if(OVL.on) return; return _rr(s,c); }; }
+setInterval(ovlSync,250);
+{ const _a=thrRaw; thrRaw=function(){ const r=_a.apply(this,arguments); ovlSync(); return r; }; const _b=thrRawClose; thrRawClose=function(){ const r=_b.apply(this,arguments); setTimeout(ovlSync,0); return r; }; }
+{ const _a=thrBig; thrBig=function(){ const r=_a.apply(this,arguments); ovlSync(); return r; }; const _b=thrBigClose; thrBigClose=function(){ const r=_b.apply(this,arguments); setTimeout(ovlSync,0); return r; }; }
+{ const _b=ofaBigClose; ofaBigClose=function(){ const r=_b.apply(this,arguments); setTimeout(ovlSync,0); return r; }; const _a=ofaBig; ofaBig=function(){ const r=_a.apply(this,arguments); ovlSync(); return r; }; }
+addEventListener('resize',()=>{ if(!window.__hqLM) return; if(OVL.on){ try{ ren.setSize(8,8,false); }catch(_){} } });   // بعد fit: الشاشة المكبّرة للحين مفتوحة ← تظل صغيرة
+addEventListener('resize',()=>{ if(!window.__hqLM||!LOB.on||OVL.on) return; try{ ren.setSize(8,8,false); }catch(_){} requestAnimationFrame(()=>{ try{ if(!OVL.on) fit(); }catch(_){} }); },true);   // قبل fit: نفضّي القديمة أول
+//--- 🎭 طاحت وإنت بالمسرح؟ زر يرجعك
+setTimeout(()=>{ try{ const c=window.__hqCrash; if(!c||c.v!=='thr'||Date.now()-c.t>5*60e3||LOB.on) return; let b=$('crBack'); if(!b){ b=document.createElement('button'); b.id='crBack'; b.type='button';
+  b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 150px);transform:translateX(-50%);z-index:40;border:1.5px solid #F2B705;border-radius:999px;padding:11px 18px;background:linear-gradient(180deg,#6b2a9a,#2a0e46);color:#fff;font:800 14px Tj,system-ui;box-shadow:0 10px 26px rgba(0,0,0,.5);direction:rtl;max-width:calc(100vw - 30px)';
+  b.textContent='🎭 ارجع للمسرح — الجوال كان مضغوط وطلعناك'; b.onclick=()=>{ b.remove(); try{ thrGate('map'); }catch(_){} }; document.body.append(b); setTimeout(()=>{ try{ b.remove(); }catch(_){} },25000); } }catch(_){} },9000);
+Object.assign(window.__hq,{thrBigT:()=>thrBig(),thrRawT:()=>thrRaw(),ovl:()=>({on:OVL.on,n:OVL.n,err:OVL.err,w:ren.domElement.width,h:ren.domElement.height,lb:!!LOB.busy,okAt:TVP.okAt?Math.round((Date.now()-TVP.okAt)/1000):null}),castHid:()=>{ let n=0,w=0; try{ castWait.forEach(o=>{ w++; if(o.castHid) n++; }); }catch(_){} return {wait:w,hid:n,shown:castL.length}; }});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
