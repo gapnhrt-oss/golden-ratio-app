@@ -6706,6 +6706,7 @@ const thrPos=k=>TRFP[k]||{x:0,z:-18.6,y:2.0,t:-1}, thrTeam=k=>TRFP[k]?TRFP[k].t:
 const thrMM=s=>{ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
 const thrTZ=tz=>{ try{ const o={}; new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value); return {h:(+o.hour)%24,m:+o.minute}; }catch(_){ return {h:0,m:0}; } };
 const thrKW=()=>{ const d=new Date(Date.now()+3*36e5); return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); };
+const thrFreeAll=fu=>Date.parse(fu||'')>Date.parse('2090-01-01');   // 🆓 v17.42 كل شي ببلاش لين ما يقول جاسم (free_until بعيد)
 const thrSide=d=>d==='buy'||d===1?'شراء ⬆️':d==='sell'||d===-1?'بيع ⬇️':'';
 //--- ⏱️ البرنامج = قصة كل ساعة فريق فريق: 🧭 الاتجاه (2) ← 🧱 المناطق (3) ← 🔷 الإشارة (2) ← ⚡ القوة (2) ← 🛡️ أمين يختم ← ✋ آخر 10 د الأسئلة · كل خبير 5 د (اللي ما طلع هالساعة يطلع الساعة اللي بعدها)
 function thrHourList(hr){ const T=TRFT.map(t=>t[5]), pickN=(L,n,o)=>{ const r=[]; for(let j=0;j<n;j++) r.push(L[((o+j)%L.length+L.length)%L.length]); return r; }; return [...pickN(T[0],2,hr),...pickN(T[1],3,hr+1),...pickN(T[2],1,hr),...pickN(T[3],2,0),'k','risk']; }   // 2+3+1+2 + 🕯️ منير + 🛡️ أمين = 10
@@ -6908,7 +6909,7 @@ function thrClap(){ TRF.clapQ=Math.min(20,TRF.clapQ+3); thrClapFx(4,true); const
 //--- 🎟️ الرصيد (فوق بالشاشة)
 function thrHud(show){ let el=TRF.hud; if(!el){ el=document.createElement('div'); el.id='thrHud'; el.style.cssText='position:fixed;top:calc(72px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:7px 14px;border-radius:999px;background:rgba(8,9,24,.86);border:1px solid #b07cff;color:#fff;font:800 13.5px Tj,system-ui;direction:rtl;white-space:nowrap;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)'; el.onclick=()=>thrTix(); document.body.append(el); TRF.hud=el; }
   const inThr=LOB.on&&LOB.v==='thr'; el.hidden=!inThr; if(!inThr) return; const F=TRF.feed||{}, adm=F.me&&F.me.adm;
-  const fu=F.me&&F.me.fu&&Date.parse(F.me.fu)>Date.now(); el.textContent=!TRF.inited?'🎭 مسرح التداول — نجهّز رصيدك…':fu&&!adm?'🎉 أسبوع الافتتاح — المسرح ببلاش لين الجمعة 25 ديسمبر':adm?'👑 المدير — المسرح مفتوح لك':!TRF.open?'🔁 إعادة الأسبوع — ببلاش':TRF.all?'🎟️ المسرح ببلاش الحين':!TRF.ok?'🎟️ رصيدك خلص — اضغط واشترِ دقايق':TRF.free>0?'🎁 ببلاش اليوم '+thrMM(TRF.free)+(TRF.sec?' · رصيدك '+thrMM(TRF.sec):''):'🎟️ رصيدك '+thrMM(TRF.sec)+' ⏸️ محفوظ لو طلعت';
+  const fu=F.me&&F.me.fu&&Date.parse(F.me.fu)>Date.now(); el.textContent=!TRF.inited?'🎭 مسرح التداول — نجهّز رصيدك…':fu&&!adm?(thrFreeAll(F.me.fu)?'🎁 كل شي ببلاش الحين — المسرح مفتوح لك':'🎉 أسبوع الافتتاح — المسرح ببلاش لين الجمعة 25 ديسمبر'):adm?'👑 المدير — المسرح مفتوح لك':!TRF.open?'🔁 إعادة الأسبوع — ببلاش':TRF.all?'🎟️ المسرح ببلاش الحين':!TRF.ok?'🎟️ رصيدك خلص — اضغط واشترِ دقايق':TRF.free>0?'🎁 ببلاش اليوم '+thrMM(TRF.free)+(TRF.sec?' · رصيدك '+thrMM(TRF.sec):''):'🎟️ رصيدك '+thrMM(TRF.sec)+' ⏸️ محفوظ لو طلعت';
   el.style.borderColor=fu?'#F2B705':!TRF.ok?'#ff5a6a':TRF.free>0?'#3DD68C':'#b07cff'; }
 //=== ⏱️ كل فريم
 function thrTick(dt){ const now=performance.now(), F=TRF.feed;
@@ -6946,7 +6947,7 @@ function thrTick(dt){ const now=performance.now(), F=TRF.feed;
   thrDraw(false); }
 //=== 🪟 الأوراق: الشباك · الأسئلة · الخبراء
 function thrTix(){ try{ closeSheets(); }catch(_){} const F=TRF.feed||{}, me=F.me||{}, kd=me.kd||1; const {S,G}=t1oSheet('🎟️ رصيد المسرح','الدقايق محفوظة لك — تطلع وترجع وقت ما تبي ⏸️');
-  if(me.fu&&Date.parse(me.fu)>Date.now()) t1oBtn(G,'🎉','أسبوع الافتتاح — المسرح ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص',null);
+  if(me.fu&&Date.parse(me.fu)>Date.now()) t1oBtn(G,'🎉',thrFreeAll(me.fu)?'كل شي ببلاش الحين — المسرح مفتوح للكل':'أسبوع الافتتاح — المسرح ببلاش للكل',thrFreeAll(me.fu)?'رصيدك ما ينقص':'لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص',null);
   t1oBtn(G,'⏱️',me.adm?'إنت المدير — مفتوح لك دايماً':!TRF.open?'الحين إعادة الأسبوع — ببلاش':'رصيدك: '+thrMM(TRF.sec),TRF.free>0?'🎁 وببلاش اليوم '+thrMM(TRF.free)+' (5 دقايق كل يوم)':'5 دقايق ببلاش كل يوم',null);
   t1oBtn(G,'💡','شلون يشتغل؟','① تشحن محفظتك ② تشتري دقايق أو ساعات ③ الرصيد ينقص بس وإنت داخل المسرح',null);
   t1oBtn(G,'💳','اشحن المحفظة','الخطوة الأولى · تفتح 20 ديسمبر',()=>{ toast('💳 المحفظة تفتح 20 ديسمبر — تشحن مرة وتشتري منها كل شي'); try{ sbOpenHall('wal'); }catch(_){} },'g');
@@ -7111,7 +7112,7 @@ const TVP={ac:2.59,r:15.0,g:null,post:null,postAt:0,bulbs:[],bOn:null,bOff:null,
 const TSE={X:0,Z:4.4,EY:2.05,y:0,p:0.16,z:1,ty:null,tp:null,tz:null,P:new Map(),pz:null,mk:[],scr:null,ray:null,was:false,at:0,help:false,err:null};
 const thrClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function thrW(lx,lz){ const a=TVP.ac, th=a+Math.PI, c=Math.cos(th), s=Math.sin(th); return [Math.sin(a)*TVP.r+lx*c+lz*s, Math.cos(a)*TVP.r-lx*s+lz*c]; }
-const thrFU=()=>{ const D=TRF.gateD&&TRF.gateD.ok?TRF.gateD:TRF.feed, fu=D&&D.me&&D.me.fu; return fu?Date.parse(fu):Date.parse('2026-12-25T22:00:00Z'); };
+const thrFU=()=>{ const D=TRF.gateD&&TRF.gateD.ok?TRF.gateD:TRF.feed, fu=D&&D.me&&D.me.fu; return fu?Date.parse(fu):Date.parse('2099-12-31T00:00:00Z'); };   // 🆓 v17.42 كل شي ببلاش (الزائر بدون حساب)
 function thrMktClosed(){ const D=TRF.gateD; if(D&&D.ok&&D.open===false) return true; try{ const o={}; new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hour12:false}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value); const d=o.weekday, h=(+o.hour)%24; return d==='Sat'||(d==='Fri'&&h>=17)||(d==='Sun'&&h<18); }catch(_){ return false; } }
 //--- 🎨 خامات: مخمل · فستون · لوحة بلمبات · نطلّة على المسرح · علامة ❗
 function thrVelvetT(){ return tex(256,512,(g,w,h)=>{ for(let x=0;x<w;x++){ const f=0.42+0.58*Math.pow(Math.sin(x/w*Math.PI*5),2); g.fillStyle='rgb('+Math.round(40+118*f)+','+Math.round(6+16*f)+','+Math.round(12+22*f)+')'; g.fillRect(x,0,1,h); }
@@ -7158,7 +7159,7 @@ function thrPostDraw(){ const P=TVP.post; if(!P) return; const g=P.c.getContext(
   g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#FFE08A'; fitFont(g,'🎭 الحين بالمسرح',w-40,40,800); g.fillText('🎭 الحين بالمسرح',w/2,52); g.fillStyle='rgba(242,183,5,.5)'; g.fillRect(40,84,w-80,3);
   let L1, L2, L3; if(thrMktClosed()){ L1='🔁'; L2='إعادة أحلى لحظات الأسبوع'; L3='السوق مسكّر — ببلاش'; } else { const sl=thrSlot(); if(sl.qa){ L1='✋'; L2='وقت الأسئلة'; L3='باقي '+Math.max(1,Math.ceil(sl.left/60))+' د'; } else { const e=XPS[sl.i]||XPS[0]; L1=e[1]; L2=e[2]+' على المنصة'; L3=e[6]+' · باقي '+Math.max(1,Math.ceil(sl.left/60))+' د'; } }
   g.font='92px system-ui'; g.fillText(L1,w/2,168); g.fillStyle='#fff'; fitFont(g,L2,w-40,38,800); g.fillText(L2,w/2,258); g.fillStyle='#C9CCEF'; fitFont(g,L3,w-40,28,700); g.fillText(L3,w/2,302); g.fillStyle='rgba(242,183,5,.5)'; g.fillRect(40,336,w-80,3);
-  const free=Date.now()<thrFU(), t4=free?'🎉 ببلاش لين الجمعة 25 ديسمبر':'🎟️ الساعة 1 د.ك · المشترك نصها'; g.fillStyle=free?'#3DD68C':'#FFE08A'; fitFont(g,t4,w-40,28,800); g.fillText(t4,w/2,376);
+  const free=Date.now()<thrFU(), t4=free?(thrFU()>Date.parse('2090-01-01')?'🎁 المسرح ببلاش للكل الحين':'🎉 ببلاش لين الجمعة 25 ديسمبر'):'🎟️ الساعة 1 د.ك · المشترك نصها'; g.fillStyle=free?'#3DD68C':'#FFE08A'; fitFont(g,t4,w-40,28,800); g.fillText(t4,w/2,376);
   const t5='13 خبير · الشارت الحي · ننتظر التأكيد ⏳'; g.fillStyle='#E6E8FF'; fitFont(g,t5,w-40,22,700); g.fillText(t5,w/2,416);
   g.fillStyle='#F2B705'; rr(g,56,446,w-112,52,26); g.fill(); g.fillStyle='#1a1300'; fitFont(g,'👆 قرّب من الباب وادخل',w-150,26,800); g.fillText('👆 قرّب من الباب وادخل',w/2,473); P.t.needsUpdate=true; }
 function thrDoorStep(){ if(!TVP.g) return; const now=Date.now(); if(!TVP.ideas&&now-(TVP.idAt||0)>2000&&(TVP.idTry||0)<40){ TVP.idAt=now; TVP.idTry=(TVP.idTry||0)+1; try{ thrIdeasMove(); }catch(_){} }
@@ -7174,7 +7175,7 @@ function thrGatePaint(open){ const S0=$('shT1o'); if(!open&&!(S0&&S0.classList.c
   if(!D) st=['⏳','نشيك رصيدك…','لحظات — وتقدر تدخل على طول'];
   else if(D.login){ st=['🔑','سجّل دخولك أول','المسرح للي عندهم حساب — التسجيل ببلاش']; can=false; }
   else if(me.adm) st=['👑','المدير — مفتوح لك دايماً',''];
-  else if(fu) st=['🎉','أسبوع الافتتاح — ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص'];
+  else if(fu) st=thrFreeAll(me.fu)?['🎁','كل شي ببلاش الحين — المسرح مفتوح للكل','ادخل واقعد وقت ما تبي']:['🎉','أسبوع الافتتاح — ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص'];
   else if(D.open===false) st=['🔁','السوق مسكّر — إعادة أحلى لحظات الأسبوع','ببلاش السبت والأحد'];
   else if(D.all) st=['🎁','المسرح ببلاش الحين',''];
   else if((+me.free||0)>0||(+me.sec||0)>0) st=['🎟️',[(+me.free>0?'🎁 ببلاش اليوم '+thrMM(+me.free):''),(+me.sec>0?'رصيدك '+thrMM(+me.sec):'')].filter(Boolean).join(' · '),'ينقص بس وإنت قاعد بالمسرح ⏸️'];
