@@ -4458,7 +4458,7 @@ function lbStep(dt){ LOB.t+=dt; const hi=LOB.q==='hi', o=LOB.me, t=LOB.t;
   if(LOB.bub){ const a=LOB.bub.p.geometry.attributes.position; for(let i=0;i<a.count;i++){ let y=a.getY(i)+dt*(0.5+(i%5)*0.12); if(y>LOB.bub.y1) y=LOB.bub.y0; a.setY(i,y); } a.needsUpdate=true; }
   if(hi) LOB.smoke.forEach(sm=>{ sm.t+=dt; const f=(sm.t%4.2)/4.2; sm.s.position.set(sm.x+Math.sin(sm.t*1.3)*0.18*f,1.45+f*2.6,sm.z+Math.cos(sm.t)*0.12*f); const sc=0.25+f*1.1; sm.s.scale.set(sc,sc,1); sm.s.material.opacity=Math.sin(f*Math.PI)*0.32; });
   // 🧍 v17.16 (جاسم «خلهم ثابتين… واقفين بثقه»): المذيعين ما يلحقونك بكل خطوة — يلفون لك بهدوء بس إذا قربت (أقل من 4.5م) أو كلمتهم، ويثبتون · بعدها يرجعون لوقفتهم
-  LOB.hosts.forEach(h=>{ if(h.hy==null) h.hy=h.g.rotation.y; let tg=h.hy; if(o&&!LOB.cine){ const dx=o.g.position.x-h.g.position.x, dz=o.g.position.z-h.g.position.z; if(Math.hypot(dx,dz)<4.5||(h.faceT&&performance.now()<h.faceT)) tg=Math.atan2(dx,dz); }
+  LOB.hosts.forEach(h=>{ if(h.hy==null) h.hy=h.g.rotation.y; let tg=h.hy; if(h.faceP&&performance.now()<h.faceP.u){ tg=Math.atan2(h.faceP.x-h.g.position.x,h.faceP.z-h.g.position.z); } else if(o&&!LOB.cine){   /* 🎭 v17.72 faceP: الخبير يلتفت لخبير ثاني (النقاش) */ const dx=o.g.position.x-h.g.position.x, dz=o.g.position.z-h.g.position.z; if(Math.hypot(dx,dz)<4.5||(h.faceT&&performance.now()<h.faceT)) tg=Math.atan2(dx,dz); }
     let df=tg-h.g.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); if(Math.abs(df)>0.42) h.trn=true; else if(Math.abs(df)<0.03) h.trn=false; if(h.trn) h.g.rotation.y+=df*Math.min(1,dt*2.4); });
   // جودة تلقائية: لو أول 5 ثواني بطيئة ← خفيف
   if(hi&&!LOB.autoQ&&t>1.5&&t<6.5){ LOB.fps.push(dt); if(LOB.fps.length>90){ const av=LOB.fps.reduce((a,b)=>a+b,0)/LOB.fps.length; LOB.autoQ=1; if(av>1/32){ lbQual('lo',false); toast('⚡ خففنا التفاصيل علشان تمشي أنعم — تقدر ترجعها من ✨'); } } }
@@ -8068,6 +8068,167 @@ function vtStep(){ if(!VT.cur.length) return; const now=performance.now();
     return true; }); }
 { const _cs=castStep; castStep=function(dt,cm){ _cs(dt,cm); try{ vtStep(); }catch(e){ VT.err=String(e&&e.message||e); } }; }
 Object.assign(window.__hq||{},{vt:()=>({n:VT.cur.length,who:VT.cur.map(x=>x.p&&x.p.nm||'?'),err:VT.err||''})});
+//=== 🎭 v17.72 (جاسم 21 ديسمبر 02:24 «خل كل محلل يسولف مع الثاني… ابي المكان هذا يفول ويدخلون الناس ومايطلعون» ← 02:28 «طبق الكل»)
+//    كل ربع ساعة (نفس الوقت عند الكل · UTC · مو وقت الأسئلة آخر 10 د):
+//      :02 🏆 سؤال الربع — الخبير اللي على المنصة يسأل من أداته · أول من يجاوب صح +10 · الباقي +3 (thr_quiz_get / thr_quiz_ans / thr_quiz_res)
+//      :07 ⚔️ نقاش الخبراء — لو فريق يقول شراء وفريق يقول بيع: الكابتنين يلتفتون لبعض ويتناقشون ← أمين يحكم «نصبر لين تتفق»
+//      :12 🎙️ جولة الطاولة — أمين يسأل ← كل فريق يرد بصوته ← 🗳️ الجمهور يصوّت ← أمين يحكم · بعد ساعة: اللي صابوا +5 (thr_vote · thr_vote_eval)
+//    ❓ كل الأدوات (ورقة: كل خبير شنو تقول أداته الحين وليش) · 🏅 أذكى جمهور (الأسبوع) · ⏳ لحظة الحسم (عداد + الخبراء الموافقين يرفعون إيدهم)
+//    ⏭️ القادم (تحت الرصيد) + 🔔 نبهني (وإنت برا المسرح: يطلع لك تنبيه أول ما يبدأ)
+const TE={cur:null,k:null,t0:0,steps:[],done:{},skip:false,TM:null,rows:[null,null,null,null],vOpen:false,vMine:0,vUp:0,vDn:0,verdict:null,db:null,dbL:-1,q:null,qk:'',qMine:null,qr:null,vr:null,board:[],me:null,stAt:0,pd:-1,pdAt:0,pdSide:0,pdN:0,el:null,nx:null,nt:false,ntK:'',ntEl:null,hide:false,err:null};
+try{ TE.nt=localStorage.getItem('gr-thr-nt')==='1'; }catch(_){}
+const TEC=['ma','sr','pt','ind'], TEN=['dir','zone','sig','pow'], TEL={q:['🏆','سؤال الربع'],d:['⚔️','نقاش الخبراء'],r:['🎙️','جولة الطاولة']};
+const teDT=d=>d>0?'🟢 شراء':d<0?'🔴 بيع':'⚫ ما حسم';
+//--- ⏱️ البرنامج (نفس الشي عند الكل)
+function teAt(t){ const d=new Date(t), m=d.getUTCMinutes(), s=d.getUTCSeconds(), q=m%15, b=t-s*1000-d.getUTCMilliseconds(); if(m>=50) return null;
+  if(q===2) return {k:'q',t0:b}; if(q===3&&s<45) return {k:'q',t0:b-6e4}; if(q===7&&s<45) return {k:'d',t0:b}; if(q===12) return {k:'r',t0:b}; if(q===13&&s<30) return {k:'r',t0:b-6e4}; return null; }
+function teNext(now){ const o={}; let t=Math.ceil(now/6e4)*6e4; for(let i=0;i<75&&Object.keys(o).length<3;i++,t+=6e4){ const m=new Date(t).getUTCMinutes(), q=m%15; if(m>=50) continue; const k=q===2?'q':q===7?'d':q===12?'r':null; if(k&&!o[k]) o[k]=t; } return o; }
+const teMM=ms=>{ const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const teIn=()=>LOB.on&&LOB.v==='thr'&&TRF.inited;
+const teNick=()=>(typeof wkNick!=='undefined'&&wkNick)||'';
+//--- 🗣️ الكلام: نفس thrSay (فقاعة + صوت) — والصوت بس لو الخطوة بوقتها (اللي دخل متأخر يشوف بدون صوت)
+function teSay(k,t,v,dur){ try{ thrSay(k,t,v,dur); }catch(_){} }
+function teFace(a,b,ms){ try{ const ha=LOB.hosts[thrI(a)], hb=LOB.hosts[thrI(b)]; if(!ha||!hb) return; const u=performance.now()+ms; ha.faceP={x:hb.g.position.x,z:hb.g.position.z,u}; hb.faceP={x:ha.g.position.x,z:ha.g.position.z,u}; }catch(_){} }
+//--- 🎬 الخطوات
+function teSteps(k){
+  if(k==='r') return [[0,s=>{ TE.TM=thrTeams(); TE.rows=[null,null,null,null]; TE.vOpen=false; TE.vMine=0; TE.vUp=TE.vDn=0; TE.verdict=null; teSay('risk','🎙️ جولة الطاولة! كل فريق يقول شنو يشوف الحين',s?null:'th2_rt_hi',5); brAsk('thrEv',{a:'st'}); }],
+    ...[0,1,2,3].map(i=>[5000+i*5500,s=>{ const d=(TE.TM||thrTeams())[i].dir; TE.rows[i]=d; teSay(TEC[i],TRFT[i][1]+' '+TRFT[i][2]+': '+(d>0?'🟢 أغلب أدواتنا تقول شراء':d<0?'🔴 أغلب أدواتنا تقول بيع':'⚫ للحين ما حسمنا'),s?null:'th2_t_'+TEN[i]+'_'+(d>0?'u':d<0?'d':'n'),5); }]),
+    [27000,s=>{ TE.vOpen=true; teSay('risk','🗳️ قبل لا أحكم… صوّتوا: شراء ولا بيع؟',s?null:'th2_rt_vote',5); }],
+    [56000,s=>{ TE.vOpen=false; const A=thrAgree(TE.TM||thrTeams()); TE.verdict=A.d; teSay('risk',A.d>0?'🟢 الأغلبية تقول شراء — بس ما ندخل إلا بعد التأكيد':A.d<0?'🔴 الأغلبية تقول بيع — بس ما ندخل إلا بعد التأكيد':'⚖️ الفرق منقسمة — ننتظر لين يوضح',s?null:A.d>0?'th2_rt_up':A.d<0?'th2_rt_dn':'th2_rt_mix',6); }]];
+  if(k==='d'){ const TM=thrTeams(), up=[], dn=[]; TM.forEach((t,i)=>{ if(t.dir>0) up.push(i); else if(t.dir<0) dn.push(i); }); if(!up.length||!dn.length){ TE.skip=true; return []; }
+    up.sort((a,b)=>(TM[b].u-TM[b].d)-(TM[a].u-TM[a].d)); dn.sort((a,b)=>(TM[b].d-TM[b].u)-(TM[a].d-TM[a].u)); const A=up[0], B=dn[0]; TE.db={a:A,b:B,ka:TEC[A],kb:TEC[B]}; TE.dbL=-1;
+    const W={dir:['الاتجاه صاعد، وما نعاكس السوق','الاتجاه نازل، وما نعاكس السوق'],zone:['أدوات المناطق تشوف السعر يرتد لفوق','أدوات المناطق تشوف السعر يرتد لتحت'],sig:['الإشارة على الشموع تقول شراء','الإشارة على الشموع تقول بيع'],pow:['الزخم قوي مع الصعود','الزخم قوي مع النزول']};
+    TE.db.ta=W[TEN[A]][0]; TE.db.tb=W[TEN[B]][1];
+    return [[0,s=>{ teSay('risk','⚔️ عندنا خلاف! خلونا نسمع الطرفين',s?null:'th2_db_hi',4); teFace(TEC[A],TEC[B],24000); }],
+      [4500,s=>{ TE.dbL=0; teSay(TEC[A],'🟢 أنا أقول شراء — '+TE.db.ta,s?null:'th2_db_'+TEN[A]+'_u',6); }],
+      [11500,s=>{ TE.dbL=1; teSay(TEC[B],'🔴 وأنا أقول بيع — '+TE.db.tb,s?null:'th2_db_'+TEN[B]+'_d',6); }],
+      [18500,s=>{ TE.dbL=2; teSay('risk','🛡️ لما الفرق تختلف… نصبر لين تتفق — التأكيد أول',s?null:'th2_db_end',6); }]]; }
+  if(k==='q'){ const sl=thrSlot(); TE.qk=sl.i>=0?XPS[sl.i][0]:'risk'; TE.q=null; TE.qMine=null; TE.qr=null;
+    return [[0,s=>{ brAsk('thrEv',{a:'qget',k:TE.qk}); teSay(TE.qk,'🏆 سؤال الربع! أول واحد يجاوب صح ياخذ النقاط',s?null:'th2_q_'+TE.qk,5); }],
+      [4000,()=>{ if(!TE.q) brAsk('thrEv',{a:'qget',k:TE.qk}); }],[12000,()=>{ if(!TE.q) brAsk('thrEv',{a:'qget',k:TE.qk}); }],
+      [76500,()=>brAsk('thrEv',{a:'qres'})],[81000,()=>{ if(!TE.qr) brAsk('thrEv',{a:'qres'}); }],
+      [85000,s=>{ if(TE.qr) teSay('tm','👏 برافو للي جاوبوا صح — السؤال القادم بعد ربع ساعة',s?null:'th2_q_end',5); }]]; }
+  return []; }
+function teStart(ev,now){ TE.cur=ev.k+'|'+ev.t0; TE.k=ev.k; TE.t0=ev.t0; TE.done={}; TE.skip=false; TE.hide=false; TE.steps=teSteps(ev.k); thrDraw(true); }
+function teEnd(){ TE.cur=null; TE.k=null; TE.steps=[]; TE.vOpen=false; tePanel(); thrDraw(true); }
+function teRun(now){ if(TE.skip) return; const el=now-TE.t0; TE.steps.forEach((st,j)=>{ if(TE.done[j]||el<st[0]) return; TE.done[j]=1; try{ st[1](el-st[0]>6000); }catch(e){ TE.err='step '+e.message; } tePanel(); thrDraw(true); });
+  TRF.tipAt=Math.max(TRF.tipAt||0,performance.now()+12000); }   // الخبير اللي على المنصة يسكت وقت الفقرة
+//--- ⏳ لحظة الحسم: فكرة تتكوّن ← عداد + الخبراء اللي أدواتهم معاها يرفعون إيدهم
+function tePd(now){ const pd=(TRF.feed&&TRF.feed.pd)||{}, on=!!pd.on;
+  if(TE.pd<0){ TE.pd=on?1:0; if(on){ TE.pdAt=now; TE.pdSide=pd.side==='buy'?1:pd.side==='sell'?-1:0; } return; }
+  if(on&&!TE.pd){ TE.pd=1; TE.pdAt=now; TE.pdSide=pd.side==='buy'?1:pd.side==='sell'?-1:0; let n=0;
+    XPS.forEach((e,i)=>{ if(e[0]==='risk'||thrDir(i)!==TE.pdSide||!TE.pdSide) return; n++; setTimeout(()=>{ try{ const h=LOB.hosts[i]; if(h&&teIn()){ say(h,'👋 أداتي معاها',4); h.faceT=performance.now()+4500; } }catch(_){} },800+n*350); });
+    TE.pdN=n; if(n) setTimeout(()=>{ if(teIn()) teSay('risk','✋ '+n+' خبراء أدواتهم معاها — ننتظر التأكيد','th2_pd',5); },7500); tePanel(); }
+  else if(!on&&TE.pd){ TE.pd=0; tePanel(); } }
+//--- 🪟 لوحة الفقرة (تحت · فوق الأزرار)
+function teEl(){ let el=TE.el; if(el) return el; el=document.createElement('div'); el.id='thrEv'; document.body.append(el); TE.el=el;
+  const st=document.createElement('style'); st.textContent=`#thrEv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:31;width:min(560px,calc(100vw - 20px));box-sizing:border-box;padding:10px 12px 12px;border-radius:18px;background:rgba(10,9,26,.92);border:1.5px solid #F2B705;color:#fff;font:700 14px/1.5 Tj,system-ui;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#thrEv[hidden]{display:none}#thrEv .h{display:flex;align-items:center;gap:8px;font:800 15.5px Tj,system-ui;color:#FFE08A}#thrEv .h .tm{margin-inline-start:auto;font:800 13px system-ui;color:#c9cdf2;direction:ltr}#thrEv .h .x{border:0;background:none;color:#9fa6d8;font:800 16px system-ui;padding:0 4px}
+#thrEv .rw{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}#thrEv .rw span{flex:1 1 22%;min-width:70px;text-align:center;padding:5px 6px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}
+#thrEv .t{margin-top:7px;font-size:14.5px;color:#eef0ff}#thrEv .s{margin-top:4px;font-size:12.5px;color:#9fa6d8}
+#thrEv .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}#thrEv .bt button{border:1.5px solid rgba(242,183,5,.55);border-radius:14px;padding:9px 8px;background:rgba(255,255,255,.06);color:#fff;font:800 14px/1.35 Tj,system-ui;direction:rtl;text-align:center}
+#thrEv .bt button.on{background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;border-color:#F2B705}#thrEv .bt button.ok{background:rgba(61,214,140,.25);border-color:#3DD68C}#thrEv .bt button.no{background:rgba(255,90,106,.2);border-color:#ff5a6a}#thrEv .bt button:disabled{opacity:.75}
+#thrEv .bt.v button.u{border-color:#3DD68C}#thrEv .bt.v button.d{border-color:#ff5a6a}
+#thrNx{position:fixed;top:calc(env(safe-area-inset-top,0px) + 112px);left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;background:rgba(8,9,24,.82);border:1px solid rgba(242,183,5,.45);color:#FFE08A;font:800 12.5px Tj,system-ui;direction:rtl;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden}
+#thrNx[hidden]{display:none}#thrNx span{overflow:hidden;text-overflow:ellipsis;min-width:0}#thrNx button{flex:none}#thrNx button{border:1px solid rgba(242,183,5,.5);border-radius:999px;background:rgba(255,255,255,.06);color:#fff;font:800 12px Tj,system-ui;padding:3px 9px}
+body.thrseat #lbHint{top:calc(env(safe-area-inset-top,0px) + 150px)!important}
+@media (orientation:landscape) and (max-height:540px){#thrEv{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);transform:none;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:auto;width:min(340px,44vw);max-height:calc(100vh - 150px);overflow:auto;padding:7px 9px 9px;font-size:12.5px}#thrEv .h{font-size:14px}#thrEv .rw span{min-width:62px;font-size:11.5px;padding:3px 4px}#thrEv .t{font-size:13px;margin-top:5px}#thrEv .bt{gap:6px;margin-top:6px}#thrEv .bt button{padding:6px;font-size:12.5px}#thrNx{top:calc(env(safe-area-inset-top,0px) + 58px);left:calc(env(safe-area-inset-left,0px) + 8px);transform:none;max-width:calc(54vw - 20px)}}
+#thrNt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:90;width:min(420px,calc(100vw - 20px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,#2a1e02,#140f02);border:1.5px solid #F2B705;color:#fff;font:800 14px/1.45 Tj,system-ui;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#thrNt[hidden]{display:none}#thrNt b{flex:1}#thrNt button{border:0;border-radius:12px;padding:7px 12px;font:800 13.5px Tj,system-ui}#thrNt .g{background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300}#thrNt .x{background:rgba(255,255,255,.1);color:#fff}`;
+  document.head.append(st);
+  el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
+    if(a==='x'){ TE.hide=true; tePanel(); return; }
+    if(a==='vu'||a==='vd'){ if(!TE.vOpen) return; const sd=a==='vu'?1:-1; TE.vMine=sd; tePanel(); brAsk('thrEv',{a:'vote',side:sd,nick:teNick()}); return; }
+    if(a==='qa'){ const i=+b.dataset.i; if(!TE.q||TE.qMine) return; TE.qMine={ans:i,wait:true}; tePanel(); brAsk('thrEv',{a:'qans',ans:i,nick:teNick()}); return; } });
+  return el; }
+function tePanel(){ const el=teEl(); try{ const inT=teIn()&&TRF.ok; let H='', tm='';
+  if(inT&&TE.k&&!TE.skip&&!TE.hide){ const now=Date.now(), [ic,nm]=TEL[TE.k];
+    if(TE.k==='r'){ const rows=TRFT.map((T,i)=>'<span>'+T[1]+' '+thrTN(i)+'<br>'+(TE.rows[i]==null?'⏳':teDT(TE.rows[i]))+'</span>').join('');
+      H='<div class="rw">'+rows+'</div>';
+      if(TE.vOpen||TE.vMine){ H+='<div class="t">🗳️ إنت شنو تتوقع خلال ساعة؟'+(TE.vOpen?'':' — التصويت سكّر')+'</div><div class="bt v"><button type="button" data-a="vu" class="u'+(TE.vMine>0?' on':'')+'"'+(TE.vOpen?'':' disabled')+'>🟢 صاعد</button><button type="button" data-a="vd" class="d'+(TE.vMine<0?' on':'')+'"'+(TE.vOpen?'':' disabled')+'>🔴 نازل</button></div>';
+        if(TE.vUp+TE.vDn) H+='<div class="s">🟢 '+TE.vUp+' · 🔴 '+TE.vDn+' صوّتوا · اللي يصيب ياخذ 5 نقاط بعد ساعة</div>'; else H+='<div class="s">اللي يصيب ياخذ +5 نقاط بعد ساعة 🏅</div>'; }
+      if(TE.verdict!=null) H+='<div class="t">🛡️ أمين: '+(TE.verdict>0?'الأغلبية شراء':TE.verdict<0?'الأغلبية بيع':'الفرق منقسمة')+' — ما ندخل إلا بعد التأكيد</div>';
+      const v=TE.vr; if(v&&v.dir!=null) H+='<div class="s">🗳️ الجولة اللي فاتت: السعر '+(v.dir>0?'صعد':v.dir<0?'نزل':'ما تحرك')+' · '+v.nok+' من '+v.n+' صابوا'+(v.mine===1?' · إنت صبت ✅ 5 نقاط':v.mine===-1?' · المرة الجاية 💪':'')+'</div>';
+      tm=teMM(TE.t0+88000-now); }
+    else if(TE.k==='d'&&TE.db){ const ea=XPS[thrI(TE.db.ka)], eb=XPS[thrI(TE.db.kb)];
+      H='<div class="rw"><span>'+TRFT[TE.db.a][1]+' '+ea[2]+'<br>🟢 شراء</span><span style="flex:0 0 auto;min-width:0;background:none">⚔️</span><span>'+TRFT[TE.db.b][1]+' '+eb[2]+'<br>🔴 بيع</span></div>';
+      H+='<div class="t">'+(TE.dbL===0?'🟢 '+ea[2]+': '+TE.db.ta:TE.dbL===1?'🔴 '+eb[2]+': '+TE.db.tb:TE.dbL===2?'🛡️ أمين: لما الفرق تختلف نصبر لين تتفق — التأكيد أول':'🛡️ أمين: عندنا خلاف! خلونا نسمع الطرفين')+'</div><div class="s">تعليم مو توصية · كل أداة تشوف السوق من زاوية</div>'; tm=teMM(TE.t0+42000-now); }
+    else if(TE.k==='q'){ const Q=TE.q, R=TE.qr, ex=XPS[thrI(TE.qk)]||XPS[0];
+      if(!Q&&!R) H='<div class="t">'+ex[1]+' '+ex[2]+' يجهّز السؤال…</div>';
+      else { const A=(R||Q).a||[], qq=(R||Q).q||'', mine=TE.qMine||(R&&R.mine)||(Q&&Q.mine);
+        H='<div class="t">'+ex[1]+' '+mEsc(qq)+'</div><div class="bt">'+A.map((t,i)=>{ let c=''; if(R){ c=i===R.r?' ok':(mine&&mine.ans===i?' no':''); } else if(mine&&mine.ans===i) c=' on'; return '<button type="button" data-a="qa" data-i="'+i+'" class="'+c.trim()+'"'+(R||mine?' disabled':'')+'>'+mEsc(t)+'</button>'; }).join('')+'</div>';
+        if(R){ H+='<div class="s">✅ '+R.nok+' من '+R.n+' جاوبوا صح'+(R.first&&R.first.length?' · 🥇 '+R.first.map(mEsc).join(' · '):'')+'</div>'; if(R.mine) H+='<div class="t">'+(R.mine.c?'🎉 جوابك صح'+(R.mine.pts?' — '+R.mine.pts+' نقاط':''):'💪 المرة الجاية — السؤال القادم بعد ربع ساعة')+'</div>'; }
+        else if(mine&&mine.wait) H+='<div class="s">⏳ نرسل جوابك…</div>';
+        else if(mine&&mine.c!=null) H+='<div class="t">'+(mine.c?(mine.first?'🥇 أول واحد جاوب صح! 10 نقاط':'✅ صح! 3 نقاط'):'❌ مو صح — الجواب الصح يطلع بعد شوي')+'</div>';
+        else H+='<div class="s">أول من يجاوب صح 10 نقاط · الباقي 3 · تعليم عام</div>'; }
+      tm=R?'':teMM(TE.t0+75000-now); }
+    if(H) H='<div class="h">'+TEL[TE.k][0]+' '+TEL[TE.k][1]+'<span class="tm"></span><button type="button" class="x" data-a="x">✕</button></div>'+H; }
+  else if(inT&&TE.pd===1&&!TE.hide){ const pd=(TRF.feed&&TRF.feed.pd)||{}; tm=teMM(Date.now()-TE.pdAt); H='<div class="h">⏳ لحظة الحسم<span class="tm"></span><button type="button" class="x" data-a="x">✕</button></div><div class="t">'+(pd.idea?'فكرة':'فرصة')+' '+thrSide(pd.side)+' تتكوّن'+(TE.pdN?' · ✋ '+TE.pdN+' خبراء أدواتهم معاها':'')+'</div><div class="s">🛡️ ننتظر التأكيد — ولا أحد يدخل قبل · تعليم مو توصية</div>'; }
+  el.hidden=!H; if(H&&el.dataset.h!==H){ el.innerHTML=H; el.dataset.h=H; } if(H){ const t=el.querySelector('.tm'); if(t&&t.textContent!==tm) t.textContent=tm; } }catch(e){ TE.err='panel '+e.message; } }
+//--- ⏭️ القادم + 🔔 نبهني
+function teNx(inT,now){ let el=TE.nx; if(!el){ el=document.createElement('div'); el.id='thrNx'; document.body.append(el); TE.nx=el; el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; TE.nt=!TE.nt; try{ localStorage.setItem('gr-thr-nt',TE.nt?'1':'0'); }catch(_){} toast(TE.nt?'🔔 بنبهك أول ما تبدأ فقرة بالمسرح — حتى لو إنت برا':'🔕 وقّفنا التنبيه'); teNx(teIn(),Date.now()); }); }
+  const show=inT&&TRF.ok&&TRF.open; el.hidden=!show; if(!show) return; const N=teNext(now), L=Object.entries(N).filter(([k])=>!(TE.k===k&&!TE.skip)).sort((a,b)=>a[1]-b[1]).slice(0,TE.k&&!TE.skip?1:2).map(([k,t])=>TEL[k][0]+' '+TEL[k][1]+' بعد '+teMM(t-now));
+  const H='<span>⏭️ '+(TE.k&&!TE.skip?'الحين: '+TEL[TE.k][0]+' '+TEL[TE.k][1]+' · ':'')+L.join(' · ')+'</span><button type="button">'+(TE.nt?'🔔':'🔕')+'</button>'; if(el.dataset.h!==H){ el.innerHTML=H; el.dataset.h=H; } }
+function teNotify(now){ if(!TE.nt) return; try{ if(thrMktClosed()) return; }catch(_){} const ev=teAt(now); if(!ev||ev.k==='d'||now-ev.t0>25000) return; const key=ev.k+'|'+ev.t0; if(TE.ntK===key) return; TE.ntK=key;
+  let el=TE.ntEl; if(!el){ el=document.createElement('div'); el.id='thrNt'; document.body.append(el); TE.ntEl=el; el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; el.hidden=true; if(b.dataset.a==='go'){ try{ thrGate('nt'); }catch(_){} } }); }
+  el.innerHTML='<b>🎭 بدأ «'+TEL[ev.k][0]+' '+TEL[ev.k][1]+'» بالمسرح VIP'+(ev.k==='q'?' — جاوب واكسب نقاط':' — صوّت وشارك')+'</b><button type="button" class="g" data-a="go">تعال 👉</button><button type="button" class="x" data-a="x">✕</button>'; el.hidden=false; clearTimeout(TE.ntT); TE.ntT=setTimeout(()=>{ el.hidden=true; },25000); }
+//--- ❓ كل الأدوات: كل خبير شنو تقول أداته الحين وليش
+function teWhy(i){ const e=XPS[i], k=e[0], F=TRF.feed||{}, now=Date.now();
+  if(k==='risk'){ const sg=F.sg, pd=F.pd||{}; return sg&&sg.st!=='closed'?'✅ فيه توصية '+thrSide(sg.side):pd.on?'⏳ '+(pd.idea?'فكرة':'فرصة')+' '+thrSide(pd.side)+' تتكوّن — ننتظر التأكيد':'ما في شي — والصبر جزء من الشغل'; }
+  if(k==='k'){ try{ return thrTfTxt(); }catch(_){ return ''; } }
+  const ev=TRF.dirs[k]; if(ev&&now-ev.at<60*60e3){ const a=(TRF.alerts||[]).find(x=>x.x===k); return '🔔 لقطت '+(a?a.t:'شي')+' — '+thrAgo(new Date(ev.at).toISOString()); }
+  if(k==='ich') return TRF.ichSt>0?'السعر فوق السحابة':TRF.ichSt<0?'السعر تحت السحابة':'السعر داخل السحابة — تردد';
+  const br=F.br||null; if(!br) return 'تراقب…'; const P=[]; [['H1','الساعة'],['M15','الربع ساعة'],['H4','الأربع ساعات']].forEach(([tf,nm])=>{ const B=br[tf]; if(!B) return; let d=0; (B.up||[]).forEach(t=>{ if(TRFX[t]===k) d=1; }); (B.dn||[]).forEach(t=>{ if(TRFX[t]===k) d=-1; }); if(d) P.push(nm+': '+(d>0?'شراء':'بيع')); }); return P.length?P.join(' · '):'ما لقطت شي واضح — تراقب'; }
+function teAll(){ try{ closeSheets(); }catch(_){} const {S,G}=t1oSheet('❓ شنو تشوف كل أداة الحين؟','قراءة أدوات — تعليم مو توصية · تتحدث كل دقيقة');
+  const TM=thrTeams(), A=thrAgree(TM), n=[0,0,0]; XPS.forEach((e,i)=>{ const d=thrDir(i); n[d>0?0:d<0?1:2]++; });
+  t1oBtn(G,'📊','🟢 '+n[0]+' شراء · 🔴 '+n[1]+' بيع · ⚫ '+n[2]+' ما في شي',thrAgreeT(A),null,'g');
+  const ord=[...TRFT.flatMap(T=>T[5]),'k','risk']; ord.forEach(k=>{ const i=thrI(k), e=XPS[i]; if(!e) return; const d=thrDir(i), ti=thrTeam(k), tm=ti>=0?TRFT[ti][1]+' '+thrTN(ti):k==='k'?'🕯️ التأكيد':'🛡️ الحارس';
+    const b=t1oBtn(G,e[1],e[2]+' — '+(d>0?'🟢 شراء':d<0?'🔴 بيع':'⚫ ما في شي'),tm+' · '+teWhy(i),()=>{ try{ mkCard(k); }catch(_){} }); try{ b.style.whiteSpace='normal'; b.style.lineHeight='1.45'; }catch(_){} });
+  t1oBtn(G,'✋','عندك سؤال لخبير؟','اكتبه — الخبراء يردّون',()=>{ try{ thrQa(null); }catch(_){} }); S.classList.add('on'); }
+//--- 🏅 أذكى جمهور (الأسبوع)
+function teTop(){ try{ closeSheets(); }catch(_){} brAsk('thrEv',{a:'st'}); const {S,G}=t1oSheet('🏅 أذكى جمهور — هالأسبوع','نقاط من 🏆 سؤال الربع و 🗳️ تصويت جولة الطاولة'); S.dataset.k='thrTop';
+  const B=TE.board||[]; if(!B.length) t1oBtn(G,'🌱','للحين ما أحد جمع نقاط هالأسبوع','كن الأول — جاوب سؤال الربع وصوّت بالجولة',null);
+  B.forEach((r,j)=>t1oBtn(G,['🥇','🥈','🥉','🏅','🏅'][j]||'🏅',mEsc(r.n),r.p+' نقطة',null,j===0?'g':''));
+  const me=TE.me; t1oBtn(G,'⭐','نقاطك: '+((me&&me.p)||0)+(me&&me.rk?' · ترتيبك '+me.rk:''),'وتنضاف لنقاطك بالمدينة',null);
+  t1oBtn(G,'🏆','شلون أجمع نقاط؟','سؤال الربع: أول من يجاوب صح 10 نقاط · الباقي 3 · التصويت: اللي يصيب 5 نقاط بعد ساعة',null); S.classList.add('on'); }
+//--- 🖥️ الشاشة الضخمة: الفقرة فوق الشارت · وتحت بالتناوب: الاتفاق ← القادم ← أذكى جمهور
+function teDraw(){ const C=TRF.big; if(!C||!TRF.ok) return; const g=C.c.getContext('2d'), now=Date.now(); g.save(); g.direction='rtl'; g.textBaseline='middle';
+  if(TE.k&&!TE.skip){ const X=540, Y=76, W=868, Hh=488; g.fillStyle='rgba(6,6,18,.9)'; rr(g,X,Y,W,Hh,18); g.fill(); g.strokeStyle='#F2B705'; g.lineWidth=4; g.stroke(); g.textAlign='center'; g.fillStyle='#FFE08A'; g.font='800 40px Tj,system-ui'; g.fillText(TEL[TE.k][0]+' '+TEL[TE.k][1],X+W/2,Y+46);
+    if(TE.k==='r'){ TRFT.forEach((T,i)=>{ const cx=X+W-120-i*209, y=Y+150, d=TE.rows[i]; rr(g,cx-95,y-56,190,112,16); g.fillStyle=d==null?'rgba(255,255,255,.05)':d>0?'rgba(61,214,140,.2)':d<0?'rgba(255,90,106,.2)':'rgba(255,255,255,.08)'; g.fill(); g.strokeStyle=T[4]; g.lineWidth=3; g.stroke(); g.fillStyle='#fff'; g.font='800 26px Tj,system-ui'; g.fillText(T[1]+' '+thrTN(i),cx,y-20); g.font='800 28px Tj,system-ui'; g.fillStyle=d==null?'#9fa6d8':d>0?'#9ff5c8':d<0?'#ff9aa5':'#c9cdf2'; g.fillText(d==null?'⏳':teDT(d),cx,y+24); });
+      let y=Y+262; g.font='800 30px Tj,system-ui'; g.fillStyle='#fff'; if(TE.vOpen||TE.vUp+TE.vDn){ g.fillText('🗳️ الجمهور: 🟢 صاعد '+TE.vUp+' · 🔴 نازل '+TE.vDn,X+W/2,y); y+=52; }
+      if(TE.verdict!=null){ g.fillStyle='#FFE08A'; g.fillText('🛡️ أمين: '+(TE.verdict>0?'الأغلبية شراء':TE.verdict<0?'الأغلبية بيع':'الفرق منقسمة')+' — ننتظر التأكيد',X+W/2,y); y+=52; }
+      const v=TE.vr; if(v&&v.dir!=null){ g.fillStyle='#c9b8ff'; g.font='700 24px Tj,system-ui'; g.fillText('الجولة اللي فاتت: السعر '+(v.dir>0?'صعد':v.dir<0?'نزل':'ما تحرك')+' · '+v.nok+' من '+v.n+' صابوا 🏅',X+W/2,y); } }
+    else if(TE.k==='d'&&TE.db){ const ea=XPS[thrI(TE.db.ka)], eb=XPS[thrI(TE.db.kb)]; [[ea,TE.db.ta,'🟢 شراء','#3DD68C',X+W*0.75,TE.dbL===0],[eb,TE.db.tb,'🔴 بيع','#ff5a6a',X+W*0.25,TE.dbL===1]].forEach(([e,t,lb,c,cx,on])=>{ rr(g,cx-190,Y+100,380,250,18); g.fillStyle=on?'rgba(242,183,5,.16)':'rgba(255,255,255,.05)'; g.fill(); g.strokeStyle=c; g.lineWidth=on?6:3; g.stroke(); g.fillStyle='#fff'; g.font='800 34px Tj,system-ui'; g.fillText(e[1]+' '+e[2],cx,Y+150); g.fillStyle=c; g.font='800 32px Tj,system-ui'; g.fillText(lb,cx,Y+200); g.fillStyle='#e8e9ff'; g.font='700 22px Tj,system-ui'; fitFont(g,t,350,22,700); g.fillText(t,cx,Y+260); });
+      g.fillStyle='#FFE08A'; g.font='800 54px system-ui'; g.fillText('⚔️',X+W/2,Y+225); if(TE.dbL===2){ g.font='800 28px Tj,system-ui'; g.fillText('🛡️ أمين: نصبر لين تتفق — التأكيد أول',X+W/2,Y+410); } }
+    else if(TE.k==='q'){ const Q=TE.qr||TE.q; if(!Q){ g.fillStyle='#c9cdf2'; g.font='700 28px Tj,system-ui'; g.fillText('⏳ السؤال يجهز…',X+W/2,Y+240); }
+      else { g.fillStyle='#fff'; g.font='800 32px Tj,system-ui'; fitFont(g,Q.q,W-60,32,800); g.fillText(Q.q,X+W/2,Y+112); (Q.a||[]).forEach((t,i)=>{ const col=i%2, row=Math.floor(i/2), bx=X+W/2+(col===0?10:-W/2+20), by=Y+160+row*120; rr(g,bx,by,W/2-30,96,16); const ok=TE.qr&&i===TE.qr.r; g.fillStyle=ok?'rgba(61,214,140,.28)':'rgba(255,255,255,.06)'; g.fill(); g.strokeStyle=ok?'#3DD68C':'rgba(242,183,5,.5)'; g.lineWidth=ok?5:2; g.stroke(); g.fillStyle='#fff'; g.font='700 24px Tj,system-ui'; fitFont(g,t,W/2-60,24,700); g.fillText(t,bx+(W/2-30)/2,by+48); });
+        g.font='700 24px Tj,system-ui'; g.fillStyle='#FFE08A'; g.fillText(TE.qr?'✅ '+TE.qr.nok+' من '+TE.qr.n+' جاوبوا صح'+(TE.qr.first&&TE.qr.first.length?' · 🥇 '+TE.qr.first[0]:''):'⏱️ '+teMM(TE.t0+75000-now)+' · أول من يجاوب صح ياخذ 10 نقاط',X+W/2,Y+Hh-30); } } }
+  { const ph=Math.floor(now/8000)%3, A=thrAgree(TRF.TM||thrTeams()); let t=null; if(ph===1){ const N=teNext(now), L=Object.entries(N).sort((a,b)=>a[1]-b[1]).slice(0,2); if(L.length) t='⏭️ القادم: '+L.map(([k,tt])=>TEL[k][0]+' '+TEL[k][1]+' بعد '+Math.max(1,Math.round((tt-now)/6e4))+' د').join(' · '); }
+    else if(ph===2&&TE.board&&TE.board.length) t='🏅 أذكى جمهور: '+TE.board.slice(0,3).map(r=>r.n+' '+r.p).join(' · ');
+    if(t){ rr(g,540,574,868,40,14); g.fillStyle='rgba(20,16,4,.96)'; g.fill(); g.strokeStyle='rgba(242,183,5,.6)'; g.lineWidth=2; g.stroke(); g.textAlign='center'; g.fillStyle='#FFE08A'; fitFont(g,t,840,21,800); g.fillText(t,974,595); } }
+  g.restore(); C.t.needsUpdate=true; }
+{ const _d=thrDraw; thrDraw=function(force){ const a=TRF.drawAt; _d(force); if(TRF.drawAt!==a) try{ teDraw(); }catch(e){ TE.err='draw '+e.message; } }; }
+//--- 📨 ردود الموقع
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='thrEvR') return; const r=d.d||{}; try{
+  if(d.a==='st'&&r.ok){ TE.board=Array.isArray(r.board)?r.board:[]; TE.me=r.me||null; const vr=r.vr||null; if(vr&&(!TE.vr||TE.vr.slot!==vr.slot)&&TE.vr!==undefined&&vr.mine===1&&TE.vrSeen) toast('🗳️ توقعك بالجولة صح! 5 نقاط 🏅'); TE.vr=vr; TE.vrSeen=true; const S=$('shT1o'); if(S&&S.classList.contains('on')&&S.dataset.k==='thrTop') teTop(); }
+  else if(d.a==='vote'){ if(r.ok){ TE.vUp=+r.up||0; TE.vDn=+r.dn||0; toast('🗳️ وصل تصويتك — النتيجة بعد ساعة'); } else { TE.vMine=0; toast({login:'🔑 سجّل دخولك علشان تصوّت',tix:'🎟️ التصويت لأصحاب الرصيد',closed:'⏳ التصويت سكّر'}[r.e]||'⚠️ ما انحسب — جرّب مرة ثانية'); } }
+  else if(d.a==='qget'){ if(r.ok){ TE.q=r; if(r.mine) TE.qMine=r.mine; } }
+  else if(d.a==='qans'){ if(r.ok){ TE.qMine={ans:TE.qMine?TE.qMine.ans:-1,c:!!r.c,first:!!r.first,pts:+r.pts||0}; if(r.first) toast('🥇 أول واحد جاوب صح! 10 نقاط'); } else { TE.qMine=null; toast({login:'🔑 سجّل دخولك علشان تجاوب',tix:'🎟️ الأسئلة لأصحاب الرصيد',closed:'⏳ وقت الجواب خلص',dup:'✋ جاوبت قبل'}[r.e]||'⚠️ ما وصل جوابك'); } }
+  else if(d.a==='qres'){ if(r.ok) TE.qr=r; }
+  tePanel(); thrDraw(true); }catch(er){ TE.err='msg '+er.message; } });
+//--- ⏱️ كل نص ثانية
+function teTick(){ try{ const now=Date.now(), inT=teIn(); teNx(inT,now);
+    if(!inT){ if(TE.cur) teEnd(); else if(TE.el&&!TE.el.hidden) tePanel(); teNotify(now); return; }
+    if(TE.force){ if(now-TE.t0>TE.force){ TE.force=0; teEnd(); } else { teRun(now); tePd(now); tePanel(); } return; }
+    if(!TRF.ok||!TRF.open){ if(TE.cur) teEnd(); tePanel(); return; }
+    const ev=teAt(now), key=ev?ev.k+'|'+ev.t0:null; if(key!==TE.cur){ if(TE.cur) teEnd(); if(ev) teStart(ev,now); }
+    if(TE.cur) teRun(now); tePd(now); tePanel();
+    if(now-TE.stAt>60000){ TE.stAt=now; brAsk('thrEv',{a:'st'}); } }catch(e){ TE.err='tick '+e.message; } }
+setInterval(teTick,500);
+//--- 🔘 أزرار تحت: ❓ كل الأدوات · 🏅 الأذكى
+{ const C=LB_CFG.thr, _go=C.go, ch=C.chips.slice(); const i=ch.findIndex(c=>c[0]==='ask'); ch.splice(i>=0?i+1:3,0,['all','❓','كل الأدوات'],['top','🏅','الأذكى']); C.chips=ch;
+  C.go=k=>{ if(k==='all'){ teAll(); return; } if(k==='top'){ teTop(); return; } return _go(k); }; }
+Object.assign(window.__hq||{},{te:()=>({cur:TE.cur,k:TE.k,skip:TE.skip,steps:TE.steps.length,done:Object.keys(TE.done).length,rows:TE.rows,vOpen:TE.vOpen,vMine:TE.vMine,verdict:TE.verdict,db:TE.db,dbL:TE.dbL,q:TE.q?{id:TE.q.id,k:TE.q.k}:null,qMine:TE.qMine,qr:TE.qr?{r:TE.qr.r,n:TE.qr.n}:null,pd:TE.pd,pdN:TE.pdN,board:TE.board,nt:TE.nt,panel:TE.el?!TE.el.hidden:false,nx:TE.nx?TE.nx.textContent:'',err:TE.err}),teAt:t=>teAt(t),teAll:()=>teAll(),teTop:()=>teTop(),teStart:(k,off)=>{ const t0=Date.now()-(off||0); TE.cur=null; teStart({k,t0},Date.now()); TE.force={r:90000,d:45000,q:105000}[k]||60000; },teMsg:(a,d)=>window.postMessage({t:'thrEvR',a,d},location.origin)});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
