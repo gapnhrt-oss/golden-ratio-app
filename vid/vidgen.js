@@ -68,22 +68,24 @@
   function build(segs, kind, data) { segs.forEach(s => { if (s.vc && !s.lip) s.lip = lipT(s.vc); if (s.vc && s.say && !s.vis && window.GRLIP && (kind === "lipt" || VIS_ON)) try { s.vis = GRLIP.track(s.vc.getChannelData(0), s.vc.sampleRate, s.say); } catch (_) {} if (s.say && !s.wt) s.wt = wordT(s.say, s.lip, s.vc ? s.vc.duration : Math.max(1, (s.d || 3) - .4)); }); const IN = INTRO_K.test(kind) && !(data && data.nointro) ? INTRO_D : 0; let t = .6 + IN; const L = segs.map(s => { const d = s.d || Math.max(2.6, Math.min(7, 1.3 + String(s.say || "").length * .058)); const o = Object.assign({}, s, { t0: t, t1: t + d, d0: () => d }); t += d + .25; return o; }); S = { kind, data, segs: L, dur: t + .9, intro: IN ? { end: .6 + IN } : null }; return S; }
   //--- 🖼️🎬 v15.74 (جاسم «6 طبق · 8 طبق»): غلاف بأول كل فيديو (العنوان الكبير + الثنين يطالعون الكاميرا + الشعار) ← لمعة الشعار والكاميرا ترجع لورا ← يلتفتون لبعض ويبدي الكلام · d.nointro = بدون
   const INTRO_K = /^(ana|promo|ep|epa|ba)$/, INTRO_D = 1.7;
-  function week(d) {
+  async function week(d) {   //--- 🎙️ v17.61 (جاسم 20 ديسمبر 20:21 «خل في صوت علشان الناس تحب تسمع وخل الصوت واضح وطبيعي»): d.au = {k: mp3} ← أصوات مردوف وسبيچه لكل لقطة (k)
     const up = (d.chg || 0) >= 0, pct = d.pct != null ? P(Math.abs(d.pct).toFixed(1)) : "", best = (d.ses || []).slice().sort((a, b) => (b.net || 0) - (a.net || 0))[0];
     const segs = [
-      { who: "s", say: "📩 وصل تقرير الأسبوع… خلونا نفتحه!", p: "cover", fx: "ok", d: 3.4 },
-      { who: "m", say: "هلا والله! 👋 معاكم مردوف وسبيچه… وهذا تقرير الأسبوع من GOLDEN RATIO", p: "intro", fx: "ok", rx: "m_explain" },
-      { who: "s", say: "خلونا نشوف شنو صار بالذهب هالأسبوع 👀", p: "intro" },
-      { who: "m", say: "الذهب سكّر الأسبوع " + (up ? "صاعد ⬆️" : "نازل ⬇️") + " بحوالي " + Math.abs(Math.round(d.chg || 0)) + " دولار" + (pct ? "، يعني " + pct : ""), p: "candle", fx: "whoosh", rx: up ? "m_laugh" : "m_shock" },
+      { k: "cover", who: "s", say: "📩 وصل تقرير الأسبوع… خلونا نفتحه!", p: "cover", fx: "ok", d: 3.4 },
+      { k: "hi", who: "m", say: "هلا والله! 👋 معاكم مردوف وسبيچه… وهذا تقرير الأسبوع من GOLDEN RATIO", p: "intro", fx: "ok", rx: "m_explain" },
+      { k: "look", who: "s", say: "خلونا نشوف شنو صار بالذهب هالأسبوع 👀", p: "intro" },
+      { k: "candle", who: "m", say: "الذهب سكّر الأسبوع " + (up ? "صاعد ⬆️" : "نازل ⬇️") + " بحوالي " + Math.abs(Math.round(d.chg || 0)) + " دولار" + (pct ? "، يعني " + pct : ""), p: "candle", fx: "whoosh", rx: up ? "m_laugh" : "m_shock" },
       { who: "m", say: "وصفقاتنا هالأسبوع: " + nSf(d.n || 0) + (d.W ? "، منها " + d.W + " رابحة" : "") + (d.net > 0 ? " — والربح " + Math.round(d.net) + " دولار لكل 0.01 لوت… الحمدلله 🤲" : d.net < 0 ? " — وخسارة " + Math.abs(Math.round(d.net)) + " دولار لكل 0.01 لوت… والوقف حمانا 🛡️" : ""), p: "res", fx: d.net > 0 ? "cash" : "whoosh", rx: d.net > 0 ? "m_laugh" : "m_shy" },
       { who: "s", say: "والنتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة ☝️", p: "res", rx: "s_smirk" }];
     if (d.nores) segs.splice(segs.findIndex(x => x.p === "res"), 2);   //--- 🚫 v16.04 (جاسم 12 ديسمبر «النتايج بس بالموقع»): بدون لقطة صفقاتنا/الربح ولا أفضل جلسة
     if (best && (d.ses || []).length > 1 && !d.nores) segs.push({ who: "s", say: "👑 أفضل جلسة لصفقاتنا كانت " + best.nm + (best.net > 0 ? " بربح " + Math.round(best.net) + " دولار لكل 0.01 لوت" : ""), p: "ses", pose: "point", fx: "whoosh" });
-    if ((d.news || []).length) segs.push({ who: "m", say: "والأسبوع القادم انتبهوا لهالأخبار القوية ⚠️ الحركة وقتها تكون سريعة", p: "news", fx: "news", rx: "m_think" });
+    if ((d.news || []).length) segs.push({ k: "news", who: "m", say: "والأسبوع القادم انتبهوا لهالأخبار القوية ⚠️ الحركة وقتها تكون سريعة", p: "news", fx: "news", rx: "m_think" });
     if (d.vote && d.vote.n) segs.push({ who: "s", say: "🗳️ وبتصويت الأسبوع " + P(d.vote.pu) + " قالوا صاعد" + (d.vote.res ? (d.vote.res === "up" ? " — وفعلاً سكّر صاعد ✅" : " — بس سكّر نازل 😅") : ""), p: "vote", fx: "whoosh", rx: d.vote.res === "up" ? "s_cheer" : "s_doubt" });
     if (d.champ && d.champ.n) segs.push({ who: "m", say: "🏆 وبطل الأسبوع باللايف: " + d.champ.n + " بـ" + d.champ.p + " نقطة… مبروك يا بطل 👑 ولك أسبوع اشتراك مجاني 🎁 كلمنا بالخاص", p: "champ", fx: "cash", rx: "s_cheer" });
-    segs.push({ who: "s", say: "💎 التوصيات الكاملة توصل المشتركين لايف… الرابط بالبايو", p: "out", pose: "clap", fx: "clap" });
-    segs.push({ who: "m", say: "تابعونا… ونشوفكم الأسبوع القادم إن شاء الله 👋", p: "out" });
+    segs.push({ k: "cta", who: "s", say: "💎 التوصيات الكاملة توصل المشتركين لايف… الرابط بالبايو", p: "out", pose: "clap", fx: "clap" });
+    segs.push({ k: "bye", who: "m", say: "تابعونا… ونشوفكم الأسبوع القادم إن شاء الله 👋", p: "out" });
+    if (d.au) { const dec = async u => { try { const r = await fetch(BASE + u); if (!r.ok) return null; const ab = await r.arrayBuffer(); return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(ab); } catch (_) { return null; } };
+      await Promise.all(segs.map(async o => { const u = o.k && d.au[o.k]; if (!u) return; const v = await dec(u); if (v && v.duration) { o.vc = v; o.d = Math.max(o.d || 0, v.duration + .45); } })); }
     return build(segs, "week", Object.assign({ up }, d));
   }
   //--- 📸 v13.80 صورة الختام: حصاد اليوم (بدون أسعار دخول/وقف/أهداف) + مردوف وسبيچه — تنرسم صورة وحدة
