@@ -7786,13 +7786,15 @@ function crsPlay(k,l){ const c=CRS.d&&CRS.d[k]; if(!c||!c.lessons[l]) return; tr
   P.querySelector('.tp .ic').textContent=e[1]; P.querySelector('.tp b').textContent=e[2]+' — '+e[6]; P.querySelector('.tp small').textContent='الدرس '+(l+1)+' من '+c.lessons.length+': '+c.lessons[l].t;
   P.querySelector('.dots').innerHTML=c.lessons[l].lines.map(()=>'<i></i>').join(''); P.querySelector('.ct [data-a="t"]').textContent='⏸️'; crsLine(); }
 function crsGo(i){ const L=CRS.d[CRS.k].lessons[CRS.l].lines; if(i<0) i=0; if(i>=L.length){ crsEnd(); return; } CRS.i=i; CRS.play=true; crsEl().querySelector('.ct [data-a="t"]').textContent='⏸️'; crsLine(); }
+//--- 🔊 عنصر صوت واحد نعيد استخدامه (الآيفون يمنع تشغيل صوت جديد بدون لمسة — فالمقطع اللي بعده ما يشتغل لحاله)
+function crsAu(src){ let a=CRS.el; if(!a){ a=CRS.el=new Audio(); a.preload='auto'; a.setAttribute('playsinline',''); } a.onplay=a.onpause=a.onended=a.onerror=null; try{ a.pause(); }catch(_){} a.src=src; a.volume=1; return a; }
 function crsLine(){ const P=crsEl(), L=CRS.d[CRS.k].lessons[CRS.l].lines, x=L[CRS.i]; if(!x){ crsEnd(); return; } clearTimeout(CRS.tm);
   P.querySelectorAll('.dots i').forEach((d,j)=>d.className=j<CRS.i?'dn':j===CRS.i?'on':'');
   const s=x.s||{}; P.querySelector('.cd h3').textContent=s.h||''; const ul=P.querySelector('.cd ul'); ul.innerHTML=(s.b||[]).map(t=>'<li>'+mEsc(t)+'</li>').join('');
   const cv=P.querySelector('.cd canvas'); cv.classList.toggle('on',!!s.d); if(s.d) crsDraw(cv,s.d);
   P.querySelector('.sb').textContent=x.t; const lis=[...ul.children]; lis.forEach((li,j)=>setTimeout(()=>li.classList.add('in'),350+j*900));
   try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} const tp=P.querySelector('.tp');
-  const a=new Audio(CRS.AU+'crs_'+CRS.k+'_L'+(CRS.l+1)+'_'+(CRS.i+1)+'.mp3'); CRS.au=a; a.volume=1;
+  const a=crsAu(CRS.AU+'crs_'+CRS.k+'_L'+(CRS.l+1)+'_'+(CRS.i+1)+'.mp3'); CRS.au=a;
   a.onplay=()=>tp.classList.add('talk'); a.onpause=()=>tp.classList.remove('talk');
   a.onended=()=>{ tp.classList.remove('talk'); CRS.au=null; if(CRS.on&&CRS.play) CRS.tm=setTimeout(()=>crsGo(CRS.i+1),700); };
   a.onerror=()=>{ tp.classList.remove('talk'); CRS.au=null; if(CRS.on&&CRS.play) CRS.tm=setTimeout(()=>crsGo(CRS.i+1),Math.max(4000,x.t.length*90)); };
@@ -7833,7 +7835,7 @@ function crsCert(k){ try{ const L=acCerts(), i=L.findIndex(x=>x.k==='crs_'+k); i
 const crsNorm=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064Aa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim();
 function crsMatch(k,t){ const c=CRS.d&&CRS.d[k]; if(!c) return -1; const w=new Set(crsNorm(t).split(' ').filter(x=>x.length>2)); let best=-1, bs=0;
   c.faq.forEach((f,j)=>{ const fw=crsNorm(f.q).split(' ').filter(x=>x.length>2); if(!fw.length) return; const hit=fw.filter(x=>w.has(x)).length, s=hit/Math.max(fw.length,w.size||1); if(s>bs){ bs=s; best=j; } }); return bs>=0.45?best:-1; }
-function crsFaqPlay(k,j){ const c=CRS.d[k], e=crsX(k), f=c.faq[j]; try{ closeSheets(); }catch(_){} try{ if(CRS.au) CRS.au.pause(); }catch(_){} const a=new Audio(CRS.AU+'crs_'+k+'_F'+(j+1)+'.mp3'); CRS.au=a; a.play().catch(()=>{});
+function crsFaqPlay(k,j){ const c=CRS.d[k], e=crsX(k), f=c.faq[j]; try{ closeSheets(); }catch(_){} const a=crsAu(CRS.AU+'crs_'+k+'_F'+(j+1)+'.mp3'); CRS.au=a; a.play().catch(()=>{});
   const {S,G}=t1oSheet('💬 '+f.q,e[2]+' يرد عليك 🎧'); const h=document.createElement('div'); h.className='crs-lv'; h.style.cssText='font-size:15.5px;color:#fff;line-height:1.8;font-weight:600'; h.textContent=f.a; G.append(h);
   t1oBtn(G,'🔁','اسمعها مرة ثانية','',()=>crsFaqPlay(k,j)); t1oBtn(G,'💬','سؤال ثاني','',()=>crsFaq(k),'g'); t1oBtn(G,'⚠️','تعليم عام — مو توصية','التداول فيه مخاطرة',null); S.onclick=null; S.classList.add('on'); }
 async function crsFaq(k){ await crsLoad(); const c=CRS.d[k], e=crsX(k); if(!c){ try{ mkAsk(k); }catch(_){} return; } try{ closeSheets(); }catch(_){}
