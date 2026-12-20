@@ -469,7 +469,9 @@ const DIR=new THREE.Vector3(); const target=new THREE.Vector3(0,20,0);
 const T2Z=52; let cur=1, railCur=0; let zoom=1,zoomT=1,camT=null, az=Math.PI/4, el=0.4, azV=0, spin=true, idle=0, ext=1, quad='', ZEXT=0.85, inMode=null, lastMv=0;
 let ZMIN=0.45; const SKY={on:false,z:0.45,y:30,e:0,t:0.5};   /* 🛰️ v16.48 من فوق */
 function fit(){ const w=innerWidth,h=innerHeight,a=w/h; ren.setSize(w,h,false); const vh=Math.max(72,46/a), vw=vh*a; cam.left=-vw/2; cam.right=vw/2; cam.top=vh/2; cam.bottom=-vh/2; cam.updateProjectionMatrix(); ZEXT=Math.max(0.38,Math.min(0.66,vh/172)); }
-addEventListener('resize',fit);
+let fitT=0, fitL=innerWidth>innerHeight; addEventListener('resize',()=>{ if(!TXLM){ fit(); return; } const L=innerWidth>innerHeight;
+  if(L!==fitL){ fitL=L; try{ const o=JSON.parse(localStorage.getItem(BC.k)||'null'), s0=(o&&o.s)||'city'; if(!/^rot/.test(s0)){ BC.set('rot:'+s0); setTimeout(()=>{ try{ const n=JSON.parse(localStorage.getItem(BC.k)||'null'); if(n&&/^rot/.test(n.s)) BC.set(s0); }catch(_){} },5000); } }catch(_){} }   // 🧩 v17.69: لو طاحت خلال 5 ث من لف الشاشة يوصلنا «rot»
+  clearTimeout(fitT); fitT=setTimeout(()=>{ try{ if(typeof OVL!=='undefined'&&OVL.on) return; }catch(_){} fit(); },250); });   /* 📱 v17.69: بالجوال لمن تلف الشاشة نغيّر حجم الرسم مرة وحدة بعد ما تستقر (قبل كان يعيد الحجز مع كل حركة = الذاكرة تقفز) */
 /* 🧊 v16.57 (جاسم 20:33 «خل الشكل يصير شوي 3D» ← «المدينة كلها»): إضاءة فيها عمق — ضوء الشمس أقوى ومايل (ظلال أطول) والإضاءة العامة أخف · ضوء خلفي بارد يفصل حواف الأبراج · الظلال تغطي الجزيرة كلها (الأبراج الأربعة) · ظل تحت كل برج */
 const hemi=new THREE.HemisphereLight(0xc8d4ff,0x4a2c18,0.36); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,1.3); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:1,far:340}); sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.03; sun.shadow.radius=3; scene.add(sun); scene.add(sun.target); sun.target.position.set(0,0,4); sun.position.set(-86,80,56);
@@ -478,7 +480,13 @@ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughnes
 const B=(w,h,d,m,x,y,z,p=scene,sh=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;p.add(o);return o;};
 const C=(rt,rb,h,m,x,y,z,s=14,p=scene)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;};
 function hinge(m,h){ const p=new THREE.Group(); p.position.set(m.position.x,m.position.y+h/2,m.position.z); m.parent.add(p); p.add(m); m.position.set(0,-h/2,0); return p; }
-function tex(w,h,d){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');d(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+/* 📱 v17.69 (جاسم 21 ديسمبر «لمن حطيت التليفون بالعرض طلع هذا» — المدينة تطيح من ذاكرة الآيفون): بالجوال اللوحات اللي أكبر من 640 تنرسم بحجمها الكامل على ورقة مؤقتة وتنصغّر (ذاكرة أقل 60–90% لكل لوحة كبيرة) · keep = نخليها بحجمها */
+const TXLM=(()=>{ try{ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900); }catch(_){ return false; } })(), TXCAP=640;
+function tex(w,h,d,keep){ const s=(TXLM&&!keep)?Math.min(1,TXCAP/Math.max(w,h)):1; const c=document.createElement('canvas');
+  if(s<1){ const tmp=document.createElement('canvas'); tmp.width=w; tmp.height=h; d(tmp.getContext('2d'),w,h); c.width=Math.max(1,Math.round(w*s)); c.height=Math.max(1,Math.round(h*s)); c._lw=w; c._lh=h; const q=c.getContext('2d'); q.imageSmoothingEnabled=true; q.imageSmoothingQuality='high'; q.drawImage(tmp,0,0,c.width,c.height); tmp.width=tmp.height=0; }
+  else { c.width=w; c.height=h; d(c.getContext('2d'),w,h); }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
+function txRedraw(t,draw){ const c=t&&t.image; if(!c) return; if(c._lw){ const tmp=document.createElement('canvas'); tmp.width=c._lw; tmp.height=c._lh; draw(tmp.getContext('2d'),c._lw,c._lh); const q=c.getContext('2d'); q.clearRect(0,0,c.width,c.height); q.drawImage(tmp,0,0,c.width,c.height); tmp.width=tmp.height=0; } else draw(c.getContext('2d'),c.width,c.height); t.needsUpdate=true; }   // 📱 v17.69: إعادة الرسم بالحجم الكامل ثم تصغير
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function fitFont(g,t,max,fs,wt){g.font=wt+' '+fs+'px Tj';while(g.measureText(t).width>max&&fs>16){fs-=2;g.font=wt+' '+fs+'px Tj';}return fs;}
 const wood=tex(256,256,(g,w,h)=>{g.fillStyle='#8a5a32';g.fillRect(0,0,w,h);for(let i=0;i<16;i++){g.fillStyle=i%2?'#7d5130':'#93623a';g.fillRect(0,i*16,w,15);g.fillStyle='rgba(0,0,0,.18)';g.fillRect((i*53)%200,i*16,2,16);}}); wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
@@ -2569,7 +2577,7 @@ function wkbPaint(){ const d=kwDay(), ac=acadOn(); if(d===WKB.day&&ac===WKB.ac&&
     q.fillStyle='#F2B705'; q.fillRect(60,y,w-120,4); y+=44; q.fillStyle='#FFE08A'; q.font='800 46px Tj'; q.fillText('✨ شنو عندنا',w/2,y); y+=58;
     WKH.forEach(([ic,t,sub])=>{ q.textAlign='right'; q.fillStyle='#fff'; fitFont(q,ic+' '+t,R0-L0-30,36,800); q.fillText(ic+' '+t,R0-14,y); y+=40; q.fillStyle='#bfc6ee'; fitFont(q,sub,R0-L0-60,26,600); q.fillText(sub,R0-58,y); y+=56; });
     q.textAlign='center'; rr(q,w/2-230,h-96,460,64,32); q.fillStyle='#F2B705'; q.fill(); q.fillStyle='#1a1300'; fitFont(q,'👆 اضغط اللوحة — التفاصيل',420,32,800); q.fillText('👆 اضغط اللوحة — التفاصيل',w/2,h-63); };
-  if(!WKB.t){ WKB.t=tex(900,1500,draw); return; } const c=WKB.t.image, q=c.getContext('2d'); draw(q,c.width,c.height); WKB.t.needsUpdate=true; }
+  if(!WKB.t){ WKB.t=tex(900,1500,draw); return; } txRedraw(WKB.t,draw); }
 function wkbOpen(){ closeCard(); closeSheets(); const d=kwDay(), ac=acadOn(), go=h=>{ if(window.parent!==window){ try{ window.parent.location.hash=h; return; }catch(_){} } toast('⚡ تنفتح من الموقع'); };
   $('wkbS').textContent=ac?'بتوقيت الكويت · اليوم '+WKN[d]:'بتوقيت الكويت · 🎓 الأكاديمية و«شنو صار؟» يبدون السبت 20 ديسمبر';
   $('wkbL').innerHTML=WKO.map(k=>'<div class="wkd'+(k===d?' on':'')+'"><b>'+WKN[k]+'</b><span>'+wkbItems(k).map(x=>mEsc(x[0]+' '+x[1])).join('<br>')+'</span></div>').join('')
@@ -2622,7 +2630,7 @@ function scdPaint(){ const now=Date.now(), {T,F}=scdItems(now), sig=JSON.stringi
     y+=14; q.fillStyle='#F2B705'; q.fillRect(60,y,w-120,4); y+=40; q.textAlign='center'; q.fillStyle='#FFE08A'; q.font='800 38px Tj'; q.fillText('وطول اليوم',w/2,y); y+=48;
     F.forEach(x=>{ if(y>h-110) return; q.textAlign='right'; q.fillStyle='#fff'; fitFont(q,x.ic+' '+x.t,R0-L0-24,27,700); q.fillText(x.ic+' '+x.t,R0-14,y); y+=48; });
     q.textAlign='center'; rr(q,w/2-230,h-92,460,60,30); q.fillStyle='#F2B705'; q.fill(); q.fillStyle='#1a1300'; fitFont(q,'👆 اضغط اللوحة — التفاصيل',420,30,800); q.fillText('👆 اضغط اللوحة — التفاصيل',w/2,h-61); };
-  if(!SCD.t){ SCD.t=tex(900,1400,draw); return; } const c=SCD.t.image; draw(c.getContext('2d'),c.width,c.height); SCD.t.needsUpdate=true; }
+  if(!SCD.t){ SCD.t=tex(900,1400,draw); return; } txRedraw(SCD.t,draw); }
 function scdOpen(){ closeCard(); closeSheets(); const now=Date.now(), {T,F}=scdItems(now); $('scdS').textContent=WKN[kwDay()]+' · بتوقيت الكويت · كل شي يطلع على الشاشات الثلاث';
   $('scdL').innerHTML=(T.length?T.map(x=>'<div class="wkd'+(x.st==='n'?' on':'')+'"><b>'+mEsc(x.ic+(x.clip?'':' '+kwT(x.a)))+'</b><span>'+mEsc(x.t)+'<br><small style="color:'+(x.st==='d'?'#9EA3D6':x.st==='n'?'#ff8a9a':'#7fe0a8')+'">'+mEsc(scdWhen(x,now))+'</small></span></div>').join(''):'<div class="note">ما في مواعيد ثابتة اليوم</div>')
     +'<div class="wkh">وطول اليوم</div>'+F.map(x=>'<div class="wkd"><b>'+x.ic+'</b><span>'+mEsc(x.t)+'</span></div>').join('')
@@ -7321,7 +7329,7 @@ const CM_T=[[512,256,7,3.6,38,'s'],[512,256,-9,2.6,37.1,'p'],[512,256,10,3.2,29.
 function cmDrop(o){ if(!o||CMP.done.has(o.uuid)) return; CMP.done.add(o.uuid); if(o.parent) o.parent.remove(o); CMP.n++; }
 function cmClean(){ const v=new THREE.Vector3(), L=[]; try{
     scene.traverse(o=>{ if(!(o.isMesh||o.isSprite)) return; const m=o.material; if(!m||Array.isArray(m)||!m.map||!m.map.image||!(m.map.image instanceof HTMLCanvasElement)) return; L.push(o); });
-    L.forEach(o=>{ if(CMP.done.has(o.uuid)) return; const im=o.material.map.image, cw=im.width, ch=im.height; o.getWorldPosition(v);
+    L.forEach(o=>{ if(CMP.done.has(o.uuid)) return; const im=o.material.map.image, cw=im._lw||im.width, ch=im._lh||im.height; o.getWorldPosition(v);
       // لوحات البوابات (البرج الرئيسي) + «امشِ على الذهب» — نخلي «💁 الاستقبال» ولوحة المصاعد اللي داخل
       if(cw===1024&&ch===150&&o.isMesh&&Math.hypot(v.x,v.z)>=15.3){ cmDrop(o); return; }
       // أسامي الأبواب الدوّارة + «↻ دخول وخروج» على الأرض + أسامي الأبراج فوق + «🚪 دليل البرج / ادخل»
@@ -7879,7 +7887,7 @@ function crsCorner(){ const G=LOB.g; if(!G) return; const M=(c,o)=>new THREE.Mes
   const gold=M(0xd4a640,{metalness:0.9,roughness:0.25}), navy=M(0x161a40,{roughness:0.45,metalness:0.25}), put=(geo,mat,px,py,pz,ry)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(px,py,pz); if(ry) m.rotation.y=ry; G.add(m); return m; };
   // 📚 شاشة الدورات (واقفة على رجلين ذهب — وجهها للمدخل)
   { const x=CBRD.x, z=CBRD.z; put(new THREE.BoxGeometry(3.84,3.04,0.18),gold,x,2.3,z); put(new THREE.BoxGeometry(3.66,2.86,0.04),M(0x05061a),x,2.3,z+0.1);
-    CRS.bt=LM?tex(1024,800,(g,w,h)=>crsBoardDraw(g,w,h)):tex(1280,1000,(g,w,h)=>crsBoardDraw(g,w,h)); if(LM){ CRS.bt.generateMipmaps=false; CRS.bt.minFilter=THREE.LinearFilter; }
+    CRS.bt=LM?tex(1024,800,(g,w,h)=>crsBoardDraw(g,w,h),1):tex(1280,1000,(g,w,h)=>crsBoardDraw(g,w,h)); if(LM){ CRS.bt.generateMipmaps=false; CRS.bt.minFilter=THREE.LinearFilter; }
     put(new THREE.PlaneGeometry(3.6,2.81),new THREE.MeshBasicMaterial({map:CRS.bt}),x,2.3,z+0.125);
     [-1.4,1.4].forEach(dx=>put(new THREE.CylinderGeometry(0.06,0.06,0.8,12),gold,x+dx,0.4,z)); put(new THREE.BoxGeometry(3.3,0.08,0.7),gold,x,0.04,z);
     put(new THREE.PlaneGeometry(3.4,0.62),new THREE.MeshBasicMaterial({map:lbSign('📚 الدورات — من المبتدئ للمتقدم','',''),transparent:true}),x,4.2,z+0.05); }
