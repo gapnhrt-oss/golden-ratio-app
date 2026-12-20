@@ -6002,14 +6002,17 @@ function mkDraw(i){ const S=AMK.scr[i]; if(!S) return; try{ const e=XPS[i], k=e[
   const lvl=(p,col,dash,xa)=>{ g.strokeStyle=col; g.lineWidth=2; g.setLineDash(dash||[8,6]); g.beginPath(); g.moveTo(xa==null?x0:xa,ys(p)); g.lineTo(x1,ys(p)); g.stroke(); g.setLineDash([]); };
   const box=(xa,xb,pa,pb,col)=>{ g.fillStyle=col; const ya=ys(Math.max(pa,pb)), yb=ys(Math.min(pa,pb)); g.fillRect(xa,ya,xb-xa,Math.max(2,yb-ya)); };
   // خلفية الجلسات قبل الشموع
+  if(!AMK.bare){   // 📈 v17.67 bare = الشارت بدون الأداة (للشرح خطوة خطوة)
   if(k==='tm'){ const ms=V[0].t>1e12?1:1000; let cur=null, sx=0; const SES=hh=>hh<7?['آسيا','rgba(120,160,255,.10)']:hh<12?['لندن','rgba(242,183,5,.11)']:hh<21?['نيويورك','rgba(61,214,140,.10)']:null;
     const flush=(j)=>{ if(cur){ g.fillStyle=cur[1]; g.fillRect(sx,y0,xs(j)-cw/2-sx,y1-y0); if(xs(j)-cw/2-sx>70) T(cur[0],(sx+xs(j)-cw/2)/2,y0+20,'#fff','center',18); } };
     V.forEach((c,j)=>{ const s0=SES(new Date(c.t*ms).getUTCHours()); if((s0&&s0[0])!==(cur&&cur[0])){ flush(j); cur=s0; sx=xs(j)-cw/2; } }); flush(n); }
   if(k==='dx'){ const r=V.map((c,j)=>[c.h-c.l,j]).sort((a,b)=>b[0]-a[0]).slice(0,2); r.forEach(([_,j])=>{ g.fillStyle='rgba(129,199,132,.16)'; g.fillRect(xs(j)-cw*1.2,y0,cw*2.4,y1-y0); T('⚡ حركة قوية',xs(j),y0+20,'#c8f7c5','center',17); }); }
   if(ich){ for(let s2=0;s2<slots-1;s2++){ const a1=ich.SA[off+s2], b1=ich.SB[off+s2], a2=ich.SA[off+s2+1], b2=ich.SB[off+s2+1]; if(a1==null||b1==null||a2==null||b2==null) continue; g.fillStyle=(a1+a2)>(b1+b2)?'rgba(61,214,140,.22)':'rgba(255,107,107,.22)'; g.beginPath(); g.moveTo(xs(s2),ys(a1)); g.lineTo(xs(s2+1),ys(a2)); g.lineTo(xs(s2+1),ys(b2)); g.lineTo(xs(s2),ys(b1)); g.closePath(); g.fill(); } }
+  }
   // الشموع
   V.forEach((c,j)=>{ const up=c.c>=c.o, X=xs(j); g.strokeStyle=g.fillStyle=up?'#3DD68C':'#FF6B6B'; g.lineWidth=1.4; g.beginPath(); g.moveTo(X,ys(c.h)); g.lineTo(X,ys(c.l)); g.stroke(); const bw=Math.max(2,cw*0.62), ya=ys(Math.max(c.o,c.c)); g.fillRect(X-bw/2,ya,bw,Math.max(1.5,ys(Math.min(c.o,c.c))-ya)); });
   // أداة الخبير فوق الشارت
+  if(!AMK.bare){
   if(k==='risk'){ const s=at*1.6, xa=xs(n-14); box(xa,x1,P,P-s,'rgba(255,90,90,.24)'); box(xa,x1,P,P+2*s,'rgba(61,214,140,.20)'); lvl(P,'#fff',[6,5],xa); T('🎯 الهدف · 2R',(xa+x1)/2,ys(P+1.6*s),'#9ff5c8'); T('🛑 الوقف · 1R',(xa+x1)/2,ys(P-0.55*s),'#ffb3b3'); T('العائد ضعف المخاطرة ✓',x0+150,y0+22,'#FFE08A','center',18); }
   if(k==='sr'){ let H2=-1e9, L2=1e9; V.forEach(c=>{ H2=Math.max(H2,c.h); L2=Math.min(L2,c.l); }); const rg=H2-L2; box(x0,x1,H2,H2-rg*0.1,'rgba(255,107,107,.18)'); box(x0,x1,L2,L2+rg*0.1,'rgba(61,214,140,.18)'); T('🧱 مقاومة',x0+80,ys(H2-rg*0.05),'#ffb3b3'); T('🧱 دعم',x0+60,ys(L2+rg*0.05),'#9ff5c8'); }
   if(k==='k'){ const M=[]; for(let j=1;j<n;j++){ const a=V[j-1], b=V[j], bd=Math.abs(b.c-b.o), rg=b.h-b.l||1e-9; if(b.c>b.o&&a.c<a.o&&b.c>=a.o&&b.o<=a.c) M.push([j,'ابتلاعية 🟩']); else if(b.c<b.o&&a.c>a.o&&b.o>=a.c&&b.c<=a.o) M.push([j,'ابتلاعية 🟥']); else if(Math.min(b.o,b.c)-b.l>bd*2.2&&b.h-Math.max(b.o,b.c)<bd*0.6&&bd>rg*0.12) M.push([j,'مطرقة 🔨']); else if(bd<rg*0.08) M.push([j,'دوجي ➕']); }
@@ -6029,7 +6032,8 @@ function mkDraw(i){ const S=AMK.scr[i]; if(!S) return; try{ const e=XPS[i], k=e[
     if(!done) T('الموجات — نتابع الشكل',x0+130,y0+22,'#c5cae9','center',18); }
   if(ich){ const tk=ich.tk.slice(off), kj=ich.kj.slice(off); curve(kj,'rgba(255,255,255,.85)',2.5); curve(tk,acc,2.5); T('السحابة ☁️',xs(n+12),ys(((ich.SA[off+n+12]||P)+(ich.SB[off+n+12]||P))/2),'#fff','center',18); T('التنكن',x0+60,y0+22,acc,'center',17); T('الكيجن',x0+160,y0+22,'#fff','center',17); g.strokeStyle='rgba(255,255,255,.2)'; g.setLineDash([4,6]); g.beginPath(); g.moveTo(xs(n-1)+cw/2,y0); g.lineTo(xs(n-1)+cw/2,y1); g.stroke(); g.setLineDash([]); }
   if(k==='dx') T('الأخبار القوية تحرّك الذهب بعنف',x0+190,y1-18,'#c8f7c5','center',17);
-  g.textAlign='center'; g.fillStyle='rgba(255,255,255,.55)'; g.font='600 18px Tj,system-ui'; g.fillText('🎓 '+e[2]+' يشرح · تعليم عام — مو توصية',w/2,h-18);
+  }
+  g.textAlign='center'; g.fillStyle=S.b?'#FFE08A':'rgba(255,255,255,.55)'; g.font=(S.b?'800 20px':'600 18px')+' Tj,system-ui'; g.fillText(S.b?'👆 اضغط الشاشة — '+e[2]+' يشرح لك · تعليم عام':'🎓 '+e[2]+' يشرح · تعليم عام — مو توصية',w/2,h-18);
   S.t.needsUpdate=true; }catch(er){ AMK.err='draw '+er.message; } }
 //--- 🧱 الأرضية والسقف
 function mkFloorT(){ return tex(1024,800,(g,w,h)=>{ g.fillStyle='#10132e'; g.fillRect(0,0,w,h); for(let y=0;y<10;y++) for(let x=0;x<13;x++){ const v=(x*7+y*13)%5; g.fillStyle=['#141838','#121534','#161a3d','#13163a','#11143a'][v]; g.fillRect(x*w/13+1,y*h/10+1,w/13-2,h/10-2); }
@@ -6039,10 +6043,10 @@ function mkIconT(ic,col){ return tex(256,256,(g,w,h)=>{ g.fillStyle='#0b0c22'; g
 //--- 🏪 ركن الخبير
 function mkBooth(B,i){ const {add,S,gold,G}=B, e=XPS[i], o=MKS[i], acc=new THREE.Color(e[9]); const P=new THREE.Group(); P.position.set(o.x,0,o.z); P.rotation.y=o.ry; G.add(P);
   const dark=S(0x0b0c22,{roughness:0.35,metalness:0.4}), panel=S(0x121640,{roughness:0.7}), glass=new THREE.MeshStandardMaterial({color:0xcfe4ff,transparent:true,opacity:0.16,roughness:0.05,metalness:0.6,depthWrite:false,side:THREE.DoubleSide}), accM=new THREE.MeshBasicMaterial({color:acc});
-  const c=document.createElement('canvas'); c.width=768; c.height=432; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(window.__hqLM){ t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; } AMK.scr[i]={c,t};   //--- 📱 v17.65 الجوال: بدون mipmaps (ذاكرة أقل)
+  const c=document.createElement('canvas'); c.width=768; c.height=432; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(window.__hqLM){ t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; } AMK.scr[i]={c,t,b:1};   //--- 📱 v17.65 الجوال: بدون mipmaps (ذاكرة أقل)
   if(o.c){ // ☁️ ركن سحاب بالنص: منصة دايرية + شاشة + سحابة طايرة
     const dz=-0.3; add(new THREE.CylinderGeometry(3.4,3.6,0.26,48),S(0xffffff,{map:lbMarble('#ece6f7','rgba(120,100,170,A)',5,0),roughness:0.2}),0,0.13,dz,false,P); add(new THREE.TorusGeometry(3.5,0.05,8,64),gold,0,0.26,dz,false,P).rotation.x=Math.PI/2;
-    add(new THREE.BoxGeometry(5.4,3.2,0.24),dark,0,2.6,-2.75,false,P); add(new THREE.PlaneGeometry(5.0,2.81),new THREE.MeshBasicMaterial({map:t}),0,2.7,-2.62,false,P); [[-2.8],[2.8]].forEach(([x])=>add(new THREE.BoxGeometry(0.12,3.4,0.3),gold,x,2.6,-2.75,false,P)); add(new THREE.BoxGeometry(5.7,0.12,0.3),gold,0,4.25,-2.75,false,P);
+    add(new THREE.BoxGeometry(5.4,3.2,0.24),dark,0,2.6,-2.75,false,P); AMK.scrM[i]=add(new THREE.PlaneGeometry(5.0,2.81),new THREE.MeshBasicMaterial({map:t}),0,2.7,-2.62,false,P); [[-2.8],[2.8]].forEach(([x])=>add(new THREE.BoxGeometry(0.12,3.4,0.3),gold,x,2.6,-2.75,false,P)); add(new THREE.BoxGeometry(5.7,0.12,0.3),gold,0,4.25,-2.75,false,P);
     add(new THREE.PlaneGeometry(5.2,1.04),new THREE.MeshBasicMaterial({map:lbSign('☁️ سحاب · سيد السحابة','الإيشيموكو — جديد بالأكاديمية ✨','#B39DDB'),transparent:true}),0,4.95,-2.6,false,P);
     add(new THREE.BoxGeometry(3.6,1.0,0.8),S(0x1d1640,{roughness:0.4,metalness:0.3}),0,0.76,1.4,false,P); add(new THREE.BoxGeometry(3.8,0.07,1.0),gold,0,1.29,1.4,false,P); add(new THREE.BoxGeometry(3.6,0.05,0.02),accM,0,1.1,1.81,false,P); add(new THREE.PlaneGeometry(0.7,0.7),new THREE.MeshBasicMaterial({map:mkIconT(e[1],e[9]),transparent:true}),0,0.72,1.81,false,P);
     const C=new THREE.Group(); C.position.set(0,6.4,dz); P.add(C); const cm=new THREE.MeshStandardMaterial({color:0xf3eeff,emissive:0x5b4a9a,emissiveIntensity:0.35,roughness:0.9}); [[0,0,0,1.1],[1.1,-0.15,0.2,0.85],[-1.1,-0.1,0.1,0.9],[0.5,0.45,-0.2,0.8],[-0.55,0.4,0.15,0.75],[1.9,-0.3,0,0.55],[-1.9,-0.25,0,0.6]].forEach(([x,y,z,r])=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),cm); s.position.set(x,y,z); s.scale.y=0.72; C.add(s); }); AMK.cloud=C;
@@ -6050,7 +6054,7 @@ function mkBooth(B,i){ const {add,S,gold,G}=B, e=XPS[i], o=MKS[i], acc=new THREE
     return; }
   // ركن على الجدار
   add(new THREE.BoxGeometry(5.4,5.2,0.22),panel,0,2.6,0.12,false,P); [-2.72,2.72].forEach(x=>add(new THREE.BoxGeometry(0.12,5.3,0.32),gold,x,2.65,0.14,false,P)); add(new THREE.BoxGeometry(5.56,0.12,0.34),gold,0,5.26,0.14,false,P);
-  add(new THREE.BoxGeometry(4.4,2.56,0.08),dark,0,2.95,0.26,false,P); add(new THREE.PlaneGeometry(4.2,2.36),new THREE.MeshBasicMaterial({map:t}),0,2.95,0.31,false,P); add(new THREE.BoxGeometry(4.4,0.05,0.1),accM,0,1.63,0.3,false,P);
+  add(new THREE.BoxGeometry(4.4,2.56,0.08),dark,0,2.95,0.26,false,P); AMK.scrM[i]=add(new THREE.PlaneGeometry(4.2,2.36),new THREE.MeshBasicMaterial({map:t}),0,2.95,0.31,false,P); add(new THREE.BoxGeometry(4.4,0.05,0.1),accM,0,1.63,0.3,false,P);
   add(new THREE.PlaneGeometry(4.8,0.94),new THREE.MeshBasicMaterial({map:lbSign(e[1]+' '+e[2]+' · '+e[3],e[6],e[9]),transparent:true}),0,4.7,0.3,false,P);
   add(new THREE.BoxGeometry(3.0,1.0,0.75),S(0x161a40,{roughness:0.45,metalness:0.25}),0,0.5,2.25,false,P); add(new THREE.BoxGeometry(3.2,0.07,0.95),S(0xffffff,{map:(AMK.mbl=AMK.mbl||lbMarble('#f3eee4','rgba(150,120,80,A)',3,0)),roughness:0.2}),0,1.04,2.25,false,P); add(new THREE.BoxGeometry(3.0,0.05,0.02),accM,0,0.86,2.63,false,P);
   add(new THREE.PlaneGeometry(0.62,0.62),new THREE.MeshBasicMaterial({map:mkIconT(e[1],e[9]),transparent:true}),0,0.47,2.64,false,P);
@@ -6065,7 +6069,7 @@ function mkBuild(){ const W=MKW, D=MKD, H=MKH; const B=hlBase({W,D,H,bg:0x05061a
   { const led=new THREE.MeshBasicMaterial({color:0xa98bff}); [[0,-D+0.1,0,W*2],[0,D-0.1,Math.PI,W*2],[-W+0.1,0,Math.PI/2,D*2],[W-0.1,0,-Math.PI/2,D*2]].forEach(([x,z,ry,l])=>{ add(new THREE.BoxGeometry(ry===0||ry===Math.PI?l:0.05,0.07,ry===0||ry===Math.PI?0.05:l),led,x,H-0.6,z); add(new THREE.BoxGeometry(ry===0||ry===Math.PI?l:0.06,0.06,ry===0||ry===Math.PI?0.06:l),gold,x,0.3,z); }); }
   mkCeil(add,W,D,H);
   { const r=add(new THREE.PlaneGeometry(3.4,D-1.2),S(0xffffff,{map:t1oRug('#3a1450','#4a1c64','#d4a640'),roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}),0,0.02,(D+0.4)/2+0.2); r.rotation.x=-Math.PI/2; r.renderOrder=3; }
-  AMK.scr=[]; AMK.mbl=null; XPS.forEach((e,i)=>mkBooth(B,i));   // 📱 v17.65 رخامة الكاونتر وحدة مشتركة (كانت 13 صورة 1024×1024 ≈ 70MB — المدينة تنقفل بالآيفون بالقاعة)
+  AMK.scr=[]; AMK.scrM=[]; AMK.mbl=null; XPS.forEach((e,i)=>mkBooth(B,i));   // 📱 v17.65 رخامة الكاونتر وحدة مشتركة (كانت 13 صورة 1024×1024 ≈ 70MB — المدينة تنقفل بالآيفون بالقاعة)
   // الخروج + المصعد + كشك الدليل
   { add(new THREE.BoxGeometry(5.2,5.2,0.3),gold,0,2.6,D-0.2); add(new THREE.BoxGeometry(4.4,4.6,0.1),S(0x1a2a5a,{emissive:0x0a1a3a,roughness:0.2}),0,2.3,D-0.36); const e=add(new THREE.PlaneGeometry(3.6,0.66),new THREE.MeshBasicMaterial({map:lbSign('🚪 الاستقبال · البرج الرئيسي','',''),transparent:true}),0,5.6,D-0.4); e.rotation.y=Math.PI;   // 🧰 v17.47 القاعة صارت بالبرج الرئيسي جنب مسرح VIP
     add(new THREE.BoxGeometry(3.0,4.2,0.3),gold,-12,2.1,D-0.2); add(new THREE.BoxGeometry(2.4,3.7,0.1),S(0x5a2a8a,{metalness:0.6,roughness:0.3,emissive:0x1a0830}),-12,1.95,D-0.38); const l=add(new THREE.PlaneGeometry(3.4,0.6),new THREE.MeshBasicMaterial({map:lbSign('🎓 تبي تصير محلل؟','',''),transparent:true}),-12,4.7,D-0.4); l.rotation.y=Math.PI;
@@ -7906,6 +7910,74 @@ try{ const C=LB_CFG.mk;
 { const _tg=tlGate; tlGate=function(){ _tg.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'📚','الدورات','كل خبير يشرح أداته بصوته · ٤ دروس + اختبار + شهادة',()=>crsList()); b.style.gridColumn='1/-1'; G.insertBefore(b,G.children[1]||null); }catch(_){} }; }
 { const _dk=t1oDesk; t1oDesk=function(){ _dk.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const tl=[...G.children].find(b=>/قاعة الأدوات/.test(b.textContent)); const b=t1oBtn(G,'📚','الدورات — بقاعة الأدوات','كل خبير يشرح أداته بصوته',()=>crsList()); G.insertBefore(b,tl?tl.nextSibling:(G.children[1]||null)); }catch(_){} }; }
 Object.assign(window.__hq||{},{crsErr:()=>CRS.err||'',crsBoard:()=>!!CRS.bt,crs:()=>({on:CRS.on,k:CRS.k,l:CRS.l,i:CRS.i,d:!!CRS.d,p:crsP()}),crsList:()=>crsList(),crsPlay:(k,l)=>crsLoad().then(()=>crsPlay(k,l||0)),crsQuiz:k=>crsLoad().then(()=>crsQuiz(k)),crsFaq:k=>crsFaq(k)});
+//=== 📈 v17.67 الخبير يشرح على الشارت (جاسم 21:41 «نضغط على الشارت واهو يشرح افضل حق الادوات بشكل احترافي» + 21:47 «لمن يشرحون يكبر الشارت وتشرح وتحط الخطوط نفس فكرة ال اوتو»)
+//    تضغط شاشة أي ركن بقاعة الأدوات (أو «📈 اشرح لي على الشارت» بكرته) ← الشارت الحي يكبر على الشاشة كلها، والخبير يشرح بصوته (٤ جمل ~٤٠ ث)
+//    الجملة الأولى: الشارت بروحه · الثانية: أداته تنرسم على الشارت قدّامك (قلم ذهبي يمشي) · كل جملة لها عنوان كبير + الكلام مكتوب تحت
+//    بالآخر: شنو تقول أداته الحين (مثل التحليل التلقائي بالمكتب) + 🎓 الدورة كاملة · 💬 اسأله · 🔁 مرة ثانية
+//    المحتوى: tools/src/crs/xd.json ← courses.json (المفتاح xd) · الأصوات: media/tmp/vsamp/xd_<k>_<n>.mp3
+const XD={on:false,i:0,k:null,l:0,A:null,B:null,w0:0,raf:0,play:true,tm:0,end:false};
+{ const st=document.createElement('style'); st.textContent=`
+#xdP{position:fixed;inset:0;z-index:62;display:none;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(12px,env(safe-area-inset-left,0px));background:radial-gradient(120% 80% at 50% 0%,#151a5a 0%,#07081f 60%,#03040f 100%);color:#fff;font-family:Tj,system-ui;direction:rtl}
+#xdP.on{display:flex}
+#xdP .tp{display:flex;align-items:center;gap:10px}#xdP .tp .ph{width:52px;height:52px;border-radius:50%;border:2px solid #F2B705;background:#10164a center/cover no-repeat;flex:none;box-shadow:0 0 0 0 rgba(242,183,5,.5);display:flex;align-items:center;justify-content:center;font-size:26px;font-style:normal}
+#xdP .tp.talk .ph{animation:xdT .55s ease-in-out infinite alternate}@keyframes xdT{to{box-shadow:0 0 0 7px rgba(242,183,5,.18);transform:scale(1.04)}}
+#xdP .tp b{display:block;font-size:16px;color:#FFE08A}#xdP .tp small{display:block;font-size:12px;color:#c9ccef}#xdP .tp .x{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(242,183,5,.6);background:rgba(5,8,30,.7);color:#fff;font:800 16px system-ui;flex:none}
+#xdP .ch{position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;max-height:calc(100dvh - 300px);border-radius:14px;overflow:hidden;border:1.5px solid rgba(242,183,5,.5);background:#050716}
+#xdP .ch canvas{width:100%;height:100%;display:block;object-fit:contain}
+#xdP .rt{display:flex;flex-direction:column;gap:8px}
+#xdP .cap{align-self:center;max-width:100%;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;font:800 clamp(15px,4.2vw,19px) Tj,system-ui;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}#xdP .cap.in{opacity:1;transform:none}
+#xdP .sb{min-height:52px;font-size:clamp(14px,3.8vw,16.5px);line-height:1.75;text-align:center;color:#eef0ff;padding:6px 10px;border-radius:14px;background:rgba(0,0,0,.35)}
+#xdP .dots{display:flex;gap:5px;justify-content:center}#xdP .dots i{width:24px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}#xdP .dots i.on{background:#F2B705}#xdP .dots i.dn{background:rgba(242,183,5,.5)}
+#xdP .ct{display:flex;gap:10px;justify-content:center;direction:ltr;flex-wrap:wrap}#xdP .ct button{border:1.5px solid rgba(242,183,5,.6);border-radius:999px;padding:9px 16px;background:rgba(5,8,30,.7);color:#fff;font:800 14.5px Tj,system-ui;direction:rtl}#xdP .ct button.g{background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;border:0}
+#xdP .rd{display:none;text-align:center;font:800 15px Tj,system-ui;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05)}#xdP.end .rd{display:block}
+#xdP .ft{text-align:center;color:#8a8fb8;font-size:11px}
+@media (orientation:landscape) and (max-height:520px){#xdP{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px 12px}#xdP .tp{flex-basis:100%}#xdP .ch{flex:1 1 58%;margin:0;max-height:calc(100dvh - 96px);width:auto;aspect-ratio:16/9;align-self:flex-start}#xdP .rt{flex:1 1 34%;min-width:0}#xdP .sb{font-size:14px;line-height:1.6}#xdP .ft{flex-basis:100%}}
+`; document.head.append(st); }
+function xdEl(){ let P=$('xdP'); if(P) return P; P=document.createElement('div'); P.id='xdP';
+  P.innerHTML='<div class="tp"><i class="ph"></i><div><b></b><small></small></div><button type="button" class="x">✕</button></div><div class="ch"><canvas width="1280" height="720"></canvas></div><div class="rt"><div class="dots"></div><div class="cap"></div><div class="sb"></div><div class="rd"></div><div class="ct"></div></div><div class="ft">⚠️ تعليم عام — مو توصية · التداول فيه مخاطرة</div>';
+  document.body.append(P); P.querySelector('.x').onclick=xdClose; return P; }
+//--- 🧑 صورة وجه الخبير: من أول فريم بصورته (cast/<look>_f.webp شريط فريمات) ← مربع الراس
+const XDF={};
+function xdFace(lk){ if(XDF[lk]) return XDF[lk]; return XDF[lk]=new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const W=im.naturalWidth, H=im.naturalHeight, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,W,H).data, col=x=>{ for(let y=0;y<H;y+=2) if(D[(y*W+x)*4+3]>24) return true; return false; };
+  let x0=0; while(x0<W&&!col(x0)) x0++; let x1=x0; while(x1<W&&col(x1)) x1++; let y0=0; outer: for(;y0<H;y0++){ for(let x=x0;x<x1;x++) if(D[(y0*W+x)*4+3]>24) break outer; }
+  const fw=x1-x0, sz=Math.max(24,Math.round(Math.min(fw*0.78,H*0.27))), cx=(x0+x1)/2, o=document.createElement('canvas'); o.width=o.height=104; const q=o.getContext('2d'); q.fillStyle='#10164a'; q.fillRect(0,0,104,104); q.drawImage(c,cx-sz/2,Math.max(0,y0-sz*0.06),sz,sz,0,0,104,104); res(o.toDataURL('image/png')); }catch(_){ res(null); } }; im.onerror=()=>res(null); im.src='cast/'+lk+'_f.webp'; }); }
+function xdCv(bare){ const W=window.__hqLM?1024:1280, H=window.__hqLM?576:720, c=document.createElement('canvas'); c.width=W; c.height=H; const i=XD.i, keep=AMK.scr[i]; AMK.scr[i]={c,t:{}}; AMK.bare=!!bare; try{ mkDraw(i); }catch(_){} AMK.bare=false; AMK.scr[i]=keep; return c; }
+function xdPaint(){ if(!XD.on) return; const P=$('xdP'), cv=P&&P.querySelector('.ch canvas'); if(cv&&XD.B){ const g=cv.getContext('2d'), W=cv.width, H=cv.height; if(cv.width!==XD.B.width){ cv.width=XD.B.width; cv.height=XD.B.height; }
+    if(XD.l===0&&!XD.end){ g.drawImage(XD.A||XD.B,0,0,W,H); }
+    else { const p=XD.w0?Math.min(1,(performance.now()-XD.w0)/1900):1; g.drawImage(XD.A||XD.B,0,0,W,H); if(p<1){ g.save(); g.beginPath(); g.rect(0,0,W*p,H); g.clip(); g.drawImage(XD.B,0,0,W,H); g.restore(); const x=W*p, q=g.createLinearGradient(x-26,0,x+4,0); q.addColorStop(0,'rgba(242,183,5,0)'); q.addColorStop(1,'rgba(255,224,138,.9)'); g.fillStyle=q; g.fillRect(x-26,0,30,H); g.fillStyle='#FFE08A'; g.beginPath(); g.arc(x,H*0.5+Math.sin(performance.now()/120)*H*0.18,9,0,7); g.fill(); } else g.drawImage(XD.B,0,0,W,H); } }
+  XD.raf=requestAnimationFrame(xdPaint); }
+function xdLine(){ const P=xdEl(), L=(CRS.d&&CRS.d.xd&&CRS.d.xd.x[XD.k])||[], x=L[XD.l]; if(!x){ xdEnd(); return; } clearTimeout(XD.tm); XD.end=false; P.classList.remove('end');
+  P.querySelectorAll('.dots i').forEach((d,j)=>d.className=j<XD.l?'dn':j===XD.l?'on':''); const cp=P.querySelector('.cap'); cp.classList.remove('in'); cp.textContent=x.cap||''; setTimeout(()=>cp.classList.add('in'),60); P.querySelector('.sb').textContent=x.t;
+  if(XD.l===1) XD.w0=performance.now(); P.querySelector('.ct').innerHTML='<button type="button" data-a="p">⏮</button><button type="button" data-a="t" class="g">'+(XD.play?'⏸️':'▶️')+'</button><button type="button" data-a="n">⏭</button>';
+  const tp=P.querySelector('.tp'), a=crsAu(CRS.AU+'xd_'+XD.k+'_'+(XD.l+1)+'.mp3?v=1'); CRS.au=a; a.onplay=()=>tp.classList.add('talk'); a.onpause=()=>tp.classList.remove('talk');
+  a.onended=()=>{ tp.classList.remove('talk'); if(XD.on&&XD.play) XD.tm=setTimeout(()=>xdGo(XD.l+1),600); }; a.onerror=()=>{ tp.classList.remove('talk'); if(XD.on&&XD.play) XD.tm=setTimeout(()=>xdGo(XD.l+1),Math.max(3500,x.t.length*85)); };
+  if(XD.play) a.play().catch(()=>{ XD.play=false; const b=P.querySelector('.ct [data-a="t"]'); if(b) b.textContent='▶️'; }); }
+function xdGo(l){ const L=(CRS.d&&CRS.d.xd&&CRS.d.xd.x[XD.k])||[]; XD.l=Math.max(0,l); if(XD.l>=L.length){ xdEnd(); return; } xdLine(); }
+function xdEnd(){ const P=xdEl(), e=XPS[XD.i]; XD.end=true; XD.w0=0; P.classList.add('end'); try{ if(CRS.au) CRS.au.pause(); }catch(_){} P.querySelector('.tp').classList.remove('talk'); P.querySelectorAll('.dots i').forEach(d=>d.className='dn');
+  const cp=P.querySelector('.cap'); cp.textContent='✅ هذي '+e[6]+' على الشارت الحي'; cp.classList.add('in'); P.querySelector('.sb').textContent=e[7]||'';
+  const rd=P.querySelector('.rd'); let d=0; try{ d=ofaD(XD.i); }catch(_){} const fd=(()=>{ try{ return ofaHasFeed(); }catch(_){ return false; } })(); rd.textContent=fd?'📍 أداة '+e[2]+' الحين: '+ofaDT(d):'🔑 سجّل دخولك وتشوف شنو تقول أداة '+e[2]+' الحين'; rd.style.color=fd?(d>0?'#9ff5c8':d<0?'#ff9aa5':'#c9cdf2'):'#c9cdf2';
+  P.querySelector('.ct').innerHTML='<button type="button" data-a="crs" class="g">🎓 الدورة كاملة</button><button type="button" data-a="ask">💬 اسأل '+mEsc(e[2])+'</button><button type="button" data-a="re">🔁 مرة ثانية</button>'; }
+function xdPlay(i){ const e=XPS[i]; if(!e) return; try{ closeSheets(); }catch(_){} crsLoad().then(d=>{ if(!(d&&d.xd&&d.xd.x&&d.xd.x[e[0]])){ toast('🔜 شرح '+e[2]+' يجهز قريباً'); return; }
+  const P=xdEl(); XD.i=i; XD.k=e[0]; XD.l=0; XD.on=true; XD.play=true; XD.end=false; XD.w0=0; XD.A=null; XD.B=null;
+  try{ XD.A=xdCv(true); XD.B=xdCv(false); }catch(er){ XD.err=er.message; }
+  const ph=P.querySelector('.tp .ph'); ph.style.backgroundImage=''; ph.textContent=e[1]; xdFace(e[4]).then(u=>{ if(u&&XD.i===i){ ph.style.backgroundImage="url('"+u+"')"; ph.textContent=''; } }); P.querySelector('.tp b').textContent=e[1]+' '+e[2]+' يشرح '+e[6]; P.querySelector('.tp small').textContent='على الشارت الحي · '+(d.xd.x[e[0]].length)+' مراحل ~٤٠ ث';
+  P.querySelector('.dots').innerHTML=d.xd.x[e[0]].map(()=>'<i></i>').join(''); P.classList.add('on'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.12; }catch(_){}
+  cancelAnimationFrame(XD.raf); xdPaint(); xdLine(); }); }
+function xdClose(){ XD.on=false; clearTimeout(XD.tm); cancelAnimationFrame(XD.raf); try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} XD.A=null; XD.B=null; const P=$('xdP'); if(P) P.classList.remove('on','end'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.5; }catch(_){} }
+document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('#xdP .ct button'); if(!b) return; const a=b.dataset.a;
+  if(a==='p') xdGo(XD.l-1); else if(a==='n'){ try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} xdGo(XD.l+1); }
+  else if(a==='t'){ XD.play=!XD.play; b.textContent=XD.play?'⏸️':'▶️'; try{ if(XD.play) CRS.au.play().catch(()=>{}); else CRS.au.pause(); }catch(_){} if(!XD.play) clearTimeout(XD.tm); }
+  else if(a==='re'){ XD.play=true; XD.w0=0; xdGo(0); }
+  else if(a==='crs'){ const k=XD.k; xdClose(); crsLoad().then(d=>{ if(!d[k]){ toast('🔜 دورة «'+XPS[XD.i][6]+'» تجهز قريباً — جرّب أول دورة: إدارة المخاطر'); crsList(); return; } if(!crsOk(k)){ toast('🔒 الدورات بالترتيب — ابدأ من الأولى'); crsList(); return; } crsCourse(k); }); }
+  else if(a==='ask'){ const k=XD.k; xdClose(); try{ mkAsk(k); }catch(_){} } });
+{ const _a=ovlOpen; ovlOpen=function(){ return _a()||XD.on; }; }
+//--- 👆 ضغطة على شاشة أي ركن (بقاعة الأدوات) ← يشرح
+{ let T0=null; addEventListener('pointerdown',e=>{ T0=(LOB.on&&LOB.v==='mk'&&!XD.on&&e.target&&e.target.tagName==='CANVAS')?{x:e.clientX,y:e.clientY,t:performance.now()}:null; },true);
+  addEventListener('pointerup',e=>{ const a=T0; T0=null; if(!a||!LOB.on||LOB.v!=='mk'||!AMK.scrM||!AMK.scrM.length) return; if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>10||performance.now()-a.t>450) return;
+    try{ const r=e.target.getBoundingClientRect(), v=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1), rc=new THREE.Raycaster(); rc.setFromCamera(v,pcam); const M=AMK.scrM.filter(Boolean), h=rc.intersectObjects(M,false)[0]; if(h){ const i=AMK.scrM.indexOf(h.object); if(i>=0&&h.distance<26) xdPlay(i); } }catch(_){} },true); }
+//--- 🃏 كرت الخبير: أول زر «📈 اشرح لي على الشارت»
+{ const _c=mkCard; mkCard=function(k){ const r=_c.apply(this,arguments); try{ const G=$('t1oG'), i=XPS.findIndex(e=>e[0]===k); if(G&&i>=0&&$('shT1o').classList.contains('on')){ const b=t1oBtn(G,'📈','اشرح لي على الشارت',XPS[i][2]+' يرسم أداته على الشارت الحي ويشرح بصوته · ~٤٠ ث',()=>xdPlay(i),'g'); b.style.gridColumn='1/-1'; G.insertBefore(b,G.firstChild); } }catch(_){} return r; }; }
+Object.assign(window.__hq||{},{xd:()=>({on:XD.on,k:XD.k,l:XD.l,end:XD.end,A:!!XD.A,B:!!XD.B,err:XD.err||'',src:CRS.el&&CRS.el.src.slice(-18),t:CRS.el&&+CRS.el.currentTime.toFixed(1)}),xdPlay:i=>xdPlay(i)});
 //=== 🗣️ v17.66 الشخصيات تتكلم طبيعي (جاسم 21:38 «نقدر نخليها تتكلم جنها طبيعيه لانه الصوت يطلع واهيا ثابته · وافضل كلهم علشان كلشي يصير باحترافيه كامله»)
 //    أي صوت شخصية بالمدينة والقاعات (snd/ · vsamp/crs_rec · voice/) ← اللي يتكلم:
 //    ① يسوي حركة الكلام (يدينه وجسمه — حركة talk بالمجسم) طول مدة الصوت كله (قبل: 5 ث بس وبعدها يوقف ثابت)
