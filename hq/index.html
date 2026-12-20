@@ -14,7 +14,7 @@
 @font-face{font-family:Tj;src:url(../vid/fonts/Tajawal-ExtraBold.ttf?v=2);font-weight:800}
 :root{color-scheme:dark;--bg:#060820;--pan:rgba(9,12,42,.86);--ln:rgba(242,183,5,.38);--gold:#F2B705;--gold2:#FFE08A;--ink:#EEF0FF;--mut:#A3A8D6;--ok:#3DD68C;--wa:#FFB020;--er:#FF6B6B;--vi:#B388FF}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:700 15px/1.45 Tj,system-ui,sans-serif;overflow:hidden;direction:rtl;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:700 15px/1.45 Tj,system-ui,sans-serif;overflow:hidden;direction:rtl;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 #skyD{position:fixed;inset:0;background:linear-gradient(180deg,#3f97e6 0%,#86c9ff 48%,#dff3ff 100%);opacity:0;pointer-events:none;transition:opacity 1.2s}
 #joy.fl{bottom:auto!important;opacity:.9}
 #wkEmoR{position:fixed;right:calc(max(3vw,10px) + 54px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);display:flex;flex-wrap:wrap;gap:6px;max-width:190px;z-index:6;background:var(--pan);border:1px solid var(--ln);border-radius:16px;padding:6px}#wkEmoR[hidden]{display:none}#wkEmoR button{font-size:22px;padding:4px 7px;border-radius:12px}
@@ -469,6 +469,8 @@ const DIR=new THREE.Vector3(); const target=new THREE.Vector3(0,20,0);
 const T2Z=52; let cur=1, railCur=0; let zoom=1,zoomT=1,camT=null, az=Math.PI/4, el=0.4, azV=0, spin=true, idle=0, ext=1, quad='', ZEXT=0.85, inMode=null, lastMv=0;
 let ZMIN=0.45; const SKY={on:false,z:0.45,y:30,e:0,t:0.5};   /* 🛰️ v16.48 من فوق */
 function fit(){ const w=innerWidth,h=innerHeight,a=w/h; ren.setSize(w,h,false); const vh=Math.max(72,46/a), vw=vh*a; cam.left=-vw/2; cam.right=vw/2; cam.top=vh/2; cam.bottom=-vh/2; cam.updateProjectionMatrix(); ZEXT=Math.max(0.38,Math.min(0.66,vh/172)); }
+/* 📱 v17.71 (جاسم 02:19 «سويت زوم علشان اقرب الشاشه طلعني»): تكبير الصفحة بإصبعين يخلي الآيفون يعيد رسم كل شي بحجم أكبر ويطيح — نمنعه (التكبير صار داخل الشارت نفسه) */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{ e.preventDefault(); },{passive:false})); document.addEventListener('touchmove',e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let fitT=0, fitL=innerWidth>innerHeight; addEventListener('resize',()=>{ if(!TXLM){ fit(); return; } const L=innerWidth>innerHeight;
   if(L!==fitL){ fitL=L; try{ const o=JSON.parse(localStorage.getItem(BC.k)||'null'), s0=(o&&o.s)||'city'; if(!/^rot/.test(s0)){ BC.set('rot:'+s0); setTimeout(()=>{ try{ const n=JSON.parse(localStorage.getItem(BC.k)||'null'); if(n&&/^rot/.test(n.s)) BC.set(s0); }catch(_){} },5000); } }catch(_){} }   // 🧩 v17.69: لو طاحت خلال 5 ث من لف الشاشة يوصلنا «rot»
   clearTimeout(fitT); fitT=setTimeout(()=>{ try{ if(typeof OVL!=='undefined'&&OVL.on) return; }catch(_){} fit(); },250); });   /* 📱 v17.69: بالجوال لمن تلف الشاشة نغيّر حجم الرسم مرة وحدة بعد ما تستقر (قبل كان يعيد الحجز مع كل حركة = الذاكرة تقفز) */
@@ -7933,7 +7935,7 @@ const XD={on:false,i:0,k:null,l:0,A:null,B:null,w0:0,raf:0,play:true,tm:0,end:fa
 #xdP .tp.talk .ph{animation:xdT .55s ease-in-out infinite alternate}@keyframes xdT{to{box-shadow:0 0 0 7px rgba(242,183,5,.18);transform:scale(1.04)}}
 #xdP .tp b{display:block;font-size:16px;color:#FFE08A}#xdP .tp small{display:block;font-size:12px;color:#c9ccef}#xdP .tp .x{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(242,183,5,.6);background:rgba(5,8,30,.7);color:#fff;font:800 16px system-ui;flex:none}
 #xdP .ch{position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;max-height:calc(100dvh - 300px);border-radius:14px;overflow:hidden;border:1.5px solid rgba(242,183,5,.5);background:#050716}
-#xdP .ch canvas{width:100%;height:100%;display:block;object-fit:contain}
+#xdP .ch{touch-action:none}#xdP .ch canvas{width:100%;height:100%;display:block;object-fit:contain;transform-origin:0 0;will-change:transform}
 #xdP .rt{display:flex;flex-direction:column;gap:8px}
 #xdP .cap{align-self:center;max-width:100%;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#FFE08A,#F2B705);color:#1a1300;font:800 clamp(15px,4.2vw,19px) Tj,system-ui;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}#xdP .cap.in{opacity:1;transform:none}
 #xdP .sb{min-height:52px;font-size:clamp(14px,3.8vw,16.5px);line-height:1.75;text-align:center;color:#eef0ff;padding:6px 10px;border-radius:14px;background:rgba(0,0,0,.35)}
@@ -7945,7 +7947,20 @@ const XD={on:false,i:0,k:null,l:0,A:null,B:null,w0:0,raf:0,play:true,tm:0,end:fa
 `; document.head.append(st); }
 function xdEl(){ let P=$('xdP'); if(P) return P; P=document.createElement('div'); P.id='xdP';
   P.innerHTML='<div class="tp"><i class="ph"></i><div><b></b><small></small></div><button type="button" class="x">✕</button></div><div class="ch"><canvas width="1280" height="720"></canvas></div><div class="rt"><div class="dots"></div><div class="cap"></div><div class="sb"></div><div class="rd"></div><div class="ct"></div></div><div class="ft">⚠️ تعليم عام — مو توصية · التداول فيه مخاطرة</div>';
-  document.body.append(P); P.querySelector('.x').onclick=xdClose; return P; }
+  document.body.append(P); P.querySelector('.x').onclick=xdClose; xdZoom(P); return P; }
+//--- 🔍 v17.71: تكبير الشارت نفسه بإصبعين (أو ضغطتين) وسحبه — بدل تكبير الصفحة اللي يطيّح الآيفون
+function xdZoom(P){ const ch=P.querySelector('.ch'), cv=ch.querySelector('canvas'), Z={s:1,x:0,y:0,p:new Map(),d0:0,s0:1,c0:null,t:0};
+  const ap=()=>{ cv.style.transform=Z.s>1.01?'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')':''; }, cl=()=>{ const r=ch.getBoundingClientRect(); Z.x=Math.min(0,Math.max(r.width-r.width*Z.s,Z.x)); Z.y=Math.min(0,Math.max(r.height-r.height*Z.s,Z.y)); };
+  XD.zr=()=>{ Z.s=1; Z.x=Z.y=0; Z.p.clear(); ap(); };
+  ch.addEventListener('pointerdown',e=>{ try{ ch.setPointerCapture(e.pointerId); }catch(_){} Z.p.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(Z.p.size===2){ const [a,b]=[...Z.p.values()]; Z.d0=Math.hypot(a.x-b.x,a.y-b.y); Z.s0=Z.s; Z.c0={x:(a.x+b.x)/2,y:(a.y+b.y)/2,X:Z.x,Y:Z.y}; }
+    else if(Z.p.size===1){ Z.c0={x:e.clientX,y:e.clientY,X:Z.x,Y:Z.y}; const now=performance.now(); if(now-Z.t<300){ const r=ch.getBoundingClientRect(); if(Z.s>1.01){ Z.s=1; Z.x=Z.y=0; } else { Z.s=2.2; Z.x=-(e.clientX-r.left)*(Z.s-1); Z.y=-(e.clientY-r.top)*(Z.s-1); cl(); } ap(); Z.t=0; } else Z.t=now; } });
+  ch.addEventListener('pointermove',e=>{ if(!Z.p.has(e.pointerId)) return; Z.p.set(e.pointerId,{x:e.clientX,y:e.clientY}); const r=ch.getBoundingClientRect();
+    if(Z.p.size>=2&&Z.d0>0){ const [a,b]=[...Z.p.values()], d=Math.hypot(a.x-b.x,a.y-b.y), s=Math.max(1,Math.min(4,Z.s0*d/Z.d0)), k=s/Z.s0, cx=Z.c0.x-r.left, cy=Z.c0.y-r.top;
+      Z.x=cx-(cx-Z.c0.X)*k+((a.x+b.x)/2-Z.c0.x); Z.y=cy-(cy-Z.c0.Y)*k+((a.y+b.y)/2-Z.c0.y); Z.s=s; cl(); ap(); }
+    else if(Z.p.size===1&&Z.s>1.01&&Z.c0){ Z.x=Z.c0.X+(e.clientX-Z.c0.x); Z.y=Z.c0.Y+(e.clientY-Z.c0.y); cl(); ap(); } });
+  const up=e=>{ Z.p.delete(e.pointerId); if(Z.p.size===1){ const [a]=[...Z.p.values()]; Z.c0={x:a.x,y:a.y,X:Z.x,Y:Z.y}; } if(Z.s<1.05){ Z.s=1; Z.x=Z.y=0; ap(); } };
+  ch.addEventListener('pointerup',up); ch.addEventListener('pointercancel',up); }
 //--- 🧑 صورة وجه الخبير: من أول فريم بصورته (cast/<look>_f.webp شريط فريمات) ← مربع الراس
 const XDF={};
 function xdFace(lk){ if(XDF[lk]) return XDF[lk]; return XDF[lk]=new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const W=im.naturalWidth, H=im.naturalHeight, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,W,H).data, col=x=>{ for(let y=0;y<H;y+=2) if(D[(y*W+x)*4+3]>24) return true; return false; };
@@ -7970,10 +7985,10 @@ function xdEnd(){ const P=xdEl(), e=XPS[XD.i]; XD.end=true; XD.w0=0; P.classList
 function xdPlay(i){ const e=XPS[i]; if(!e) return; try{ closeSheets(); }catch(_){} crsLoad().then(d=>{ if(!(d&&d.xd&&d.xd.x&&d.xd.x[e[0]])){ toast('🔜 شرح '+e[2]+' يجهز قريباً'); return; }
   const P=xdEl(); XD.i=i; XD.k=e[0]; XD.l=0; XD.on=true; try{ BC.set('xd:'+e[0]); }catch(_){}   // 🧩 v17.70: لو طاحت وقت الشرح نعرف XD.play=true; XD.end=false; XD.w0=0; XD.A=null; XD.B=null;
   try{ XD.A=xdCv(true); XD.B=xdCv(false); }catch(er){ XD.err=er.message; }
-  const ph=P.querySelector('.tp .ph'); ph.style.backgroundImage=''; ph.textContent=e[1]; xdFace(e[4]).then(u=>{ if(u&&XD.i===i){ ph.style.backgroundImage="url('"+u+"')"; ph.textContent=''; } }); P.querySelector('.tp b').textContent=e[1]+' '+e[2]+' يشرح '+e[6]; P.querySelector('.tp small').textContent='على الشارت الحي · '+(d.xd.x[e[0]].length)+' مراحل ~٤٠ ث';
+  const ph=P.querySelector('.tp .ph'); ph.style.backgroundImage=''; ph.textContent=e[1]; xdFace(e[4]).then(u=>{ if(u&&XD.i===i){ ph.style.backgroundImage="url('"+u+"')"; ph.textContent=''; } }); P.querySelector('.tp b').textContent=e[1]+' '+e[2]+' يشرح '+e[6]; P.querySelector('.tp small').textContent='على الشارت الحي · '+(d.xd.x[e[0]].length)+' مراحل ~٤٠ ث · 🔍 كبّر بإصبعين'; try{ if(XD.zr) XD.zr(); }catch(_){}
   P.querySelector('.dots').innerHTML=d.xd.x[e[0]].map(()=>'<i></i>').join(''); P.classList.add('on'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.12; }catch(_){}
   cancelAnimationFrame(XD.raf); xdPaint(); xdLine(); }); }
-function xdClose(){ if(XD.on) try{ if(LOB.on) BC.set('stay:'+LOB.v); }catch(_){} XD.on=false; clearTimeout(XD.tm); cancelAnimationFrame(XD.raf); try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} XD.A=null; XD.B=null; const P=$('xdP'); if(P) P.classList.remove('on','end'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.5; }catch(_){} }
+function xdClose(){ try{ if(XD.zr) XD.zr(); }catch(_){} if(XD.on) try{ if(LOB.on) BC.set('stay:'+LOB.v); }catch(_){} XD.on=false; clearTimeout(XD.tm); cancelAnimationFrame(XD.raf); try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} XD.A=null; XD.B=null; const P=$('xdP'); if(P) P.classList.remove('on','end'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.5; }catch(_){} }
 document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('#xdP .ct button'); if(!b) return; const a=b.dataset.a;
   if(a==='p') xdGo(XD.l-1); else if(a==='n'){ try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} xdGo(XD.l+1); }
   else if(a==='t'){ XD.play=!XD.play; b.textContent=XD.play?'⏸️':'▶️'; try{ if(XD.play) CRS.au.play().catch(()=>{}); else CRS.au.pause(); }catch(_){} if(!XD.play) clearTimeout(XD.tm); }
