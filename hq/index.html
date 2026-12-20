@@ -6032,6 +6032,7 @@ function mkDraw(i){ const S=AMK.scr[i]; if(!S) return; try{ const e=XPS[i], k=e[
     if(!done) T('الموجات — نتابع الشكل',x0+130,y0+22,'#c5cae9','center',18); }
   if(ich){ const tk=ich.tk.slice(off), kj=ich.kj.slice(off); curve(kj,'rgba(255,255,255,.85)',2.5); curve(tk,acc,2.5); T('السحابة ☁️',xs(n+12),ys(((ich.SA[off+n+12]||P)+(ich.SB[off+n+12]||P))/2),'#fff','center',18); T('التنكن',x0+60,y0+22,acc,'center',17); T('الكيجن',x0+160,y0+22,'#fff','center',17); g.strokeStyle='rgba(255,255,255,.2)'; g.setLineDash([4,6]); g.beginPath(); g.moveTo(xs(n-1)+cw/2,y0); g.lineTo(xs(n-1)+cw/2,y1); g.stroke(); g.setLineDash([]); }
   if(k==='dx') T('الأخبار القوية تحرّك الذهب بعنف',x0+190,y1-18,'#c8f7c5','center',17);
+  if(k==='tm'){ try{ const ag=tzAge(A); if(ag) T('⏱️ عمر الحركة: '+ag.age+' شمعة · المعدل '+ag.avg+' '+ag.ic,x0+210,y1-18,'#FFE08A','center',17); }catch(_){} }   // 🕐 v17.68
   }
   g.textAlign='center'; g.fillStyle=S.b?'#FFE08A':'rgba(255,255,255,.55)'; g.font=(S.b?'800 20px':'600 18px')+' Tj,system-ui'; g.fillText(S.b?'👆 اضغط الشاشة — '+e[2]+' يشرح لك · تعليم عام':'🎓 '+e[2]+' يشرح · تعليم عام — مو توصية',w/2,h-18);
   S.t.needsUpdate=true; }catch(er){ AMK.err='draw '+er.message; } }
@@ -7978,6 +7979,48 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.clo
 //--- 🃏 كرت الخبير: أول زر «📈 اشرح لي على الشارت»
 { const _c=mkCard; mkCard=function(k){ const r=_c.apply(this,arguments); try{ const G=$('t1oG'), i=XPS.findIndex(e=>e[0]===k); if(G&&i>=0&&$('shT1o').classList.contains('on')){ const b=t1oBtn(G,'📈','اشرح لي على الشارت',XPS[i][2]+' يرسم أداته على الشارت الحي ويشرح بصوته · ~٤٠ ث',()=>xdPlay(i),'g'); b.style.gridColumn='1/-1'; G.insertBefore(b,G.firstChild); } }catch(_){} return r; }; }
 Object.assign(window.__hq||{},{xd:()=>({on:XD.on,k:XD.k,l:XD.l,end:XD.end,A:!!XD.A,B:!!XD.B,err:XD.err||'',src:CRS.el&&CRS.el.src.slice(-18),t:CRS.el&&+CRS.el.currentTime.toFixed(1)}),xdPlay:i=>xdPlay(i)});
+//=== 🕐 v17.68 التحليل الزمني (جاسم 22:05 «طبق الكل»): من بيانات الذهب الحقيقية — مو توقّع بالوقت (جان/فيبو زمني ما نستخدمها)
+//    ① ساعات الذهب: متوسط حركة كل ساعة بتوقيت الكويت · ② أيام الأسبوع · ③ قمة اليوم وقاعه بأي جلسة · ④ عمر الحركة الحين (حي من الشارت)
+//    وين: كرت سحر «🕐 التحليل الزمني» · نهاية شرح سحر على الشارت · شاشة ركن سحر (عمر الحركة) · الأرقام: tools/src/crs/time.json ← courses.json (time)
+//    (⌛ وقت الصفقة من توصياتنا = للبوت/الأعضاء — مو بالمدينة)
+const TZ={on:false};
+//--- ⏱️ عمر الحركة: كم شمعة صار للحركة الحالية (من آخر قمة/قاع) مقابل معدل الحركات اللي قبلها
+function tzAge(V){ try{ if(!V||V.length<40) return null; const Z=mkZig(V,3); if(Z.length<4) return null; const L=[]; for(let j=1;j<Z.length;j++) L.push(Z[j].i-Z[j-1].i); const last=Z[Z.length-1], age=V.length-1-last.i, R=L.slice(-8), avg=R.reduce((a,b)=>a+b,0)/R.length;
+    const up=last.t==='l'; const st=age<avg*0.6?['🟢','بدايتها']:age<avg*1.3?['🟡','بنصها']:['🔴','طوّلت — انتبه لا تدخل متأخر']; return {age,avg:Math.max(1,Math.round(avg)),up,ic:st[0],t:st[1]}; }catch(_){ return null; } }
+{ const st=document.createElement('style'); st.textContent=`
+#tzP{position:fixed;inset:0;z-index:62;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#151a5a 0%,#07081f 60%,#03040f 100%);color:#fff;font-family:Tj,system-ui;direction:rtl;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
+#tzP.on{display:flex}#tzP .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}#tzP .hd b{display:block;font-size:18px;color:#FFE08A}#tzP .hd small{display:block;font-size:12px;color:#c9ccef}
+#tzP .hd button{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(242,183,5,.6);background:rgba(5,8,30,.7);color:#fff;font:800 16px system-ui;flex:none}
+#tzP .gr{display:grid;gap:10px;max-width:1000px;width:100%;margin:0 auto}@media (min-width:760px),(orientation:landscape) and (max-height:520px){#tzP .gr{grid-template-columns:1fr 1fr}#tzP .cd.w{grid-column:1/-1}}
+#tzP .cd{border:1.5px solid rgba(242,183,5,.35);border-radius:16px;padding:10px 12px;background:linear-gradient(160deg,rgba(28,34,110,.75),rgba(8,10,40,.85))}
+#tzP .cd h4{margin:0 0 6px;font-size:15.5px;color:#FFE08A}#tzP .cd p{margin:6px 0 0;font-size:13.5px;line-height:1.7;color:#e8e9ff}#tzP canvas{width:100%;display:block;border-radius:10px;background:#070a24}
+#tzP .ag{font:800 17px Tj,system-ui;text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}#tzP .ft{text-align:center;color:#8a8fb8;font-size:11.5px;margin-top:10px}
+`; document.head.append(st); }
+const tzH=h=>h===0?'12 بالليل':h<3?h+' بالليل':h<6?h+' الفجر':h<12?h+' الصبح':h===12?'12 الظهر':h<18?(h-12)+' العصر':h<20?(h-12)+' المغرب':(h-12)+' بالليل';
+function tzBars(cv,vals,labs,hot,fmt){ const W=cv.width, H=cv.height, g=cv.getContext('2d'), n=vals.length, mx=Math.max(...vals), mn=Math.min(...vals), pad=34, bw=(W-20)/n;
+  g.clearRect(0,0,W,H); g.direction='rtl'; g.textBaseline='middle';
+  vals.forEach((v,i)=>{ const x=W-10-(i+1)*bw, h=(H-pad-26)*(v/mx), y=H-pad-h, q=(v-mn)/((mx-mn)||1); g.fillStyle=hot&&hot.includes(i)?'#F2B705':'hsl('+(220-q*180)+',70%,'+(38+q*18)+'%)'; const r=Math.min(6,bw*0.3); g.beginPath(); g.moveTo(x+bw*0.14,H-pad); g.lineTo(x+bw*0.14,y+r); g.quadraticCurveTo(x+bw*0.14,y,x+bw*0.14+r,y); g.lineTo(x+bw*0.86-r,y); g.quadraticCurveTo(x+bw*0.86,y,x+bw*0.86,y+r); g.lineTo(x+bw*0.86,H-pad); g.fill();
+    if(labs[i]){ g.fillStyle='#c9ccef'; g.font='700 '+(n>12?19:22)+'px Tj,system-ui'; g.textAlign='center'; g.fillText(labs[i],x+bw/2,H-pad/2+2); }
+    if(fmt&&(n<=12||hot&&hot.includes(i))){ g.fillStyle='#fff'; g.font='800 '+(n>12?17:21)+'px Tj,system-ui'; g.textAlign='center'; g.fillText(fmt(v),x+bw/2,y-13); } }); }
+function tzOpen(){ crsLoad().then(d=>{ const T=d&&d.time; if(!T){ toast('🔜 التحليل الزمني يجهز قريباً'); return; } try{ closeSheets(); }catch(_){} let P=$('tzP'); if(!P){ P=document.createElement('div'); P.id='tzP'; document.body.append(P); }
+  const H=T.hours, idx=H.map((v,i)=>[v,i]), top=idx.slice().sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]), low=idx.slice().sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1]);
+  const S=T.ses, row=(o)=>S.map(s=>s[1]+' \u2066'+o[s[0]]+'%\u2069').join(' · ');
+  let age=null; try{ const {d:A}=mkData('tm'); age=tzAge(A); }catch(_){}
+  P.innerHTML='<div class="hd"><div><b>🕐 التحليل الزمني — سحر</b><small>متى الذهب يتحرك؟ من بيانات الذهب الحقيقية ('+mEsc(T.from)+' – '+mEsc(T.to)+')</small></div><button type="button">✕</button></div><div class="gr">'+
+   '<div class="cd w"><h4>🕐 ساعات الذهب — بتوقيت الكويت</h4><canvas id="tzC1" width="1200" height="380"></canvas><p>🔥 أقوى الساعات: '+top.map(tzH).join(' · ')+'<br>😴 أهدى الساعات: '+low.map(tzH).join(' · ')+'<br>الرقم = متوسط حركة الذهب بالساعة (من القمة للقاع) بالدولار.</p></div>'+
+   '<div class="cd"><h4>📅 أيام الأسبوع</h4><canvas id="tzC2" width="700" height="360"></canvas><p>متوسط حركة اليوم كامل. الأربعاء أقوى يوم، والاثنين أهدى يوم.</p></div>'+
+   '<div class="cd"><h4>🏔️ قمة اليوم وقاعه — بأي جلسة؟</h4><p>⬆️ قمة اليوم: '+row(T.hi)+'</p><p>⬇️ قاع اليوم: '+row(T.lo)+'</p><p>💡 لندن نادراً تسوي قمة أو قاع اليوم — غالباً تكمّل اللي بدته آسيا، ونيويورك هي اللي تقرر.</p><p style="color:#9fa6d8;font-size:12px">'+S.map(s=>s[1]+' '+s[2]).join(' · ')+'</p></div>'+
+   '<div class="cd w"><h4>⏱️ عمر الحركة الحين</h4><div class="ag" id="tzAg"></div><p>نعدّ الشموع من آخر قمة أو قاع واضح، ونقارنها بمعدل الحركات اللي قبلها. إذا الحركة طوّلت وايد، الدخول معاها متأخر ومخاطرته أكبر.</p></div>'+
+   '</div><div class="ft">📊 '+mEsc(T.src)+' · '+T.days+' يوم · تعليم عام — مو توصية · النتائج السابقة ما تضمن المستقبل — التداول فيه مخاطرة</div>';
+  P.querySelector('.hd button').onclick=tzClose; tzBars($('tzC1'),H,H.map((_,i)=>i%3===0?String(i):''),top,v=>Math.round(v)); tzBars($('tzC2'),T.dow.map(x=>x[1]),T.dow.map(x=>x[0]),[T.dow.reduce((m,x,i,a)=>x[1]>a[m][1]?i:m,0)],v=>Math.round(v)+'$');
+  const ag=$('tzAg'); if(age){ ag.textContent=age.ic+' الحركة '+(age.up?'الصاعدة':'النازلة')+' صار لها '+age.age+' شمعة · المعدل '+age.avg+' — '+age.t; } else ag.textContent='⏳ نجيب الشارت…';
+  P.classList.add('on'); TZ.on=true; }); }
+function tzClose(){ const P=$('tzP'); if(P) P.classList.remove('on'); TZ.on=false; }
+{ const _a=ovlOpen; ovlOpen=function(){ return _a()||TZ.on; }; }
+//--- 🔌 الربط: كرت سحر (تحت «اشرح لي على الشارت») · نهاية شرح سحر
+{ const _c=mkCard; mkCard=function(k){ const r=_c.apply(this,arguments); try{ if(k==='tm'){ const G=$('t1oG'); if(G&&$('shT1o').classList.contains('on')){ const b=t1oBtn(G,'🕐','التحليل الزمني','متى الذهب يتحرك؟ أقوى الساعات · الأيام · قمة اليوم وقاعه · عمر الحركة',()=>tzOpen(),'g'); b.style.gridColumn='1/-1'; G.insertBefore(b,G.children[1]||null); } } }catch(_){} return r; }; }
+{ const _e=xdEnd; xdEnd=function(){ const r=_e.apply(this,arguments); try{ if(XD.k==='tm'){ const ct=document.querySelector('#xdP .ct'); if(ct){ const b=document.createElement('button'); b.type='button'; b.className='g'; b.textContent='🕐 التحليل الزمني'; b.onclick=()=>{ xdClose(); tzOpen(); }; ct.prepend(b); } } }catch(_){} return r; }; }
+Object.assign(window.__hq||{},{tz:()=>({on:TZ.on,age:(()=>{ try{ return tzAge(mkData('tm').d); }catch(e){ return e.message; } })()}),tzOpen:()=>tzOpen()});
 //=== 🗣️ v17.66 الشخصيات تتكلم طبيعي (جاسم 21:38 «نقدر نخليها تتكلم جنها طبيعيه لانه الصوت يطلع واهيا ثابته · وافضل كلهم علشان كلشي يصير باحترافيه كامله»)
 //    أي صوت شخصية بالمدينة والقاعات (snd/ · vsamp/crs_rec · voice/) ← اللي يتكلم:
 //    ① يسوي حركة الكلام (يدينه وجسمه — حركة talk بالمجسم) طول مدة الصوت كله (قبل: 5 ث بس وبعدها يوقف ثابت)
