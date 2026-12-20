@@ -576,8 +576,8 @@ const skyM=new THREE.Mesh(new THREE.PlaneGeometry(W2*2-1,WH-0.7),new THREE.MeshB
 const shells=[], shellMats=[], fins=[];
 const finM=new THREE.MeshStandardMaterial({color:0xF2B705,emissive:0x8a6000,metalness:.7,roughness:.3,transparent:true});
 function rng(sd){ return ()=>{ sd=(sd*16807)%2147483647; return (sd-1)/2147483646; }; }
-function mkFac(w,h,cols,seed){ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; const r=rng(seed); const ord=[...Array(cols).keys()].map(i=>[i,r()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]); return {c,t,cols,ord}; }
-function drawFacade(x,f,ratio,front,live){ const g=x.c.getContext('2d'), w=x.c.width, h=x.c.height, n=x.cols, cw=w/n, top=12, bot=h-44;
+function mkFac(w,h,cols,seed){ const c=document.createElement('canvas'); if(TXLM){ c.width=Math.round(w/2); c.height=Math.round(h/2); c._lw=w; c._lh=h; } else { c.width=w; c.height=h; }   /* 📱 v17.70: بالجوال الواجهات بنص الدقة (ذاكرة أقل 75%) */ const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; const r=rng(seed); const ord=[...Array(cols).keys()].map(i=>[i,r()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]); return {c,t,cols,ord}; }
+function drawFacade(x,f,ratio,front,live){ const g=x.c.getContext('2d'), w=x.c._lw||x.c.width, h=x.c._lh||x.c.height, n=x.cols, cw=w/n, top=12, bot=h-44; if(x.c._lw) g.setTransform(x.c.width/w,0,0,x.c.height/h,0,0);
   const q=g.createLinearGradient(0,0,w*0.7,h); q.addColorStop(0,'#0a1030'); q.addColorStop(.55,'#19235e'); q.addColorStop(1,'#090c2a'); g.fillStyle=q; g.fillRect(0,0,w,h);
   const all=f.n===0||f.n===9, k=all?n:Math.max(1,Math.round(n*(0.22+0.42*ratio))), on=new Set(x.ord.slice(0,k)), cool=new Set(x.ord.slice(0,k).filter((_,j)=>j%4===3));
   for(let i=0;i<n;i++){ const x0=i*cw+6, ww=cw-12;
@@ -590,7 +590,7 @@ function drawFacade(x,f,ratio,front,live){ const g=x.c.getContext('2d'), w=x.c.w
   g.fillStyle='#110e2a'; g.fillRect(0,bot,w,h-bot); g.fillStyle='#F2B705'; g.fillRect(0,bot,w,5); g.fillRect(0,0,w,4);
   if(front&&f.n===0){ const dx=Math.round(w*(f.door||0.426)); g.fillStyle='#FFF3C8'; g.fillRect(dx-50,top+40,100,bot-top-40); g.strokeStyle='#F2B705'; g.lineWidth=10; g.strokeRect(dx-55,top+35,110,bot-top-35); g.fillStyle='#1a1300'; g.fillRect(dx-2,top+40,4,bot-top-40); }
   if(f.n>0){ g.fillStyle='rgba(8,10,34,.85)'; rr(g,w-84,bot-70,66,52,12); g.fill(); g.fillStyle='#FFE08A'; g.font='800 40px Tj'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(f.lab,w-51,bot-43); }
-  x.t.needsUpdate=true; }
+  if(x.c._lw) g.setTransform(1,0,0,1,0,0); x.t.needsUpdate=true; }
 FB[0].door=0.5;
 FL.filter(f=>f.n>=0).forEach(f=>{ const L=mkFac(2048,296,28,f.n*97+11), S=L;
   const m=new THREE.MeshStandardMaterial({color:0x8a90b8,map:L.t,emissive:0xffffff,emissiveMap:L.t,emissiveIntensity:.5,roughness:.3,metalness:.4,transparent:true}); shellMats.push(m);
@@ -3685,7 +3685,7 @@ try{ clvDraw(false); }catch(_){}
 const FLN={kw:'الكويت',sa:'السعودية',ae:'الإمارات',qa:'قطر',bh:'البحرين',om:'عُمان',ye:'اليمن',iq:'العراق',jo:'الأردن',ps:'فلسطين',lb:'لبنان',sy:'سوريا',eg:'مصر',sd:'السودان',ly:'ليبيا',tn:'تونس',dz:'الجزائر',ma:'المغرب',mr:'موريتانيا',so:'الصومال',dj:'جيبوتي',km:'جزر القمر'};
 const FLO=['sa','ae','qa','bh','om','ye','iq','jo','ps','lb','sy','eg','sd','ly','tn','dz','ma','mr','so','dj','km'];
 const FLG={g:new THREE.Group(),it:[],pick:[],tex:{},U:{uT:{value:0},uN:{value:0}},glow:null};
-function flDraw(c,k){ const q=c.getContext('2d'), W=c.width, H=c.height; q.save(); q.clearRect(0,0,W,H);
+function flDraw(c,k){ const q=c.getContext('2d'), W=c._lw||c.width, H=c._lh||c.height; q.save(); if(c._lw) q.setTransform(c.width/W,0,0,c.height/H,0,0); q.clearRect(0,0,W,H);
   const G='#007A3D', R='#CE1126', K='#000000', Wh='#ffffff';
   const hs=(cols,ws)=>{ const tot=(ws||cols.map(()=>1)).reduce((a,b)=>a+b,0); let y=0; cols.forEach((cl,i)=>{ const h=H*(ws?ws[i]:1)/tot; q.fillStyle=cl; q.fillRect(0,Math.floor(y),W,Math.ceil(h)+1); y+=h; }); };
   const vs=(cols,ws)=>{ const tot=(ws||cols.map(()=>1)).reduce((a,b)=>a+b,0); let x=0; cols.forEach((cl,i)=>{ const w=W*(ws?ws[i]:1)/tot; q.fillStyle=cl; q.fillRect(Math.floor(x),0,Math.ceil(w)+1,H); x+=w; }); };
@@ -3723,7 +3723,7 @@ function flDraw(c,k){ const q=c.getContext('2d'), W=c.width, H=c.height; q.save(
     case 'dj': hs(['#6AB2E7','#12AD2B']); tri(W*0.43,Wh); star(W*0.14,H/2,H*0.1,5,'#D7141A'); break;
     case 'km': hs(['#FFC61E',Wh,'#CE1126','#3A75C4']); tri(W*0.4,'#3D8E33'); cres(W*0.11,H/2,H*0.17,H*0.06,0,H*0.145,Wh); [0.37,0.46,0.55,0.64].forEach(y=>star(W*0.165,H*y,H*0.028,5,Wh)); break; }
   q.restore(); }
-function flTex(k){ if(FLG.tex[k]) return FLG.tex[k]; const c=document.createElement('canvas'), hi=/^(sa|iq)$/.test(k); c.width=hi?960:480; c.height=hi?640:320; flDraw(c,k); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; t.userData={c,k}; FLG.tex[k]=t; return t; }
+function flTex(k){ if(FLG.tex[k]) return FLG.tex[k]; const c=document.createElement('canvas'), hi=/^(sa|iq)$/.test(k); c.width=hi?960:480; c.height=hi?640:320; if(TXLM){ c._lw=c.width; c._lh=c.height; c.width/=2; c.height/=2; }   /* 📱 v17.70: الأعلام بنص الدقة بالجوال */ flDraw(c,k); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; t.userData={c,k}; FLG.tex[k]=t; return t; }
 function flMat(k,s){ const m=new THREE.MeshStandardMaterial({map:flTex(k),side:THREE.DoubleSide,roughness:.86,metalness:0}); m.userData.s=s; m.userData.f=/^(sa|iq)$/.test(k)?1:0;   // الشهادة والتكبير تنقرأ صح من الوجهين
   m.onBeforeCompile=sh=>{ sh.uniforms.uT=FLG.U.uT; sh.uniforms.uN=FLG.U.uN; sh.uniforms.uS={value:m.userData.s}; sh.uniforms.uF={value:m.userData.f};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT; uniform float uS;\nfloat flG(float ph){ return 0.74+0.2*sin(uT*0.37+ph)+0.1*sin(uT*1.31+ph*2.1); }\nfloat flZ(float u,float v,float ph){ float g=flG(ph); float a1=u*13.2-uT*(2.6+1.4*g)+ph+v*0.85; float a2=u*27.0-uT*(4.4+2.0*g)+ph*1.37-v*1.9; float a3=u*6.0-uT*1.1+ph*0.6; float amp=(0.09+0.34*u)*uS*g; return amp*u*(sin(a1)+0.28*sin(a2)+0.35*sin(a3)); }')
@@ -7899,7 +7899,8 @@ function crsCorner(){ const G=LOB.g; if(!G) return; const M=(c,o)=>new THREE.Mes
   CRS.recAt=performance.now(); CRS.recSaid=false; crsLoad().then(()=>crsBoard()); }
 function crsRecSay(full){ const h=CRS.rec; if(full==null){ let d=''; try{ d=localStorage.getItem('gr-crs-rec')||''; }catch(_){} const td=new Date().toDateString(); full=d!==td; try{ localStorage.setItem('gr-crs-rec',td); }catch(_){} }
   try{ if(h){ say(h,full?CRT.hi:CRT.hi2,full?9:5); h.faceT=performance.now()+(full?30000:8000); } }catch(_){}
-  if(typeof SND!=='undefined'&&SND.off) return; try{ const a=crsAu(CRS.AU+(full?'crs_rec_hi':'crs_rec_hi2')+'.mp3?v=2'); a.play().catch(()=>{}); }catch(_){} }
+  if(typeof SND!=='undefined'&&SND.off) return; try{ if(typeof XD!=='undefined'&&XD.on) return; if(CRS.au&&!CRS.au.paused&&!/crs_rec/.test(CRS.au.src||'')) return; }catch(_){}   // 🔇 v17.70: الجازي ما تقاطع شرح خبير أو درس شغال
+  try{ const a=crsAu(CRS.AU+(full?'crs_rec_hi':'crs_rec_hi2')+'.mp3?v=2'); a.play().catch(()=>{}); }catch(_){} }
 //--- أول ما تدخل: توقف قدّام الجازي والشاشة جنبها، وتشرح
 function crsRecMeet(){ const f=$('lbFade'); try{ f.textContent=''; f.classList.add('on'); }catch(_){} setTimeout(()=>{ try{ lbLookAt(CSP.x,0,CSP.z,3.2,Math.PI,0.1); }catch(_){} try{ f.classList.remove('on'); }catch(_){} crsRecSay(); },280); }
 function crsRecDesk(){ try{ closeSheets(); }catch(_){} const {S,G}=t1oSheet('💁 الجازي — الاستقبال','حيّاك بقاعة الأدوات 🧰');
@@ -7967,12 +7968,12 @@ function xdEnd(){ const P=xdEl(), e=XPS[XD.i]; XD.end=true; XD.w0=0; P.classList
   const rd=P.querySelector('.rd'); let d=0; try{ d=ofaD(XD.i); }catch(_){} const fd=(()=>{ try{ return ofaHasFeed(); }catch(_){ return false; } })(); rd.textContent=fd?'📍 أداة '+e[2]+' الحين: '+ofaDT(d):'🔑 سجّل دخولك وتشوف شنو تقول أداة '+e[2]+' الحين'; rd.style.color=fd?(d>0?'#9ff5c8':d<0?'#ff9aa5':'#c9cdf2'):'#c9cdf2';
   P.querySelector('.ct').innerHTML='<button type="button" data-a="crs" class="g">🎓 الدورة كاملة</button><button type="button" data-a="ask">💬 اسأل '+mEsc(e[2])+'</button><button type="button" data-a="re">🔁 مرة ثانية</button>'; }
 function xdPlay(i){ const e=XPS[i]; if(!e) return; try{ closeSheets(); }catch(_){} crsLoad().then(d=>{ if(!(d&&d.xd&&d.xd.x&&d.xd.x[e[0]])){ toast('🔜 شرح '+e[2]+' يجهز قريباً'); return; }
-  const P=xdEl(); XD.i=i; XD.k=e[0]; XD.l=0; XD.on=true; XD.play=true; XD.end=false; XD.w0=0; XD.A=null; XD.B=null;
+  const P=xdEl(); XD.i=i; XD.k=e[0]; XD.l=0; XD.on=true; try{ BC.set('xd:'+e[0]); }catch(_){}   // 🧩 v17.70: لو طاحت وقت الشرح نعرف XD.play=true; XD.end=false; XD.w0=0; XD.A=null; XD.B=null;
   try{ XD.A=xdCv(true); XD.B=xdCv(false); }catch(er){ XD.err=er.message; }
   const ph=P.querySelector('.tp .ph'); ph.style.backgroundImage=''; ph.textContent=e[1]; xdFace(e[4]).then(u=>{ if(u&&XD.i===i){ ph.style.backgroundImage="url('"+u+"')"; ph.textContent=''; } }); P.querySelector('.tp b').textContent=e[1]+' '+e[2]+' يشرح '+e[6]; P.querySelector('.tp small').textContent='على الشارت الحي · '+(d.xd.x[e[0]].length)+' مراحل ~٤٠ ث';
   P.querySelector('.dots').innerHTML=d.xd.x[e[0]].map(()=>'<i></i>').join(''); P.classList.add('on'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.12; }catch(_){}
   cancelAnimationFrame(XD.raf); xdPaint(); xdLine(); }); }
-function xdClose(){ XD.on=false; clearTimeout(XD.tm); cancelAnimationFrame(XD.raf); try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} XD.A=null; XD.B=null; const P=$('xdP'); if(P) P.classList.remove('on','end'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.5; }catch(_){} }
+function xdClose(){ if(XD.on) try{ if(LOB.on) BC.set('stay:'+LOB.v); }catch(_){} XD.on=false; clearTimeout(XD.tm); cancelAnimationFrame(XD.raf); try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} XD.A=null; XD.B=null; const P=$('xdP'); if(P) P.classList.remove('on','end'); try{ if(typeof SND!=='undefined'&&SND.m) SND.m.gain.value=0.5; }catch(_){} }
 document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('#xdP .ct button'); if(!b) return; const a=b.dataset.a;
   if(a==='p') xdGo(XD.l-1); else if(a==='n'){ try{ if(CRS.au){ CRS.au.onended=null; CRS.au.pause(); } }catch(_){} xdGo(XD.l+1); }
   else if(a==='t'){ XD.play=!XD.play; b.textContent=XD.play?'⏸️':'▶️'; try{ if(XD.play) CRS.au.play().catch(()=>{}); else CRS.au.pause(); }catch(_){} if(!XD.play) clearTimeout(XD.tm); }
