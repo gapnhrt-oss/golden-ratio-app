@@ -6039,7 +6039,7 @@ function mkIconT(ic,col){ return tex(256,256,(g,w,h)=>{ g.fillStyle='#0b0c22'; g
 //--- 🏪 ركن الخبير
 function mkBooth(B,i){ const {add,S,gold,G}=B, e=XPS[i], o=MKS[i], acc=new THREE.Color(e[9]); const P=new THREE.Group(); P.position.set(o.x,0,o.z); P.rotation.y=o.ry; G.add(P);
   const dark=S(0x0b0c22,{roughness:0.35,metalness:0.4}), panel=S(0x121640,{roughness:0.7}), glass=new THREE.MeshStandardMaterial({color:0xcfe4ff,transparent:true,opacity:0.16,roughness:0.05,metalness:0.6,depthWrite:false,side:THREE.DoubleSide}), accM=new THREE.MeshBasicMaterial({color:acc});
-  const c=document.createElement('canvas'); c.width=768; c.height=432; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; AMK.scr[i]={c,t};
+  const c=document.createElement('canvas'); c.width=768; c.height=432; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; if(window.__hqLM){ t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; } AMK.scr[i]={c,t};   //--- 📱 v17.65 الجوال: بدون mipmaps (ذاكرة أقل)
   if(o.c){ // ☁️ ركن سحاب بالنص: منصة دايرية + شاشة + سحابة طايرة
     const dz=-0.3; add(new THREE.CylinderGeometry(3.4,3.6,0.26,48),S(0xffffff,{map:lbMarble('#ece6f7','rgba(120,100,170,A)',5,0),roughness:0.2}),0,0.13,dz,false,P); add(new THREE.TorusGeometry(3.5,0.05,8,64),gold,0,0.26,dz,false,P).rotation.x=Math.PI/2;
     add(new THREE.BoxGeometry(5.4,3.2,0.24),dark,0,2.6,-2.75,false,P); add(new THREE.PlaneGeometry(5.0,2.81),new THREE.MeshBasicMaterial({map:t}),0,2.7,-2.62,false,P); [[-2.8],[2.8]].forEach(([x])=>add(new THREE.BoxGeometry(0.12,3.4,0.3),gold,x,2.6,-2.75,false,P)); add(new THREE.BoxGeometry(5.7,0.12,0.3),gold,0,4.25,-2.75,false,P);
@@ -6052,7 +6052,7 @@ function mkBooth(B,i){ const {add,S,gold,G}=B, e=XPS[i], o=MKS[i], acc=new THREE
   add(new THREE.BoxGeometry(5.4,5.2,0.22),panel,0,2.6,0.12,false,P); [-2.72,2.72].forEach(x=>add(new THREE.BoxGeometry(0.12,5.3,0.32),gold,x,2.65,0.14,false,P)); add(new THREE.BoxGeometry(5.56,0.12,0.34),gold,0,5.26,0.14,false,P);
   add(new THREE.BoxGeometry(4.4,2.56,0.08),dark,0,2.95,0.26,false,P); add(new THREE.PlaneGeometry(4.2,2.36),new THREE.MeshBasicMaterial({map:t}),0,2.95,0.31,false,P); add(new THREE.BoxGeometry(4.4,0.05,0.1),accM,0,1.63,0.3,false,P);
   add(new THREE.PlaneGeometry(4.8,0.94),new THREE.MeshBasicMaterial({map:lbSign(e[1]+' '+e[2]+' · '+e[3],e[6],e[9]),transparent:true}),0,4.7,0.3,false,P);
-  add(new THREE.BoxGeometry(3.0,1.0,0.75),S(0x161a40,{roughness:0.45,metalness:0.25}),0,0.5,2.25,false,P); add(new THREE.BoxGeometry(3.2,0.07,0.95),S(0xffffff,{map:lbMarble('#f3eee4','rgba(150,120,80,A)',3+i,0),roughness:0.2}),0,1.04,2.25,false,P); add(new THREE.BoxGeometry(3.0,0.05,0.02),accM,0,0.86,2.63,false,P);
+  add(new THREE.BoxGeometry(3.0,1.0,0.75),S(0x161a40,{roughness:0.45,metalness:0.25}),0,0.5,2.25,false,P); add(new THREE.BoxGeometry(3.2,0.07,0.95),S(0xffffff,{map:(AMK.mbl=AMK.mbl||lbMarble('#f3eee4','rgba(150,120,80,A)',3,0)),roughness:0.2}),0,1.04,2.25,false,P); add(new THREE.BoxGeometry(3.0,0.05,0.02),accM,0,0.86,2.63,false,P);
   add(new THREE.PlaneGeometry(0.62,0.62),new THREE.MeshBasicMaterial({map:mkIconT(e[1],e[9]),transparent:true}),0,0.47,2.64,false,P);
   [-2.75,2.75].forEach(x=>{ add(new THREE.BoxGeometry(0.05,2.6,2.6),glass,x,1.3,1.45,false,P); add(new THREE.BoxGeometry(0.08,0.06,2.6),gold,x,2.6,1.45,false,P); });
   const rg=add(new THREE.RingGeometry(1.25,1.38,48),new THREE.MeshBasicMaterial({color:acc,transparent:true,opacity:0.75,polygonOffset:true,polygonOffsetFactor:-3}),0,0.03,4.3,false,P); rg.rotation.x=-Math.PI/2;
@@ -6065,7 +6065,7 @@ function mkBuild(){ const W=MKW, D=MKD, H=MKH; const B=hlBase({W,D,H,bg:0x05061a
   { const led=new THREE.MeshBasicMaterial({color:0xa98bff}); [[0,-D+0.1,0,W*2],[0,D-0.1,Math.PI,W*2],[-W+0.1,0,Math.PI/2,D*2],[W-0.1,0,-Math.PI/2,D*2]].forEach(([x,z,ry,l])=>{ add(new THREE.BoxGeometry(ry===0||ry===Math.PI?l:0.05,0.07,ry===0||ry===Math.PI?0.05:l),led,x,H-0.6,z); add(new THREE.BoxGeometry(ry===0||ry===Math.PI?l:0.06,0.06,ry===0||ry===Math.PI?0.06:l),gold,x,0.3,z); }); }
   mkCeil(add,W,D,H);
   { const r=add(new THREE.PlaneGeometry(3.4,D-1.2),S(0xffffff,{map:t1oRug('#3a1450','#4a1c64','#d4a640'),roughness:0.95,polygonOffset:true,polygonOffsetFactor:-2}),0,0.02,(D+0.4)/2+0.2); r.rotation.x=-Math.PI/2; r.renderOrder=3; }
-  AMK.scr=[]; XPS.forEach((e,i)=>mkBooth(B,i));
+  AMK.scr=[]; AMK.mbl=null; XPS.forEach((e,i)=>mkBooth(B,i));   // 📱 v17.65 رخامة الكاونتر وحدة مشتركة (كانت 13 صورة 1024×1024 ≈ 70MB — المدينة تنقفل بالآيفون بالقاعة)
   // الخروج + المصعد + كشك الدليل
   { add(new THREE.BoxGeometry(5.2,5.2,0.3),gold,0,2.6,D-0.2); add(new THREE.BoxGeometry(4.4,4.6,0.1),S(0x1a2a5a,{emissive:0x0a1a3a,roughness:0.2}),0,2.3,D-0.36); const e=add(new THREE.PlaneGeometry(3.6,0.66),new THREE.MeshBasicMaterial({map:lbSign('🚪 الاستقبال · البرج الرئيسي','',''),transparent:true}),0,5.6,D-0.4); e.rotation.y=Math.PI;   // 🧰 v17.47 القاعة صارت بالبرج الرئيسي جنب مسرح VIP
     add(new THREE.BoxGeometry(3.0,4.2,0.3),gold,-12,2.1,D-0.2); add(new THREE.BoxGeometry(2.4,3.7,0.1),S(0x5a2a8a,{metalness:0.6,roughness:0.3,emissive:0x1a0830}),-12,1.95,D-0.38); const l=add(new THREE.PlaneGeometry(3.4,0.6),new THREE.MeshBasicMaterial({map:lbSign('🎓 تبي تصير محلل؟','',''),transparent:true}),-12,4.7,D-0.4); l.rotation.y=Math.PI;
@@ -7851,10 +7851,12 @@ function crsBtn(G,k){ const e=crsX(k), i=CRS.ord.indexOf(k), pv=i>0?crsX(CRS.ord
     CRS.pv=true; try{ closeSheets(); }catch(_){} const {S,G}=t1oSheet('🎩 الدروس الخاصة — لك بس 🔒','مخفية عن الكل لين تقول · الخبير يشرح لك بروحك'); CRS.ord.forEach(k=>{ const e=crsX(k); t1oBtn(G,e[1],e[6],'مع '+e[2],()=>crsLoad().then(d=>d[k]?crsPlay(k,0):toast('🔜 تجهز قريباً'))); }); t1oBtn(G,'📝','الحجز (القديم)','',()=>_pd.apply(this,arguments)); S.classList.add('on'); }; }
 { const _a=ovlOpen; ovlOpen=function(){ return _a()||CRS.on; }; }
 //=== 🏛️ v17.64 الدورات بالبرج الرئيسي (جاسم 21:01 «شغلي كله بالمبنى الرئيسي — خلهم بالأكاديمية بس حطهم بالمبنى الرئيسي مع اللي حطيتهم · مرتب باحترافية»)
-//    قاعة الأدوات (جنب مسرح VIP): ركن «📚 الدورات» على الجدار الخلفي (مقابل باب «تبي تصير محلل؟») — شاشة فيها الـ13 دورة بالمستويات وحالتك بكل وحدة
 //    + زر بشريط القاعة + بدليل القاعة + ورقة باب القاعة + قائمة داليا بالاستقبال · والأكاديمية (الدور 8 · سعد) تظل مثل ما هي
-const CRSX=12, CRSZ=()=>MKD;
-function crsBoardDraw(g,w,h){ g.clearRect(0,0,w,h); const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#141a5c'); q.addColorStop(1,'#070a2a'); g.fillStyle=q; g.fillRect(0,0,w,h);
+//=== 💁 v17.65 (جاسم 21:15 «حط استقبال شخص يشرح اول ما ادخل وحط القائمه بجانبه»): أول ما تدخل قاعة الأدوات — الجازي (الاستقبال) على يسارك
+//    تشرح بصوتها (القاعة + الدورات: مبتدئ ← متوسط ← متقدم) وجنبها شاشة الدورات (انتقلت من الجدار الخلفي) · أول مرة باليوم الشرح كامل، بعدها ترحيب قصير
+const CREC={x:-3.4,z:8.6}, CBRD={x:-7.3,z:8.5}, CSP={x:-5.3,z:12.4}, CRT={hi:'هلا! أنا الجازي 👋 الدورات جنبي: 🟢 مبتدئ ← 🟡 متوسط ← 🔴 متقدم · ابدأ بإدارة المخاطر مع أمين',hi2:'هلا من جديد 👋 قائمة الدورات جنبي — كمّل من وين ما وقفت'};
+function crsBoardDraw(g,W,H){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(W/1280,0,0,H/1000,0,0); const w=1280, h=1000;
+  const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#141a5c'); q.addColorStop(1,'#070a2a'); g.fillStyle=q; g.fillRect(0,0,w,h);
   g.strokeStyle='#d6a640'; g.lineWidth=10; g.strokeRect(8,8,w-16,h-16); g.direction='rtl'; g.textBaseline='middle'; g.textAlign='center';
   g.fillStyle='#FFE08A'; g.font='800 76px Tj,system-ui'; g.fillText('📚 الدورات',w/2,78);
   g.fillStyle='#c9ccef'; g.font='700 32px Tj,system-ui'; g.fillText('كل خبير يشرح أداته بصوته · ٤ دروس + اختبار + شهادة'+(HQFR()?' · 🎁 ببلاش':''),w/2,146);
@@ -7866,23 +7868,39 @@ function crsBoardDraw(g,w,h){ g.clearRect(0,0,w,h); const q=g.createLinearGradie
       g.textAlign='right'; g.fillStyle=d[k]?'#ffffff':'#9aa0d0'; g.font='800 31px Tj,system-ui'; g.fillText(e[1]+' '+n+'. '+e[6],x+cw-20,yy+rh/2-10,cw-90);
       g.fillStyle='#b9bde6'; g.font='600 22px Tj,system-ui'; g.fillText('مع '+e[2],x+cw-20,yy+rh/2+20,cw-90);
       g.textAlign='left'; g.font='40px system-ui'; g.fillText(st,x+18,yy+rh/2+2); });
-    y+=Math.ceil(L.length/2)*(rh+10)+14; }); }
+    y+=Math.ceil(L.length/2)*(rh+10)+14; }); g.setTransform(1,0,0,1,0,0); }
 function crsBoard(){ const t=CRS.bt; if(!t||!t.image) return; try{ crsBoardDraw(t.image.getContext('2d'),t.image.width,t.image.height); t.needsUpdate=true; }catch(_){} }
-function crsCorner(){ const G=LOB.g; if(!G) return; const D=CRSZ(), x=CRSX, M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c},o||{}));
-  const gold=M(0xd4a640,{metalness:0.9,roughness:0.25}), put=(geo,mat,px,py,pz,ry)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(px,py,pz); if(ry) m.rotation.y=ry; G.add(m); return m; };
-  put(new THREE.BoxGeometry(5.0,3.9,0.3),gold,x,2.75,D-0.2);   // برواز ذهب
-  CRS.bt=tex(1280,1000,(g,w,h)=>crsBoardDraw(g,w,h)); put(new THREE.PlaneGeometry(4.6,3.55),new THREE.MeshBasicMaterial({map:CRS.bt}),x,2.75,D-0.37,Math.PI);
-  put(new THREE.PlaneGeometry(3.6,0.66),new THREE.MeshBasicMaterial({map:lbSign('📚 الدورات — بصوت الخبراء','',''),transparent:true}),x,5.2,D-0.4,Math.PI);
-  const rg=new THREE.Mesh(new THREE.RingGeometry(1.25,1.38,48),new THREE.MeshBasicMaterial({color:0xF2B705,transparent:true,opacity:0.75,polygonOffset:true,polygonOffsetFactor:-3})); rg.rotation.x=-Math.PI/2; rg.position.set(x,0.03,D-2.6); G.add(rg);
-  crsLoad().then(()=>crsBoard()); }
-try{ const C=LB_CFG.mk, D=MKD;
-  if(Array.isArray(C.AN)&&!C.AN.some(a=>a[0]==='crs')) C.AN.push(['crs',CRSX,D-2.4,1.7,'📚 الدورات — كل خبير يشرح أداته بصوته']);
-  if(Array.isArray(C.OB)) C.OB.push([CRSX-2.6,CRSX+2.6,D-0.6,D]);
+function crsCorner(){ const G=LOB.g; if(!G) return; const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c},o||{})), LM=!!window.__hqLM;
+  const gold=M(0xd4a640,{metalness:0.9,roughness:0.25}), navy=M(0x161a40,{roughness:0.45,metalness:0.25}), put=(geo,mat,px,py,pz,ry)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(px,py,pz); if(ry) m.rotation.y=ry; G.add(m); return m; };
+  // 📚 شاشة الدورات (واقفة على رجلين ذهب — وجهها للمدخل)
+  { const x=CBRD.x, z=CBRD.z; put(new THREE.BoxGeometry(3.84,3.04,0.18),gold,x,2.3,z); put(new THREE.BoxGeometry(3.66,2.86,0.04),M(0x05061a),x,2.3,z+0.1);
+    CRS.bt=LM?tex(1024,800,(g,w,h)=>crsBoardDraw(g,w,h)):tex(1280,1000,(g,w,h)=>crsBoardDraw(g,w,h)); if(LM){ CRS.bt.generateMipmaps=false; CRS.bt.minFilter=THREE.LinearFilter; }
+    put(new THREE.PlaneGeometry(3.6,2.81),new THREE.MeshBasicMaterial({map:CRS.bt}),x,2.3,z+0.125);
+    [-1.4,1.4].forEach(dx=>put(new THREE.CylinderGeometry(0.06,0.06,0.8,12),gold,x+dx,0.4,z)); put(new THREE.BoxGeometry(3.3,0.08,0.7),gold,x,0.04,z);
+    put(new THREE.PlaneGeometry(3.4,0.62),new THREE.MeshBasicMaterial({map:lbSign('📚 الدورات — من المبتدئ للمتقدم','',''),transparent:true}),x,4.2,z+0.05); }
+  // 💁 كاونتر الاستقبال + الجازي ورا
+  { const x=CREC.x, z=CREC.z+0.95; put(new THREE.BoxGeometry(2.8,1.02,0.8),navy,x,0.51,z); put(new THREE.BoxGeometry(3.0,0.07,1.0),gold,x,1.05,z); put(new THREE.BoxGeometry(2.8,0.05,0.02),new THREE.MeshBasicMaterial({color:0xF2B705}),x,0.84,z+0.41);
+    put(new THREE.PlaneGeometry(2.2,0.42),new THREE.MeshBasicMaterial({map:lbSign('💁 الاستقبال','',''),transparent:true}),x,0.5,z+0.41); }
+  const rg=new THREE.Mesh(new THREE.RingGeometry(1.25,1.38,48),new THREE.MeshBasicMaterial({color:0xF2B705,transparent:true,opacity:0.7,polygonOffset:true,polygonOffsetFactor:-3})); rg.rotation.x=-Math.PI/2; rg.position.set(CSP.x,0.03,CSP.z); G.add(rg);
+  const n0=LOB.hosts.length; hlHosts([['💁 الجازي · الاستقبال','hijab','staffw',CREC.x,CREC.z,0]]); const h=LOB.hosts[n0]; CRS.rec=h||null; if(h&&h.tag&&h.tag.parent){ h.tag.parent.remove(h.tag); h.tag=null; }
+  CRS.recAt=performance.now(); CRS.recSaid=false; crsLoad().then(()=>crsBoard()); }
+function crsRecSay(full){ const h=CRS.rec; if(full==null){ let d=''; try{ d=localStorage.getItem('gr-crs-rec')||''; }catch(_){} const td=new Date().toDateString(); full=d!==td; try{ localStorage.setItem('gr-crs-rec',td); }catch(_){} }
+  try{ if(h){ say(h,full?CRT.hi:CRT.hi2,full?9:5); h.faceT=performance.now()+(full?30000:8000); } }catch(_){}
+  if(typeof SND!=='undefined'&&SND.off) return; try{ const a=crsAu(CRS.AU+(full?'crs_rec_hi':'crs_rec_hi2')+'.mp3?v=2'); a.play().catch(()=>{}); }catch(_){} }
+//--- أول ما تدخل: توقف قدّام الجازي والشاشة جنبها، وتشرح
+function crsRecMeet(){ const f=$('lbFade'); try{ f.textContent=''; f.classList.add('on'); }catch(_){} setTimeout(()=>{ try{ lbLookAt(CSP.x,0,CSP.z,3.2,Math.PI,0.1); }catch(_){} try{ f.classList.remove('on'); }catch(_){} crsRecSay(); },280); }
+function crsRecDesk(){ try{ closeSheets(); }catch(_){} const {S,G}=t1oSheet('💁 الجازي — الاستقبال','حيّاك بقاعة الأدوات 🧰');
+  const b=t1oBtn(G,'📚','قائمة الدورات','🟢 مبتدئ ← 🟡 متوسط ← 🔴 متقدم · ٤ دروس + اختبار + شهادة',()=>crsList(),'g'); b.style.gridColumn='1/-1';
+  t1oBtn(G,'🔁','اسمع الشرح مرة ثانية','',()=>crsRecSay(true)); t1oBtn(G,'🧭','دليل الخبراء','13 خبير — اضغط وتروح له',()=>mkDir()); S.classList.add('on'); }
+try{ const C=LB_CFG.mk;
+  if(Array.isArray(C.AN)){ if(!C.AN.some(a=>a[0]==='crs')) C.AN.push(['crs',CBRD.x,CBRD.z+1.7,1.8,'📚 الدورات — من المبتدئ للمتقدم']); if(!C.AN.some(a=>a[0]==='rec')) C.AN.push(['rec',CREC.x,CREC.z+2.0,1.5,'💁 الجازي — الاستقبال']); }
+  if(Array.isArray(C.OB)) C.OB.push([CBRD.x-1.95,CBRD.x+1.95,CBRD.z-0.3,CBRD.z+0.4],[CREC.x-1.55,CREC.x+1.55,CREC.z+0.45,CREC.z+1.45]);
   if(Array.isArray(C.chips)&&!C.chips.some(c=>c[0]==='crs')){ const i=C.chips.findIndex(c=>c[0]==='k'); C.chips.splice(i>=0?i+1:C.chips.length,0,['crs','📚','الدورات']); }
-  const _b=C.build, _act=C.act, _go=C.go;
+  const _b=C.build, _act=C.act, _go=C.go, _tk=C.tick;
   C.build=function(){ const r=_b.apply(this,arguments); try{ crsCorner(); }catch(e){ CRS.err='corner '+e.message; } return r; };
-  C.act=k=>{ if(k==='crs'){ crsList(); return true; } return _act(k); };
-  C.go=k=>{ if(k==='crs'){ hlGo('crs',{crs:[CRSX,0,D-4.2,4,0,0.1]}); return; } return _go(k); }; }catch(e){ CRS.err='mk '+e.message; }
+  C.act=k=>{ if(k==='crs'){ crsList(); return true; } if(k==='rec'){ crsRecDesk(); return true; } return _act(k); };
+  C.go=k=>{ if(k==='crs'){ hlGo('crs',{crs:[CBRD.x,0,CBRD.z+3.2,3.4,Math.PI,0.06]}); return; } if(k==='rec'){ hlGo('rec',{rec:[CREC.x,0,CREC.z+2.9,3.4,Math.PI,0.08]}); return; } return _go(k); };
+  C.tick=function(){ const r=_tk?_tk.apply(this,arguments):undefined; try{ if(!CRS.recSaid&&LOB.on&&LOB.v==='mk'&&!LOB.cine&&performance.now()-(CRS.recAt||0)>1200){ CRS.recSaid=true; crsRecMeet(); } }catch(_){} return r; }; }catch(e){ CRS.err='mk '+e.message; }
 { const _s=crsSave; crsSave=function(p){ _s(p); try{ crsBoard(); }catch(_){} }; }
 { const _md=mkDir; mkDir=function(){ _md.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'📚','الدورات — من المبتدئ للمتقدم','كل خبير يشرح أداته بصوته · ٤ دروس + اختبار + شهادة',()=>crsList(),'g'); b.style.gridColumn='1/-1'; G.insertBefore(b,G.firstChild); }catch(_){} }; }
 { const _tg=tlGate; tlGate=function(){ _tg.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const b=t1oBtn(G,'📚','الدورات','كل خبير يشرح أداته بصوته · ٤ دروس + اختبار + شهادة',()=>crsList()); b.style.gridColumn='1/-1'; G.insertBefore(b,G.children[1]||null); }catch(_){} }; }
