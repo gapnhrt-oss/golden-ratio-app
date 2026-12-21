@@ -1298,92 +1298,8 @@ function chHost(g,w,S,by,bh,lec,NW,SS,PRE){   // 🎙️ نفس فقاعة مر�
   g.lineWidth=5*S; g.strokeStyle=who==='s'?'#d9608e':'#C67F0B'; g.beginPath(); g.arc(ax,ay,ar,0,Math.PI*2); g.stroke();
   const tx1=ax-ar-20*S, tmw=tx1-bx0-22*S; g.direction='rtl'; g.textAlign='right'; g.fillStyle=who==='s'?'#c2185b':'#9a6a00'; g.font='800 '+Math.round(24*S)+'px Tj'; g.fillText(rep?(who==='s'?'سبيچه — ترد عليكم 💬':'مردوف — يرد عليكم 💬'):PRE?(who==='s'?'سبيچه — قبل المحاضرة':'مردوف — قبل المحاضرة'):(who==='s'?'سبيچه — تشرح':'مردوف — يشرح')+(lec?' بالمحاضرة':NW?' الخبر':' الجلسة'),tx1,by+26*S);
   let fs=Math.round(Math.max(15*S,Math.min(31*S,(bh-48*S)/2.3))); g.font='800 '+fs+'px Tj'; let ls=chWrap(g,txt,tmw); while(ls.length>2&&fs>14*S){ fs-=1; g.font='800 '+fs+'px Tj'; ls=chWrap(g,txt,tmw); } g.fillStyle='#10133a'; const y1=by+46*S+fs*0.6; ls.slice(0,2).forEach((l,i)=>g.fillText(l,tx1,(ls.length>1?y1:by+46*S+(bh-46*S)/2-fs*0.1)+i*fs*1.22)); }   /* 🧹 v16.76 الكلام داخل الفقاعة دايماً (ما يطلع تحتها) */
-//--- 🔴 v16.77 (جاسم 15:56 «خلهم لايف عادي نفس اللايف العادي خل نفس القعده على اليسار يكون لايف صجي علشان الناس اتابع وتسال» ← «1–5 طبق»)
-//    وقت المحاضرة: نفس قعدة المجلس (الخلفية · الكراسي · الطاولة · نفس حركاتهم) — بالعرض يسار الشاشة (40%) والشارت يمين · بالتلفون فوق والشارت تحت
-//    🔴 لايف + عدد اللي بالمدينة · 💬 أسئلة الشاشة وردودهم · ✋ عندي سؤال (لفقرة «أسئلتكم») · ❤️🔥👏 تفاعل يطير للكل · 🔊 صوت المحاضرة بالتكبير
-const LVA={}, lvImg=n=>{ let im=LVA[n]; if(!im){ im=LVA[n]=new Image(); im.src=n==='bg'?'../vid/bg_majlis.webp':'../h3/'+n+'.webp'; } return im; };
-const LVSH={seat2:[6,320,384],gest:[6,400,400],look:[1,400,400]}, LVSN={seat2:'_seat2',gest:'_sitgest2',look:'_seatlook2'}, LVPZ={m:{s:'seat2',f:0,until:0,lg:-1},s:{s:'seat2',f:0,until:0,lg:-1}}, RXS=[];
-function lvPose(k,talk){ const P=LVPZ[k], now=Date.now(); if(P.talk!==talk){ P.talk=talk; P.until=0; } if(now<P.until) return P; const r=Math.random();
-  if(talk){ if(P.s==='gest'){ P.s='seat2'; P.f=0; P.until=now+1100+r*900; } else { let g=Math.floor(Math.random()*6); if(g===P.lg) g=(g+1+Math.floor(Math.random()*5))%6; P.lg=g; P.s='gest'; P.f=g; P.until=now+1400+r*1200; } }
-  else if(P.s==='look'||r<.62){ P.s='seat2'; P.f=r<.08?4:0; P.until=now+1800+r*2200; } else { P.s='look'; P.f=0; P.until=now+1600+r*1800; }
-  return P; }
-function lvViewers(){ try{ return Math.max(1,(CITY.list&&CITY.list.size)||0); }catch(_){ return 1; } }
+//--- 🎓 v17.75 (جاسم 21 ديسمبر 14:58 «6 طبق»): قعدة المجلس المرسومة بالتكبير (مردوف وسبيچه · الخلفية · الكراسي · الكلام) انشالت — المحاضرة صارت نفس شاشة اللايف بالموقع (tools/src/lcv.js)
 function rxSpawn(e){ if(!/^(❤️|🔥|👏)$/.test(e)) return; if(RXS.length>40) RXS.shift(); RXS.push({e,x:0.12+Math.random()*0.76,t0:Date.now(),d:2600+Math.random()*900,w:(Math.random()-0.5)*0.12}); }
-function liveBox(g,x,y,bw,bh,S,lec){ const t=Date.now(), sp=lec.who==='s'?'s':'m';
-  g.save(); rr(g,x,y,bw,bh,16*S); g.clip(); g.fillStyle='#0d1038'; g.fillRect(x,y,bw,bh);
-  const bg=lvImg('bg'); if(bg.complete&&bg.naturalWidth){ const r=Math.max(bw/bg.naturalWidth,bh/bg.naturalHeight), iw=bg.naturalWidth*r, ih=bg.naturalHeight*r; g.drawImage(bg,x+(bw-iw)/2,y+(bh-ih)*0.3,iw,ih); }
-  { const cx=x+bw*(sp==='m'?0.21:0.79), cy=y+bh*0.56, rg=g.createRadialGradient(cx,cy,bw*0.02,cx,cy,bw*0.3); rg.addColorStop(0,sp==='m'?'rgba(255,214,140,.28)':'rgba(255,176,206,.24)'); rg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=rg; g.fillRect(x,y,bw,bh); }
-  const sc=bh*0.6/404, fl=y+bh*0.95;
-  const tb=lvImg('p_tbl2'); if(tb.complete&&tb.naturalWidth){ const th=bh*0.3, tw=th*300/265; g.drawImage(tb,x+bw/2-tw/2,y+bh*0.94-th,tw,th); }
-  ['m','s'].forEach(k=>{ const P=lvPose(k,k===sp); let key=P.s, f=P.f, im=lvImg(k+LVSN[key]); if(!(im.complete&&im.naturalWidth)){ key='seat2'; f=0; im=lvImg(k+'_seat2'); } if(!(im.complete&&im.naturalWidth)) return;
-    const D=LVSH[key], ks=k==='s'?0.92:1, w=D[1]*sc*ks, hh=D[2]*sc*ks, cx=x+bw*(k==='m'?0.21:0.79); g.save(); g.translate(cx,fl); g.scale((k==='s'?-1:1)*0.93,1); g.drawImage(im,(f%D[0])*D[1],0,D[1],D[2],-w/2,-hh,w,hh); g.restore(); });
-  //🔴 لايف + الناس
-  g.direction='rtl'; g.textBaseline='middle'; g.font='800 '+Math.round(20*S)+'px Tj'; const lt='🔴 لايف', lw=g.measureText(lt).width+24*S; g.fillStyle=(Math.floor(t/800)%2)?'#e02424':'#b01010'; rr(g,x+bw-lw-10*S,y+10*S,lw,34*S,17*S); g.fill(); g.fillStyle='#fff'; g.textAlign='center'; g.fillText(lt,x+bw-lw/2-10*S,y+28*S);
-  g.font='700 '+Math.round(18*S)+'px Tj'; let vt='👀 '+lvViewers()+' بالمدينة يتابعون'; if(g.measureText(vt).width+lw+60*S>bw) vt='👀 '+lvViewers()+' يتابعون'; const vw=g.measureText(vt).width+22*S; g.fillStyle='rgba(6,8,30,.78)'; rr(g,x+bw-lw-vw-18*S,y+10*S,vw,34*S,17*S); g.fill(); g.fillStyle='#fff'; g.fillText(vt,x+bw-lw-vw/2-18*S,y+28*S);
-  if(lec.seg){ g.font='700 '+Math.round(17*S)+'px Tj'; const st=String(lec.seg).slice(0,28), sw=g.measureText(st).width+22*S; if(sw+vw+lw+40*S<=bw){ g.fillStyle='rgba(60,22,110,.85)'; rr(g,x+10*S,y+10*S,sw,32*S,16*S); g.fill(); g.fillStyle='#F6E6FF'; g.fillText(st,x+10*S+sw/2,y+27*S); } }
-  //❤️🔥👏 تفاعل يطير
-  for(let i=RXS.length-1;i>=0;i--){ const r=RXS[i], p=(t-r.t0)/r.d; if(p>=1){ RXS.splice(i,1); continue; } g.globalAlpha=Math.min(1,(1-p)*1.6); g.font=Math.round((34+14*Math.sin(p*3))*S)+'px sans-serif'; g.textAlign='center'; g.fillText(r.e,x+bw*(r.x+r.w*Math.sin(p*6)),y+bh*(0.84-p*0.7)); } g.globalAlpha=1;
-  g.restore(); g.save(); g.lineWidth=4*S; g.strokeStyle='#F2B705'; rr(g,x,y,bw,bh,16*S); g.stroke(); g.restore(); }
-function liveCap(g,x,y,cw,ch,S,lec){ if(ch<40*S) return; const who=lec.who==='s'?'s':'m', txt=lec.txt?chClean(lec.txt):'🎓 '+(chClean(lec.seg||'')||'المحاضرة شغالة الحين — تعال المجلس'), now=Date.now();
-  g.save(); g.direction='rtl'; g.textBaseline='middle'; let yy=y;
-  //💬 سؤال من الشاشة ورد مردوف/سبيچه
-  const HT=LVS.hostTxt&&now-LVS.hostTxt.at<25000?LVS.hostTxt:null, Q=SCH.slice().reverse().find(m=>now-m.at<90000&&!/^🎙/.test(m.n)&&!/^📣/.test(m.t));
-  if(false&&(Q||HT)&&ch>150*S){ const qh=Math.min(ch*0.42,(HT&&Q?96:60)*S);   /* 🚫 v17.15 الكلام تحت بس */ g.fillStyle='rgba(30,10,60,.92)'; rr(g,x,yy,cw,qh,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); const R=x+cw-12*S; let ly=yy+20*S;
-    const one=(t0,col,wt)=>{ g.textAlign='right'; g.fillStyle=col; fitFont(g,t0,cw-24*S,Math.round(20*S),wt); let t1=t0; while(t1.length>6&&g.measureText(t1).width>cw-24*S) t1=t1.slice(0,-2); if(t1!==t0) t1+='…'; g.fillText(t1,R,ly); ly+=30*S; };
-    if(Q) one('💬 '+Q.n+' يسأل: '+Q.t,'#E6D8FF',700);
-    if(HT) one('↩️ '+(HT.who==='s'?'سبيچه':'مردوف')+': '+chClean(HT.txt),'#FFE08A',800);
-    yy+=qh+8*S; }
-  const hh=Math.min(y+ch-yy,230*S); if(hh<40*S){ g.restore(); return; } g.fillStyle='rgba(255,255,255,.96)'; rr(g,x,yy,cw,hh,16*S); g.fill(); g.lineWidth=4*S; g.strokeStyle=who==='s'?'#d9608e':'#C67F0B'; g.stroke();
-  const R=x+cw-14*S, tw=cw-28*S; g.textAlign='right'; g.fillStyle=who==='s'?'#c2185b':'#9a6a00'; g.font='800 '+Math.round(Math.min(22*S,hh*0.2))+'px Tj'; g.fillText('🎙️ '+(who==='s'?'سبيچه تشرح':'مردوف يشرح'),R,yy+Math.min(22*S,hh*0.18));
-  const top2=Math.min(44*S,hh*0.34), av=hh-top2-8*S; let fs=Math.round(Math.min(30*S,av/1.3)); g.font='800 '+fs+'px Tj'; let ls=chWrap(g,txt,tw); while((ls.length*fs*1.24>av||ls.length>4)&&fs>13*S){ fs-=1; g.font='800 '+fs+'px Tj'; ls=chWrap(g,txt,tw); }
-  g.fillStyle='#10133a'; const n=Math.min(ls.length,4), yb=yy+top2+(av-n*fs*1.24)/2+fs*0.62; ls.slice(0,4).forEach((l,i)=>g.fillText(l,R,yb+i*fs*1.24)); g.restore(); }
-//--- 📺 v16.78 (جاسم 16:27 مع صورة لايف البرنامج: «نفس اللايف هذا بالضبط وارتب»): نفس شكل اللايف — الشارت على كل الشاشة · القعدة تحت يسار فوق الشارت (تذوب فيه) · فوق: صف لايف (الوقت · الجلسات · الخبر) · تحت: الكلام
-const MJC={c:null};
-function majScene(W,H,S,sp,c0){ let c=c0||MJC.c; if(!c){ c=MJC.c=document.createElement('canvas'); } if(c.width!==Math.round(W)||c.height!==Math.round(H)){ c.width=Math.round(W); c.height=Math.round(H); } const q=c.getContext('2d'); q.clearRect(0,0,W,H);
-  const bg=lvImg('bg'); if(bg.complete&&bg.naturalWidth){ const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight), iw=bg.naturalWidth*r, ih=bg.naturalHeight*r; q.drawImage(bg,(W-iw)/2,(H-ih)*0.62,iw,ih); }
-  if(sp){ const cx=W*(sp==='m'?0.21:0.79), rg=q.createRadialGradient(cx,H*0.6,W*0.02,cx,H*0.6,W*0.3); rg.addColorStop(0,sp==='m'?'rgba(255,214,140,.3)':'rgba(255,176,206,.26)'); rg.addColorStop(1,'rgba(0,0,0,0)'); q.fillStyle=rg; q.fillRect(0,0,W,H); }
-  const sc=H*0.66/404, fl=H*0.97, tb=lvImg('p_tbl2'); if(tb.complete&&tb.naturalWidth){ const th=H*0.33, tw=th*300/265; q.drawImage(tb,W/2-tw/2,H*0.965-th,tw,th); }
-  const heads={}; ['m','s'].forEach(k=>{ const P=lvPose(k,k===sp); let key=P.s, f=P.f, im=lvImg(k+LVSN[key]); if(!(im.complete&&im.naturalWidth)){ key='seat2'; f=0; im=lvImg(k+'_seat2'); } if(!(im.complete&&im.naturalWidth)) return;
-    const D=LVSH[key], ks=k==='s'?0.92:1, w=D[1]*sc*ks, hh=D[2]*sc*ks, cx=W*(k==='m'?0.21:0.79); q.save(); q.translate(cx,fl); q.scale((k==='s'?-1:1)*0.93,1); q.drawImage(im,(f%D[0])*D[1],0,D[1],D[2],-w/2,-hh,w,hh); q.restore(); heads[k]=[cx,fl-hh*0.98]; });
-  //🌫️ يذوب بالشارت: فوق ويمين
-  if(!c0){ q.save(); q.globalCompositeOperation='destination-in'; const gv=q.createLinearGradient(0,0,0,H); gv.addColorStop(0,'rgba(0,0,0,0)'); gv.addColorStop(0.3,'rgba(0,0,0,1)'); gv.addColorStop(1,'rgba(0,0,0,1)'); q.fillStyle=gv; q.fillRect(0,0,W,H);
-  const gh=q.createLinearGradient(0,0,W,0); gh.addColorStop(0,'rgba(0,0,0,1)'); gh.addColorStop(0.86,'rgba(0,0,0,1)'); gh.addColorStop(1,'rgba(0,0,0,0)'); q.fillStyle=gh; q.fillRect(0,0,W,H); q.restore(); }
-  return {c,heads}; }
-function pill(g,t,x,y,S,fs,bg,fg,al){ g.font='800 '+Math.round(fs*S)+'px Tj'; const tw=g.measureText(String(t).replace(/\d/g,'8')).width+24*S,   /* 📌 v16.93 (جاسم «سعر الذهب والجلسات يتحركون… ثبتهم») عرض ثابت مهما تغيرت الأرقام */ hh=(fs+14)*S, x0=al==='r'?x-tw:al==='c'?x-tw/2:x; g.fillStyle=bg; rr(g,x0,y,tw,hh,hh/2); g.fill(); g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,x0+tw/2,y+hh/2+1); return tw; }
-function liveInfo(g,w,y,hh,S,por){ const now=Date.now(), kt=new Date(now+3*36e5), clk=String(kt.getUTCHours()).padStart(2,'0')+':'+String(kt.getUTCMinutes()).padStart(2,'0')+':'+String(kt.getUTCSeconds()).padStart(2,'0');
-  g.save(); g.direction='rtl'; g.fillStyle='rgba(6,8,30,.72)'; g.fillRect(0,y,w,hh); g.fillStyle='rgba(242,183,5,.5)'; g.fillRect(0,y+hh-2*S,w,2*S);
-  const ch=[]; ch.push(['🔴 لايف '+clk,'#c81e3a','#fff']); ch.push(['👀 '+lvViewers()+' يتابعون','rgba(255,255,255,.12)','#fff']); if(!CHX._z) ch.push(['🔊 للصوت: اضغط الشاشة','#F2B705','#1a1300']);
-  { const t=new Date(now), yy=t.getUTCFullYear(), nthSun=(m,n)=>{ const d=new Date(Date.UTC(yy,m,1)); return Date.UTC(yy,m,1+(7-d.getUTCDay())%7+(n-1)*7); }, lastSun=m=>{ const d=new Date(Date.UTC(yy,m+1,0)); return Date.UTC(yy,m,d.getUTCDate()-d.getUTCDay()); };
-    const usD=now>=nthSun(2,2)+7*36e5&&now<nthSun(10,1)+6*36e5, ukD=now>=lastSun(2)+36e5&&now<lastSun(9)+36e5, day=Date.UTC(yy,t.getUTCMonth(),t.getUTCDate()), wd=t.getUTCDay();
-    const SE=[['آسيا 🌏',0,9],['لندن 🇬🇧',ukD?7:8,ukD?16:17],['نيويورك 🇺🇸',usD?12:13,usD?21:22]];
-    /* 🌏 v16.96 الجلسات انتقلت للهيدر جنب أعلى/أدنى اليوم */ }
-  { const E=(NWS.ev||[]).filter(e=>e.d>now).sort((a,b)=>a.d-b.d)[0]||((SCD&&SCD.ev)||[]).filter(e=>e.d>now).sort((a,b)=>a.d-b.d)[0]; if(E) ch.push(['📰 '+chClean(E.t).slice(0,por?16:24)+' · '+hms(E.d-now),'#7a1020','#ffe0e0']); }
-  let x=w-10*S; const fs=por?15:16; ch.forEach(([t,bg,fg])=>{ g.font='800 '+Math.round(fs*S)+'px Tj'; const tw=g.measureText(String(t).replace(/\d/g,'8')).width+24*S; if(x-tw<8*S) return; pill(g,t,x,y+(hh-(fs+14)*S)/2,S,fs,bg,fg,'r'); x-=tw+8*S; });
-  g.restore(); }
-function liveStudio(g,w,h,S,por,lec,o){ const sp=lec.who==='s'?'s':'m', now=Date.now(), Z=!!CHX._z;   /* 🧭 v16.95 بالتكبير: القعدة بالقائمة تحت — الشارت بروحه */
-  liveInfo(g,w,o.irY,o.irH,S,por);
-  //🛋️ القعدة تحت يسار (فوق الشارت)
-  const mw=Math.round(por?w*0.6:o.capH*1.6), mh=Math.round(por?mw/1.6:o.capH), mx=6*S, my=por?o.chatY-8*S-o.capH-4*S-mh:o.chatY-8*S-mh;   /* 🛋️ v16.94 (جاسم 21:39 «ننزل مردوف وسبيچه تحت») بالآيباد: القعدة تحت يسار بصف الكلام — ما تغطي الشارت */
-  const M=Z?{heads:{}}:majScene(mw,mh,S,sp); if(!Z) g.drawImage(M.c,mx,my);
-  g.save(); g.direction='rtl'; g.textBaseline='middle';
-  ['m','s'].forEach(k=>{ const hd=M.heads[k]; if(!hd) return; const on=k===sp; pill(g,(on?'🎙️ ':'')+(k==='m'?'مردوف':'سبيچه'),mx+hd[0],my+hd[1]-30*S,S,por?14:15,on?'#F2B705':'rgba(40,46,120,.88)',on?'#1a1300':'#fff','c'); });
-  //❤️🔥👏 يطير من القعدة
-  if(!Z) for(let i=RXS.length-1;i>=0;i--){ const r=RXS[i], p=(now-r.t0)/r.d; if(p>=1){ RXS.splice(i,1); continue; } g.globalAlpha=Math.min(1,(1-p)*1.6); g.font=Math.round((34+14*Math.sin(p*3))*S)+'px sans-serif'; g.textAlign='center'; g.fillText(r.e,mx+mw*(r.x+r.w*Math.sin(p*6)),my+mh*(0.7-p*1.1)); } g.globalAlpha=1;
-  //💬 سؤال الشاشة + الرد (فوق يمين الشارت) — 🚫 v17.15 (جاسم 18:25 «الجات لايروح بالشارت بس تحت افضل»): الكلام بشريط «نقاش الشاشة» تحت بس
-  { const HT=LVS.hostTxt&&now-LVS.hostTxt.at<25000?LVS.hostTxt:null, Q=SCH.slice().reverse().find(m=>now-m.at<90000&&!/^🎙/.test(m.n)&&!/^📣/.test(m.t));
-    if(false&&(Q||HT)){ const bw2=Math.min((o.cx1-o.cx0)*(por?0.96:0.5),700*S), bx=o.cx0+6*S, by2=o.top+22*S, bh2=((Q&&HT)?84:50)*S; g.fillStyle='rgba(30,10,60,.84)'; rr(g,bx,by2,bw2,bh2,14*S); g.fill(); g.lineWidth=2*S; g.strokeStyle='#c084fc'; g.stroke(); let ly=by2+25*S;
-      const one=(t0,col)=>{ g.textAlign='right'; g.fillStyle=col; fitFont(g,t0,bw2-24*S,Math.round(19*S),800); let t1=t0; while(t1.length>6&&g.measureText(t1).width>bw2-24*S) t1=t1.slice(0,-2); if(t1!==t0) t1+='…'; g.fillText(t1,bx+bw2-12*S,ly); ly+=32*S; };
-      if(Q) one('💬 '+Q.n+' يسأل: '+Q.t,'#E6D8FF'); if(HT) one('↩️ '+(HT.who==='s'?'سبيچه':'مردوف')+': '+chClean(HT.txt),'#FFE08A'); } }
-  //🎙️ اللي يتكلم + الفقرة (تحت يسار — نفس اللايف)
-  if(!Z){ const t1=(sp==='s'?'سبيچه':'مردوف')+' 🎙️ 🔴'; if(por){ const ty=my+mh-80*S; pill(g,t1,mx+8*S,ty,S,16,'#F2B705','#1a1300','l'); if(lec.seg) pill(g,String(lec.seg).slice(0,26),mx+8*S,ty+38*S,S,14,'rgba(6,8,30,.9)','#FFE08A','l'); }
-    else if(CAPOFF){ const tx=mx+mw+14*S, ty=my+(mh-86*S)/2; pill(g,t1,tx,ty,S,18,'#F2B705','#1a1300','l'); if(lec.seg) pill(g,String(lec.seg).slice(0,30),tx,ty+44*S,S,15,'rgba(6,8,30,.9)','#FFE08A','l'); } }   /* 🎙️ بالآيباد: اسم المتكلم داخل الكلام · لو الترجمة مخفية يطلع يمين القعدة */
-  //📝 الكلام (تحت — يمين القعدة · بالتلفون تحت الشارت بعرض الشاشة)
-  if(!Z&&!CAPOFF){ const who=sp, txt=lec.txt?chClean(lec.txt):'🎓 '+(chClean(lec.seg||'')||'المحاضرة شغالة الحين'), x0=por?12*S:mx+mw+12*S, x1=por?w-12*S:w-12*S, yy=por?o.chatY-6*S-o.capH:o.chatY-8*S-o.capH, hh=o.capH;   /* 📝 الكلام يمين القعدة لين طرف الشاشة */
-    if(x1-x0>120*S&&hh>40*S){ g.fillStyle='rgba(255,255,255,.95)'; rr(g,x0,yy,x1-x0,hh,16*S); g.fill(); g.lineWidth=4*S; g.strokeStyle=who==='s'?'#d9608e':'#C67F0B'; g.stroke();
-      const R=x1-14*S, tw=x1-x0-28*S, nm=(who==='s'?'سبيچه':'مردوف')+':'; g.textAlign='right'; g.font='800 '+Math.round(20*S)+'px Tj'; g.fillStyle=who==='s'?'#c2185b':'#9a6a00'; g.fillText('🎙️ '+nm,R,yy+20*S); if(!por&&lec.seg){ g.textAlign='left'; g.font='700 '+Math.round(15*S)+'px Tj'; g.fillStyle='#7a6a3a'; let sg=String(lec.seg).slice(0,40); while(sg.length>6&&g.measureText(sg).width>tw*0.5) sg=sg.slice(0,-2); g.fillText(sg,x0+14*S,yy+20*S); g.textAlign='right'; }
-      const av=hh-36*S; let fs=Math.round(Math.min(30*S,av/1.3)); g.font='800 '+fs+'px Tj'; let ls=chWrap(g,txt,tw); while((ls.length*fs*1.22>av||ls.length>3)&&fs>13*S){ fs-=1; g.font='800 '+fs+'px Tj'; ls=chWrap(g,txt,tw); }
-      g.fillStyle='#10133a'; const n=Math.min(ls.length,3), yb=yy+34*S+(av-n*fs*1.22)/2+fs*0.6; ls.slice(0,3).forEach((l,i)=>g.fillText(l,R,yb+i*fs*1.22)); } }
-  g.restore(); }
 //--- 🔊 صوت المحاضرة (بالتكبير · زر) — نفس صوت المجلس: كل سطر بملفه ومن نفس الثانية
 const LSND={on:false,au:null,u:'',A:null,tm:0}; let CAPOFF=false;   /* 📝 v16.95: زر الترجمة انشال — بالتكبير ما في ترجمة أبد · الشاشات الكبيرة بالمدينة مثل قبل */
 //--- 🔊 v16.92 (جاسم 21:26 «الصوت يروح ويرجع مادري شنو مشكلته»): السبب — كل سطر له ملف صوت، والموقع يبلغ المدينة بالسطر الحين كل 3 ثواني بس ← السطر الجديد يتأخر لين 3 ث ويبدأ من نصه
@@ -1404,7 +1320,7 @@ function chDrawP(g,w,h){ const por=h>w*1.05, S=por?w/640:Math.min(w,h*1.6)/1150,
   g.save(); g.setTransform(1,0,0,1,0,0); g.direction='rtl'; g.textBaseline='middle'; const bgq=g.createLinearGradient(0,0,0,h); bgq.addColorStop(0,'#0a1238'); bgq.addColorStop(1,'#050a22'); g.fillStyle=bgq; g.fillRect(0,0,w,h);
   const ok=CA&&CA.length>=3, mk=chMkt(CA), L=ok?CA[CA.length-1]:null, day=ok&&CHX.d1?(()=>{ const d=CHX.d1, p=L[4], pc=d[5]!=null?d[5]:d[1]; return {h:Math.max(d[2],p),l:Math.min(d[3],p),ch:p-pc,pct:(p-pc)/pc*100}; })():null;
   const hd=Math.round((por?152:92)*S); if(ok) chHead(g,w,hd,S,por,CA,day,mk,lec,NW,SS); else { g.fillStyle='#0d1446'; g.fillRect(0,0,w,hd); g.fillStyle='#F2B705'; g.fillRect(0,hd-3*S,w,3*S); g.textAlign='right'; g.fillStyle='#FFE08A'; g.font='800 '+Math.round(34*S)+'px Tj'; g.fillText('📈 الذهب · '+(TFN[CHX.tf]||CHX.tf),w-20*S,hd/2); }
-  const hostOn=!!(lec||NW||SS||PRE), LST=!!lec, lvIR=LST?Math.round((por?44:50)*S):0, lvCap=LST&&!Z?Math.round(por?Math.min(h*0.13,150*S):Math.min(h*0.21,165*S)):0,   /* 🛋️ v16.94 (جاسم 21:39) صف تحت: القعدة يسار + الكلام يمين ← الشارت كامل فوق */ bh=hostOn&&!LST?Math.round(Math.min(h*(por?0.15:0.17),130*S)):0, sigH=SIGL.n>0||(LVS.sig&&HQMEM)?Math.round(46*S):0, chatH=SCH.some(m=>now0-m.at<600e3)?Math.round((Z?(por?3:2):(por?4:(hostOn?2:3)))*(por?34:32)*S+(Z?16:22)*S):Math.round((Z?40:62)*S);   /* 📐 v17.12 بالتكبير أنحف */   /* 🧹 v16.76 الشات فاضي ← شريط صغير */
+  const hostOn=!!(lec||NW||SS||PRE), LST=false, lvIR=LST?Math.round((por?44:50)*S):0, lvCap=LST&&!Z?Math.round(por?Math.min(h*0.13,150*S):Math.min(h*0.21,165*S)):0,   /* 🛋️ v16.94 (جاسم 21:39) صف تحت: القعدة يسار + الكلام يمين ← الشارت كامل فوق */ bh=hostOn&&!LST?Math.round(Math.min(h*(por?0.15:0.17),130*S)):0, sigH=SIGL.n>0||(LVS.sig&&HQMEM)?Math.round(46*S):0, chatH=SCH.some(m=>now0-m.at<600e3)?Math.round((Z?(por?3:2):(por?4:(hostOn?2:3)))*(por?34:32)*S+(Z?16:22)*S):Math.round((Z?40:62)*S);   /* 📐 v17.12 بالتكبير أنحف */   /* 🧹 v16.76 الشات فاضي ← شريط صغير */
   const chatY=h-chatH, by=chatY-bh-(bh?22*S:0), top=hd+12*S+sigH+lvIR, bot=(bh?by:chatY)-14*S-lvCap;
   if(sigH){ const y0=hd+8*S; g.fillStyle='rgba(18,120,72,.94)'; rr(g,16*S,y0,w-32*S,sigH-8*S,12*S); g.fill(); g.lineWidth=3*S; g.strokeStyle='#3DD68C'; g.stroke(); g.textAlign='center'; g.fillStyle='#fff'; const sg=LVS.sig, st=sg&&HQMEM?(sg.st==='idea'?'⏳ توصية بتكتمل — '+(sg.side>0?'شراء 🟢':'بيع 🔴')+' · ننتظر شمعة التأكيد':'✅ توصية شغالة — '+(sg.side>0?'شراء 🟢':'بيع 🔴')+(ok&&sgMid(sg)?' · الحين '+((L[4]-sgMid(sg))*sg.side>=0?'+':'−')+fN(Math.abs((L[4]-sgMid(sg))*sg.side),2)+'$ لكل 0.01':'')):'🟢 فيه توصية شغالة الحين'+(HQMEM?' — تفاصيلها عندك بالتوصيات 📲':' — للمشتركين 🔒'); fitFont(g,st,w-80*S,Math.round(24*S),800); g.fillText(st,w/2,y0+(sigH-8*S)/2+1); }
   const pw=(NW||SS||NX||NK)?Math.round(Math.min(w*(por?0.9:0.36),460*S)):0, side=pw&&!por, pPh=(NX||NK)&&!NW&&!SS?Math.min(250*S,(bot-top)*0.4):Math.min(300*S,(bot-top)*0.45);
@@ -1454,7 +1370,6 @@ function chDrawP(g,w,h){ const por=h>w*1.05, S=por?w/640:Math.min(w,h*1.6)/1150,
     if(side) chOverNews(g,S,14*S,top,pw,bot-top,NW,SS,NX,NK); lecBadge(g,S,(side?pw+30*S:24*S),pw&&por?top+pPh+12*S:top+44*S);
   }
   if(hostOn&&!LST) chHost(g,w,S,by,bh,lec,NW,SS,PRE);
-  if(LST) liveStudio(g,w,h,S,por,lec,{irY:hd+6*S+sigH,irH:lvIR,top,bot,chatY,capH:lvCap,cx0:14*S,cx1:w-Math.round((por?122:150)*S)});
   chChat(g,w,S,chatY,chatH,por);
   g.restore(); }
 chDraw0=chDrawP;
@@ -1486,7 +1401,7 @@ function tfPaint(){ const bar=$('scrTF'); if(!bar) return; bar.querySelectorAll(
 { const _sp=scrZPaint; scrZPaint=function(){ const cv=$('scrZc'), dpr=Math.min(2,devicePixelRatio||1), W=innerWidth, H=innerHeight, tb=$('scrTF'), bc=$('scrZ').querySelector('.scrc'), xb=$('scrZx2');
     const xx=$('scrZx'), t0=Math.max(xb?xb.getBoundingClientRect().bottom+6:50, xx?xx.getBoundingClientRect().bottom+4:50), v=$('scrV'), t1=v&&!v.hidden?Math.max(t0,v.getBoundingClientRect().bottom+6):t0, b0=bc?bc.getBoundingClientRect().top-6:H-80, h=Math.max(200,Math.round(b0-t1)), w=W;   /* 🧭 v16.95 الفريم والأدوات نزلوا تحت ← الشارت يبدأ تحت زر الطلعة */
     cv.style.top=t1+'px'; cv.style.width=w+'px'; cv.style.height=h+'px'; if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
-    CHX._z=1; try{ chDraw(cv.getContext('2d'),cv.width,cv.height); } finally{ CHX._z=0; } try{ mjPaint(); }catch(_){} }; }
+    CHX._z=1; try{ chDraw(cv.getContext('2d'),cv.width,cv.height); } finally{ CHX._z=0; } }; }
 { const _sz3=scrZoom; scrZoom=function(){ CHX.pan=0; const r=_sz3.apply(this,arguments); try{ liveBtns(); remBtn(); }catch(_){} try{ tfPaint(); brAsk('hqUI',{of:1}); brAsk('scrLog',{k:'zoom'}); }catch(_){} return r; }; new MutationObserver(()=>{ if($('scrZ').hidden&&!OFF.on) brAsk('hqUI',{of:0}); }).observe($('scrZ'),{attributes:true,attributeFilter:['hidden']}); }
 //=== 📺 v16.62 الشاشات مثل اللايف بدون مردوف وسبيچه (جاسم 07:15 «الناس تكتب اي فريم و اي ادات يبون او نخليها اوتو بالتحليل وكل مره يتبدل بشكل احترافي ونحط توقعات… التوصيه بتكتمل… ونشيل فكرة الافكار» · 07:23 «طبق الكل»)
 //    🔄 جولة أوتو (كل 40 ث أداة على فريم — نفس الخطوة عند الكل لأنها بالساعة) · 🗳️ طلبات الناس من شريط النقاش أو أزرار التكبير · 🧭 لوحة الإجماع · ⏳ توصية بتكتمل ← ✅ تأكدت · 🎙️ مردوف وسبيچه قبل المحاضرة بـ10 د
@@ -3634,10 +3549,8 @@ addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e
     [['zIn','➕ قرّب'],['zOut','➖ بعّد'],['vzIn','↕➕ مدّد'],['vzOut','↕➖ صغّر']].forEach(([i,t])=>{ const b=$(i); if(b){ b.textContent=t; zp.append(b); } });
     const zr=mk('zR','zb','↺ رجّع'); zr.onclick=e=>{ e.stopPropagation(); CHX.pan=0; CHX.zm=1; CHX.vz=1; CHX.vp=0; scrZPaint(); }; zp.append(zr);
     const m=document.createElement('div'); m.className='dkm'; m.id='dkM'; [tfT,zmT,$('remB'),$('rxB1'),$('rxB2'),$('rxB3'),br,$('cpZ'),$('scrCi'),$('scrCs')].forEach(e=>{ if(e) m.append(e); });
-    const j=document.createElement('div'); j.className='dkj'; j.id='dkJ'; j.hidden=true; j.innerHTML='<div class="mjw"><canvas id="mjC"></canvas><button type="button" id="mjS" class="off" aria-label="صوت المحاضرة">🔇</button></div>';
-    const go=$('scrGo'); if(go){ go.textContent='🎓 روح المجلس'; j.append(go); }
-    { const lb=$('lvB'); if(lb) tl.append(lb); } tf.classList.add('pop'); tf.hidden=true; dk.append(tl,m,j,tf,zp); { const rw=$('scrRow'); if(rw) rw.remove(); }   // 👁️ اخفِ الأدوات آخر صف الأدوات · الصف القديم فضى
-    $('mjS').onclick=e=>{ e.stopPropagation(); if(sh) sh.call($('mjS'),e); };   // 🔇/🔊 على القعدة = نفس زر الصوت القديم (يفتح عناصر الصوت بالآيفون)
+    const go=$('scrGo'); if(go) go.textContent='🎓 المحاضرة';   // 🎓 v17.75 القعدة المرسومة (dkJ) انشالت
+    { const lb=$('lvB'); if(lb) tl.append(lb); } tf.classList.add('pop'); tf.hidden=true; dk.append(tl,m,tf,zp); { const rw=$('scrRow'); if(rw) rw.remove(); }   // 👁️ اخفِ الأدوات آخر صف الأدوات · الصف القديم فضى
     const pops=[[tfT,tf],[zmT,zp]], shut=()=>pops.forEach(([b,p])=>{ p.hidden=true; b.classList.remove('on'); });
     pops.forEach(([b,p])=>{ b.onclick=e=>{ e.stopPropagation(); const op=p.hidden; shut(); if(op){ p.hidden=false; b.classList.add('on'); try{ tfPaint(); }catch(_){} } }; p.addEventListener('click',e=>e.stopPropagation()); });
     tf.addEventListener('click',e=>{ if(e.target.closest('button[data-tf]')&&!CHX.lec) setTimeout(shut,160); },true);   // تختار فريم ← تنسكر
@@ -3759,16 +3672,7 @@ function flagStep(dt){ const G0=FLG.g; G0.visible=plazaG.visible||!!WK; if(!G0.v
   FLG.it.forEach(f=>{ f.fg.rotation.y=w+0.07*Math.sin(FLG.U.uT.value*0.8+f.ph)+0.03*Math.sin(FLG.U.uT.value*2.3+f.ph*1.7); }); }
 { const _stF=step; step=function(dt){ _stF(dt); try{ flagStep(dt); }catch(_){} }; }
 { const _tpF=tap; tap=function(x,y){ try{ if(FLG.g.visible&&FLG.pick.length){ ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),curCam()); const h=ray.intersectObjects(FLG.pick,false)[0]; if(h){ const o2=ray.intersectObjects(pick,false).concat(ray.intersectObjects(scrPick,false)).filter(i=>i.distance<h.distance); if(!o2.length){ toast('🤍 حيّاكم أهل '+h.object.userData.n); return; } } } }catch(_){} return _tpF(x,y); }; }
-function dockPaint(){ const Z=$('scrZ'), dk=Z&&Z.querySelector('.scrc.dk'), j=$('dkJ'); if(!dk||!j) return; const on=!!(CHX.lec||lvPre()||ALS.live);
-  if(j.hidden===on){ j.hidden=!on; dk.classList.toggle('mj',on); if(!Z.hidden) try{ scrZPaint(); }catch(_){} }
-  const b=$('mjS'); if(b){ const t=LSND.on?'🔊':'🔇'; if(b.textContent!==t) b.textContent=t; b.classList.toggle('off',!LSND.on); b.title=LSND.on?'اكتم صوت المحاضرة':(CHX.lec?'شغّل صوت المحاضرة':'جهّز الصوت — يشتغل أول ما تبدأ'); } }
-//🛋️ القعدة بالقائمة تحت (مردوف وسبيچه + أسماءهم + ❤️🔥👏 تطير منهم)
-function mjPaint(){ const c=$('mjC'), j=$('dkJ'); if(!c||!j||j.hidden||$('scrZ').hidden) return; const r=c.getBoundingClientRect(); if(r.width<20) return; const dpr=Math.min(2,devicePixelRatio||1), W=Math.round(r.width*dpr), H=Math.round(r.height*dpr); if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
-  const lec=CHX.lec, sp=lec?(lec.who==='s'?'s':'m'):'', S=W/200, now=Date.now(), M=majScene(W,H,S,sp,c), q=c.getContext('2d');
-  q.save(); q.direction='rtl'; q.textBaseline='middle';
-  ['m','s'].forEach(k=>{ const hd=M.heads[k]; if(!hd) return; const on=k===sp, t=(on?'🎙️ ':'')+(k==='m'?'مردوف':'سبيچه'); q.font='800 '+Math.round(14*S)+'px Tj'; const tw=q.measureText(t.replace(/\d/g,'8')).width+24*S, x=Math.max(tw/2+2,Math.min(W-tw/2-2,hd[0])); pill(q,t,x,Math.max(2,hd[1]-30*S),S,14,on?'#F2B705':'rgba(40,46,120,.9)',on?'#1a1300':'#fff','c'); });
-  for(let i=RXS.length-1;i>=0;i--){ const x=RXS[i], p=(now-x.t0)/x.d; if(p>=1){ RXS.splice(i,1); continue; } q.globalAlpha=Math.min(1,(1-p)*1.6); q.font=Math.round((22+8*Math.sin(p*3))*S)+'px sans-serif'; q.textAlign='center'; q.fillText(x.e,W*(x.x+x.w*Math.sin(p*6)),H*(0.78-p*0.8)); } q.globalAlpha=1;
-  q.restore(); }
+function dockPaint(){}   /* 🎓 v17.75 القعدة المرسومة بالتكبير انشالت (المحاضرة = شاشة اللايف بالموقع) */
 function cpPaint(){ const r=$('cpZ'); if(!r) return; const s=CP.s; if(!HQMEM||!s||CHX.lec){ if(!r.hidden){ r.hidden=true; try{ scrZPaint(); }catch(_){} } return; } const wasH=r.hidden; r.hidden=false; const v=s.v||{}, now=Date.now(), m=Math.max(0,Math.ceil(((s.cur+2400)*1000-now)/60e3)), cl=Math.max(0,Math.ceil((s.nxt*1000-now)/60e3)), L=s.last||{};
   r.querySelectorAll('[data-cp]').forEach(b=>{ const k=+b.dataset.cp; b.disabled=!s.open; b.classList.toggle('on',v.me===k); b.querySelector('i').textContent=s.open||v.up||v.dn?'· '+(k>0?v.up||0:v.dn||0):''; });
   r.querySelector('small').textContent=(s.open?(v.me?'✅ اخترت '+(v.me>0?'صاعدة':'نازلة')+' — تقدر تغيّر · ':'')+'⏳ باقي '+cl+' د على بداية الساعة · +5 لو صح':'🔒 التصويت يفتح بعد '+m+' د (من الدقيقة 40 بكل ساعة) · +5 لو صح')+(L.res!=null&&L.n?' · آخر ساعة '+(L.res>0?'🟢 صاعدة':L.res<0?'🔴 نازلة':'⚪ ثابتة')+' — '+L.ok+' من '+L.n+' توقّعوها':'')+' · تعليم ولعب مو توصية';
@@ -8418,6 +8322,25 @@ function gcStep(dt){ if(!GCL.g){ if(T1O.g&&T1O.lux) try{ gcBuild(); }catch(e){ G
   if(d<4.6&&now-GCL.hiAt>180e3&&now-(T1O.hiAt||0)>7000){ GCL.hiAt=now; gcSay('hi'); } }
 { const _cs=castStep; castStep=function(dt,cm){ try{ gcStep(dt); }catch(e){ GCL.err=e.message; } return _cs(dt,cm); }; }
 Object.assign(window.__hq,{gc:()=>({g:!!GCL.g,lu:!!GCL.lu,clean:GCL.clean,px:GCL.px&&GCL.px.price,js:GCL.js&&GCL.js.at,wz:!!GCL.wz,err:GCL.err,pos:GCL.lu&&[+GCL.lu.g.position.x.toFixed(2),+GCL.lu.g.position.z.toFixed(2)]}),gcOpen:()=>gcOpen(),gcAsk:k=>gcSay(k),gcLine:k=>gcLine(k),gcSaid:()=>GCL.said,gcBufT:k=>gcBuf(k).then(x=>x&&{du:+x.du.toFixed(3),g:+x.g.toFixed(2),st:+x.st.toFixed(3)}),gcGo:()=>{ const w=gcW(0,3.2); __hq.t1oPut(w[0],w[1],GCL.th+Math.PI); return w; }});
+//=== 🎓 v17.75 (جاسم 21 ديسمبر 14:50 «المحاضره بالمدينه افضل تكون نفس هالشكل علشان اذا سوينا شي جديد نعدل على نفس الشكل ونعتمدها بكل مكان» ← 14:58 «1–6 طبق»)
+//    ① كل «ادخل المحاضرة» بالمدينة (🎓 الشريط · الصفوف · المسرح · المكتب · «خذني» · الشاشات وقت المحاضرة) ← الموقع يفتح نفس شاشة اللايف فوق المدينة
+//       (الروابط «#hosts» يمسكها الموقع وإنت بالمدينة — window.__hqLec · الشاشات هني ← brAsk('lecLive'))
+//    ② «⬅️ المدينة» (أو ✕) يرجعك نفس مكانك: المدينة ما تنقفل — توقف رسمها وصوتها بس ④ تظل محسوب «بالمدينة»
+//    ③ ❤️🔥👏 · ✋ سؤال · 💬 شات الشاشة · 👥 العدد — فوق اللايف بس لما تكون من المدينة
+//    ⑤ أوتو: المحاضرة بدت وإنت بالمسرح الكبير أو الصفوف · أو دخلتهم وهي شغالة (مرة لكل دخلة) · والتكبير مفتوح وقت ما تبدأ ← نفس الشي
+//    ⑥ قعدة مردوف وسبيچه المرسومة بالتكبير انشالت (الشاشات الكبيرة تظل تعرض الشارت وكلامهم مثل التلفزيون)
+const LCVC={on:false,lv:false,hall:''};
+function lecGo(){ if(!HQMEM||window.parent===window) return false; if(LCVC.on) return true; try{ closeSheets(); }catch(_){} try{ closeCard(); }catch(_){} try{ const z=$('scrZ'); if(z&&!z.hidden) z.hidden=true; }catch(_){} return brAsk('lecLive',{nick:(typeof wkNick!=='undefined'&&wkNick)||''}); }
+addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='lecLiveSt') return; LCVC.on=!!d.on; window.__hqPause=LCVC.on;
+  try{ const a=acGet(); if(a){ if(LCVC.on) a.suspend().catch(()=>{}); else a.resume().catch(()=>{}); } }catch(_){} try{ if(LCVC.on&&typeof gcStop==='function') gcStop(); }catch(_){} });
+//--- 🖥️ الشاشات وقت المحاضرة ← اللايف (بدل التكبير)
+{ const _z=scrZoom; scrZoom=function(){ if(CHX.lec&&lecGo()) return; return _z.apply(this,arguments); }; }
+//--- ⑤ أوتو
+setInterval(()=>{ try{ const lv=!!CHX.lec, hall=(LOB.on&&(LOB.v==='op'||LOB.v==='cls'))?LOB.v:'', started=lv&&!LCVC.lv, entered=!!hall&&hall!==LCVC.hall; LCVC.lv=lv; LCVC.hall=hall;
+  if(!lv||LCVC.on||!HQMEM||window.parent===window) return;
+  if(hall&&(started||entered)){ try{ toast('🎓 المحاضرة شغالة — نفتحها لك'); }catch(_){} setTimeout(()=>{ if(CHX.lec&&!LCVC.on) lecGo(); },1200); return; }
+  if(started&&!$('scrZ').hidden) lecGo(); }catch(_){} },1500);
+Object.assign(window.__hq,{lec:()=>({on:LCVC.on,lv:LCVC.lv,hall:LCVC.hall,pause:!!window.__hqPause}),lecGo:()=>lecGo()});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
