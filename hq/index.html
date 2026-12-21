@@ -2784,6 +2784,7 @@ function ptsGot(d,k){ PTS.d=d; if(d&&d.add>0) toast('⭐ +'+d.add+' نقطة'+(k
 function rpMake(m,x,z,fl){ const look=AV.some(a=>a[0]===m.look)?m.look:'ghutra', o=avatar((FR.some(f=>f.pid&&f.pid===m.pid)?'⭐ ':'')+(m.b||'')+(LVI[+m.lv||0]||'')+'👤 '+String(m.nick||'زائر').slice(0,16),look,0,0,0,x,z,scene,fl||0,RPL); o.walker=true; o.rp=true; o.rid=m.id; o.pid=m.pid||''; o.rnick=String(m.nick||'زائر').slice(0,16); o.title='👤 شخص حقيقي بالمدينة'; return o; }
 function cityNet(d){ const ev=d.ev;
   if(ev==='sc'){ scAdd(d.nick,d.txt); return; }
+  if(ev==='dw'){ const tx=String(d.txt||'').replace(/[<>]/g,'').trim().slice(0,80); if(!tx) return; SCH.push({n:String(d.nick||'زائر').slice(0,16),t:tx,at:Date.now(),me:false,dw:String(d.k||'u')}); if(SCH.length>30) SCH.shift(); try{ chPaint(); }catch(_){} return; }   /* ☕ v17.77 رسايل الديوانية (الناس + الخبراء + مردوف وسبيچه + الأخبار) بشاشات المدينة — بدون ما تنحسب طلبات للمحاضرة */
   if(ev==='rx'){ rxSpawn(String(d.e||'')); return; }
   if(ev==='me'){ CITY.me=d.id||CITY.me; if(d.pid) CITY.pid=d.pid; return; }
   if(ev==='sync'){ const ids=new Set(); (d.list||[]).forEach(m=>{ ids.add(m.id); CITY.list.set(m.id,m); frSeen(m); }); [...CITY.list.keys()].forEach(k=>{ if(!ids.has(k)){ CITY.list.delete(k); rpDrop(k); } }); cityChip(); return; }
