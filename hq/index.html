@@ -8229,6 +8229,195 @@ setInterval(teTick,500);
 { const C=LB_CFG.thr, _go=C.go, ch=C.chips.slice(); const i=ch.findIndex(c=>c[0]==='ask'); ch.splice(i>=0?i+1:3,0,['all','❓','كل الأدوات'],['top','🏅','الأذكى']); C.chips=ch;
   C.go=k=>{ if(k==='all'){ teAll(); return; } if(k==='top'){ teTop(); return; } return _go(k); }; }
 Object.assign(window.__hq||{},{te:()=>({cur:TE.cur,k:TE.k,skip:TE.skip,steps:TE.steps.length,done:Object.keys(TE.done).length,rows:TE.rows,vOpen:TE.vOpen,vMine:TE.vMine,verdict:TE.verdict,db:TE.db,dbL:TE.dbL,q:TE.q?{id:TE.q.id,k:TE.q.k}:null,qMine:TE.qMine,qr:TE.qr?{r:TE.qr.r,n:TE.qr.n}:null,pd:TE.pd,pdN:TE.pdN,board:TE.board,nt:TE.nt,panel:TE.el?!TE.el.hidden:false,nx:TE.nx?TE.nx.textContent:'',err:TE.err}),teAt:t=>teAt(t),teAll:()=>teAll(),teTop:()=>teTop(),teStart:(k,off)=>{ const t0=Date.now()-(off||0); TE.cur=null; teStart({k,t0},Date.now()); TE.force={r:90000,d:45000,q:105000}[k]||60000; },teMsg:(a,d)=>window.postMessage({t:'thrEvR',a,d},location.origin)});
+//=== 💰 v17.74 (جاسم 21 ديسمبر 10:29 «حاسبة الذهب اول ماتدخل البرج الرئيسي · موظفه حق الحاسبه وتشرح بالكلام جم صار الذهب على كل غرام · وخلفها لوحه لايف · ويكون بجانبها محل ذهب»
+//    ← 10:34 «تقول الرقم… تشرح كأنها شخص طبيعي وتنصح الناس الي تسال ك استثمار وتقول جم كان الذهب قبل وبعد · والمحل ديكور» ← 10:39 «طبق» 1–5)
+//    💰 ركن الذهب مكان الجلسة اليمين عند المدخل (أول شي تشوفه وإنت داخل): كاونتر «حاسبة الذهب» + لولوة (تقول الأرقام بصوتها — استثناء جاسم لها بس)
+//    📈 لوحة لايف وراها (الأونصة · غرام 24/22/21/18 بالدينار · اليوم · قبل أسبوع/شهر/سنة) · 🏪 محل ذهب ديكور جنبها
+//    الأسعار: gold-price (كل 30 ث) · النصوص: media/gcal/now.json (gcal كل ربع ساعة) · الصوت: مكتبة فجر media/gcal/lib · الحاسبة: الوزن × العيار + المصنعية · الزكاة · 5 أسئلة بصوتها
+//    النصيحة عامة بس + «معلومة عامة مو نصيحة مالية» · ما في توقعات للسعر القادم
+const GCLU='https://vrimrmltlmmwapxpvgeh.supabase.co', GCLK={'24':1,'22':0.916,'21':0.875,'18':0.75};
+const GCL={P:[6.6,8.9],E:[-1,12.5],th:0,g:null,lu:null,brdT:null,shop:null,px:null,pxAt:0,pxBusy:0,js:null,jsAt:0,jsBusy:0,au:null,hiAt:0,cleanT:0,cleanN:0,clean:0,wz:null,kar:'24',w:'',mk:'',err:null,buf:new Map(),srcs:[],out:null,seqN:0,preAt:0,said:null};
+function gcW(lx,lz){ const c=Math.cos(GCL.th), s=Math.sin(GCL.th); return [GCL.P[0]+lx*c+lz*s, GCL.P[1]-lx*s+lz*c]; }
+const gcF3=v=>isFinite(v)?(+v).toFixed(3):'—';
+function gcG24(){ const p=GCL.px; return p&&p.price>0?p.price/31.1035*(p.kwd||0.307):0; }
+function gcShut(){ const p=GCL.px; if(p&&(p.still||0)>=180) return true; try{ return typeof thrMktClosed==='function'&&thrMktClosed(); }catch(_){ return false; } }
+//--- 🧹 الجلسة اليمين عند المدخل تنشال (الكنب · الكراسي · الطاولة · الأباجورة · السجادة) — مكانها صار ركن الذهب
+function gcClean(){ const G=T1O.g, P=GCL.P, R=2.9, inR=(x,z)=>Math.hypot(x-P[0],z-P[1])<R; let n=0;
+  //    بالضبط مكان قطع الجلسة (نفس حسبة t1oLux) — ما نلمس الناس ولا غيرها
+  const ry=Math.atan2(-P[0],-P[1]), fx=Math.sin(ry), fz=Math.cos(ry), px=Math.cos(ry), pz=-Math.sin(ry);
+  const AT=[[P[0]-fx*1.25,P[1]-fz*1.25],[P[0],P[1]],[P[0]+fx*1.3+px*0.85,P[1]+fz*1.3+pz*0.85],[P[0]+fx*1.3-px*0.85,P[1]+fz*1.3-pz*0.85],[P[0]-fx*1.3+px*1.9,P[1]-fz*1.3+pz*1.9]];
+  G.children.forEach(o=>{ if(o===GCL.g||(o.userData&&o.userData.gc)||!o.visible) return; const p=o.position;
+    const prop=o.isGroup&&p.y<1.2&&AT.some(([x,z])=>Math.abs(p.x-x)<0.06&&Math.abs(p.z-z)<0.06);
+    const rug=o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(p.x-P[0])<0.06&&Math.abs(p.z-P[1])<0.06&&p.y<0.1;
+    if(prop||rug){ o.visible=false; n++; } });
+  for(let i=OBR.length-1;i>=0;i--){ const b=OBR[i]; if(b.gc) continue; if(inR((b[0]+b[1])/2,(b[2]+b[3])/2)) OBR.splice(i,1); }
+  for(let i=OBC.length-1;i>=0;i--){ const c=OBC[i]; if(c.gc) continue; if(inR(c[0],c[1])) OBC.splice(i,1); }
+  if(typeof SEATS!=='undefined') for(let i=SEATS.length-1;i>=0;i--){ const s=SEATS[i]; if(!s.by&&inR(s.x,s.z)&&/^t1o/.test(String(s.tbl||''))) SEATS.splice(i,1); }
+  GCL.clean+=n; }
+//--- 🎨 الخامات
+function gcSignT(a,b){ return tex(1024,260,(g,w,h)=>{ rr(g,8,8,w-16,h-16,34); const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1a1406'); q.addColorStop(1,'#0b0a16'); g.fillStyle=q; g.fill(); g.lineWidth=8; g.strokeStyle='#F2B705'; g.stroke();
+  g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; const gg=g.createLinearGradient(0,40,0,150); gg.addColorStop(0,'#FFF1BF'); gg.addColorStop(1,'#E0A82E'); g.fillStyle=gg; fitFont(g,a,w-110,96,800); g.fillText(a,w/2,b?100:h/2+4);
+  if(b){ g.fillStyle='#d8c690'; fitFont(g,b,w-140,50,700); g.fillText(b,w/2,196); } }); }
+function gcBoardDraw(g,w,h){ const p=GCL.px, J=GCL.js, g24=gcG24(), shut=gcShut();
+  const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#0e0d24'); q.addColorStop(1,'#06060f'); g.fillStyle=q; g.fillRect(0,0,w,h);
+  rr(g,10,10,w-20,h-20,26); g.lineWidth=8; g.strokeStyle='#F2B705'; g.stroke();
+  g.direction='rtl'; g.textBaseline='middle';
+  g.textAlign='right'; g.fillStyle='#FFE08A'; fitFont(g,'💰 سعر الذهب لايف',560,58,800); g.fillText('💰 سعر الذهب لايف',w-44,66);
+  g.textAlign='left'; g.direction='ltr'; g.fillStyle=shut?'#9fa6d8':'#3DD68C'; g.font='700 30px Tj'; g.fillText(shut?'⏸ السوق مسكّر':'● مباشر',44,66);
+  if(!p||!(p.price>0)){ g.textAlign='center'; g.fillStyle='#9fa6d8'; g.font='700 40px Tj'; g.fillText('⏳ نجيب السعر…',w/2,h/2); return; }
+  const pct=p.changePct!=null?+p.changePct:null, up=pct!=null&&pct>0.004, dn=pct!=null&&pct<-0.004, col=up?'#3DD68C':dn?'#ff6b7a':'#c9cdf2';
+  g.direction='rtl'; g.textAlign='right'; g.fillStyle='#c9cdf2'; g.font='700 34px Tj'; g.fillText('الأونصة',w-44,146);
+  g.direction='ltr'; g.textAlign='right'; g.fillStyle='#ffffff'; g.font='800 64px Montserrat,Tj'; g.fillText('$'+(+p.price).toFixed(2),w-200,146);
+  g.textAlign='left'; g.fillStyle=col; g.font='800 40px Montserrat,Tj'; g.fillText((up?'▲ ':dn?'▼ ':'• ')+(pct!=null?Math.abs(pct).toFixed(2)+'%':''),44,146);
+  const K=['24','22','21','18'], cw=(w-88-24)/2;
+  K.forEach((k,i)=>{ const cx=44+(i%2===0?cw+24:0), cy=196+Math.floor(i/2)*112; rr(g,cx,cy,cw,96,18); g.fillStyle='rgba(242,183,5,.08)'; g.fill(); g.lineWidth=2; g.strokeStyle='rgba(242,183,5,.45)'; g.stroke();
+    g.direction='rtl'; g.textAlign='right'; g.fillStyle='#FFE08A'; g.font='800 34px Tj'; g.fillText('عيار '+k,cx+cw-22,cy+48);
+    g.direction='ltr'; g.textAlign='left'; g.fillStyle='#ffffff'; g.font='800 40px Montserrat,Tj'; g.fillText(gcF3(g24*GCLK[k]),cx+22,cy+38); g.fillStyle='#9fa6d8'; g.font='600 22px Tj'; g.fillText('د.ك / غرام',cx+24,cy+74); });
+  const H=J&&J.H; if(H){ const L=[['w','قبل أسبوع'],['m','قبل شهر'],['y','قبل سنة']].filter(([k])=>H[k]); const y0=h-76, sw=(w-88)/Math.max(1,L.length);
+    L.forEach(([k,n],i)=>{ const x=w-44-i*sw, d=H[k], u=d.pct>=0; g.direction='rtl'; g.textAlign='right'; g.fillStyle='#c9cdf2'; g.font='700 26px Tj'; g.fillText(n,x,y0-20);
+      g.direction='ltr'; g.fillStyle='#ffffff'; g.font='800 30px Montserrat,Tj'; g.fillText(gcF3(d.g24),x,y0+20); g.textAlign='left'; g.fillStyle=u?'#3DD68C':'#ff6b7a'; g.font='800 24px Montserrat,Tj'; g.fillText((u?'▲':'▼')+Math.abs(d.pct).toFixed(1)+'%',x-sw+30,y0+20); }); }
+  g.direction='rtl'; g.textAlign='center'; g.fillStyle='rgba(201,205,242,.6)'; g.font='600 20px Tj'; g.fillText('الغرام بدون مصنعية · الحين مقابل قبل (الأسهم = كم صار الفرق) · معلومة عامة مو نصيحة مالية',w/2,h-26); }
+//--- 🏗️ البناء
+function gcBuild(){ if(GCL.g||!T1O.g||!T1O.lux) return; const P=GCL.P; GCL.th=Math.atan2(GCL.E[0]-P[0],GCL.E[1]-P[1]);
+  const G=new THREE.Group(); G.position.set(P[0],0,P[1]); G.rotation.y=GCL.th; G.userData.gc=1; T1O.g.add(G); GCL.g=G;
+  const add=(geo,m,x,y,z,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); (par||G).add(o); return o; };
+  const blk=M(0x0c0b12,{roughness:.1,metalness:.6}), wal=M(0x2a1a10,{roughness:.45,metalness:.15}), vel=M(0x3a0c18,{roughness:.9}), bar=M(0xF2C14E,{metalness:1,roughness:.22,emissive:0x2a1c00});
+  const glass=new THREE.MeshStandardMaterial({color:0xdff0ff,transparent:true,opacity:.2,roughness:.05,metalness:.5,depthWrite:false});
+  gcClean();
+  // 1) الأرضية: رخام أسود دايري بحلقة ذهب
+  { const fl=add(new THREE.CircleGeometry(3.4,48),new THREE.MeshStandardMaterial({color:0x0d0c18,roughness:.18,metalness:.35,polygonOffset:true,polygonOffsetFactor:-4}),-0.8,0.058,-0.5); fl.rotation.x=-Math.PI/2;
+    const rg=add(new THREE.TorusGeometry(3.4,0.05,6,96),goldM,-0.8,0.07,-0.5); rg.rotation.x=Math.PI/2; }
+  // 2) الكاونتر: جوز + رخام أسود + ذهب + لوحة «💰 حاسبة الذهب» قدّام
+  add(new THREE.BoxGeometry(2.7,0.96,0.72),wal,0,0.5,0); add(new THREE.BoxGeometry(2.9,0.07,0.9),blk,0,1.0,0.02); add(new THREE.BoxGeometry(2.9,0.03,0.03),goldM,0,1.02,0.48);
+  [0.28,0.72].forEach(y=>add(new THREE.BoxGeometry(2.72,0.025,0.02),goldM,0,y,0.37)); add(new THREE.BoxGeometry(2.8,0.08,0.8),goldM,0,0.04,0);
+  { const s=add(new THREE.PlaneGeometry(2.2,0.55),new THREE.MeshBasicMaterial({map:gcSignT('💰 حاسبة الذهب','لولوة · اسألها عن سعر الذهب'),transparent:true}),0,0.56,0.375); s.renderOrder=2; }
+  // سبائك على الكاونتر + ميزان صغير
+  [[-0.95,0,0],[-0.72,0,0],[-0.835,0.07,0]].forEach(([x,y])=>add(new THREE.BoxGeometry(0.2,0.07,0.1),bar,x,1.07+y,0.12));
+  { const sc=new THREE.Group(); sc.position.set(0.9,1.04,0.1); G.add(sc); add(new THREE.CylinderGeometry(0.12,0.14,0.04,20),goldM,0,0,0,sc); add(new THREE.CylinderGeometry(0.015,0.015,0.32,8),goldM,0,0.17,0,sc); add(new THREE.BoxGeometry(0.42,0.015,0.015),goldM,0,0.33,0,sc);
+    [-0.2,0.2].forEach(x=>add(new THREE.CylinderGeometry(0.08,0.06,0.02,16),goldM,x,0.22,0,sc)); }
+  // 3) 📈 اللوحة اللايف ورا لولوة: عمودين ذهب + إطار + الشاشة
+  { const bz=-1.85, by=2.35, bw=3.6, bh=2.1; [-1,1].forEach(s=>add(new THREE.BoxGeometry(0.14,by+bh/2+0.3,0.14),goldM,s*(bw/2+0.12),(by+bh/2+0.3)/2,bz));
+    add(new THREE.BoxGeometry(bw+0.24,bh+0.24,0.1),blk,0,by,bz-0.06); const t=tex(1024,600,gcBoardDraw); GCL.brdT=t; const sc=add(new THREE.PlaneGeometry(bw,bw*600/1024),new THREE.MeshBasicMaterial({map:t}),0,by,bz+0.005); sc.renderOrder=2;
+    const gw=new THREE.Sprite(new THREE.SpriteMaterial({map:lbGlowT(),color:0xffd36b,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})); gw.scale.set(5.2,3.4,1); gw.position.set(0,by,bz-0.2); G.add(gw); }
+  // 4) 🏪 محل الذهب (ديكور): جدار خلفي بلوحة + فترينتين زجاج فيها سبائك وليرات وأطقم
+  { const S=new THREE.Group(); S.position.set(-3.45,0,-0.35); G.add(S); GCL.shop=S;
+    add(new THREE.BoxGeometry(3.3,2.9,0.14),M(0x14102a,{roughness:.4,metalness:.35}),0,1.45,-1.05,S); [-1.6,1.6].forEach(x=>add(new THREE.BoxGeometry(0.1,2.9,0.2),goldM,x,1.45,-1.0,S)); add(new THREE.BoxGeometry(3.3,0.1,0.2),goldM,0,2.92,-1.0,S);
+    { const s=add(new THREE.PlaneGeometry(2.9,0.72),new THREE.MeshBasicMaterial({map:gcSignT('🏪 محل الذهب','سبائك · ليرات · أطقم ذهب'),transparent:true}),0,2.45,-0.97,S); s.renderOrder=2; }
+    // رفوف على الجدار فيها ذهب
+    [1.25,1.75].forEach(y=>{ add(new THREE.BoxGeometry(2.8,0.04,0.26),goldM,0,y,-0.88,S); for(let i=0;i<7;i++){ const x=-1.2+i*0.4; if(i%2) add(new THREE.TorusGeometry(0.07,0.018,8,20),bar,x,y+0.09,-0.86,S); else add(new THREE.BoxGeometry(0.16,0.06,0.08),bar,x,y+0.05,-0.86,S); } });
+    [-0.8,0.8].forEach(x=>{ add(new THREE.BoxGeometry(1.3,0.8,0.62),blk,x,0.4,0,S); add(new THREE.BoxGeometry(1.32,0.03,0.64),goldM,x,0.81,0,S); add(new THREE.BoxGeometry(1.2,0.02,0.52),vel,x,0.83,0,S);
+      const gl=add(new THREE.BoxGeometry(1.3,0.42,0.62),glass,x,1.04,0,S); gl.renderOrder=3; add(new THREE.BoxGeometry(1.32,0.02,0.64),goldM,x,1.26,0,S);
+      for(let i=0;i<4;i++) add(new THREE.BoxGeometry(0.18,0.05,0.09),bar,x-0.42+i*0.28,0.87,-0.1,S); for(let i=0;i<3;i++){ const r=add(new THREE.TorusGeometry(0.055,0.016,8,18),bar,x-0.3+i*0.3,0.9,0.14,S); r.rotation.x=Math.PI/2; } }); }
+  // 5) لولوة ورا الكاونتر
+  try{ const w=gcW(0,-0.7), lu=avatar('💰 لولوة · حاسبة الذهب','hijab2',-2,0,0,w[0],w[1],T1O.g,0,[]); lu.castK='wom2'; lu.stand=true; lu.seated=true; lu.title='حاسبة الذهب · سعر الغرام الحين'; lu.g.rotation.y=GCL.th; lu.hy=GCL.th; lu.g.userData.gc=1; GCL.lu=lu; }catch(e){ GCL.err='lulwa '+e.message; }
+  // العوايق (معلّمة .gc علشان التنظيف ما يشيلها)
+  const ob=(lx,lz,hw,hd)=>{ const c=gcW(lx,lz), a=Math.abs(Math.cos(GCL.th)), b=Math.abs(Math.sin(GCL.th)), ex=hw*a+hd*b, ez=hw*b+hd*a, r=[c[0]-ex,c[0]+ex,c[1]-ez,c[1]+ez]; r.gc=1; OBR.push(r); };
+  ob(0,0,1.5,0.5); ob(0,-1.85,1.9,0.2); ob(-3.45,-0.35,1.7,0.6); ob(-3.45,-1.4,1.7,0.2);
+  { const w=gcW(0,-0.7), c=[w[0],w[1],0.45]; c.gc=1; OBC.push(c); }
+  { const w=gcW(0,1.55); GCL.wz={x:w[0],z:w[1],r:1.5,t:'💰 لولوة — حاسبة الذهب',f:()=>gcOpen()}; WZ.push(GCL.wz); }
+  gcLoad(true); }
+//--- 📡 البيانات: السعر (gold-price) · الجمل والصوت (now.json)
+async function gcLoad(force){ const now=Date.now();
+  if(!GCL.pxBusy&&(force||now-GCL.pxAt>30e3)){ GCL.pxBusy=1; try{ const j=await (await fetch(GCLU+'/functions/v1/gold-price')).json(); if(j&&j.price>0){ GCL.px=j; GCL.pxAt=Date.now(); } }catch(_){} GCL.pxBusy=0; }
+  if(!GCL.jsBusy&&(force||now-GCL.jsAt>5*60e3)){ GCL.jsBusy=1; try{ const j=await (await fetch(GCLU+'/storage/v1/object/public/media/gcal/now.json?t='+Math.floor(now/60e3))).json(); if(j&&j.ok){ GCL.js=j; GCL.jsAt=Date.now(); } }catch(_){} GCL.jsBusy=0; }
+  try{ if(GCL.brdT) txRedraw(GCL.brdT,gcBoardDraw); }catch(_){} try{ if($('shGcal')&&$('shGcal').classList.contains('on')) gcPaint(); }catch(_){} }
+//--- 🗣️ لولوة تتكلم (الفقاعة مختصرة · الصوت كامل)
+const GCLQ=[['now','🗣️','كم الغرام الحين؟'],['hist','📅','كم كان قبل سنة؟'],['inv','💼','أستثمر بالذهب؟'],['mak','🧮','شلون أحسب المصنعية؟'],['zak','🕌','زكاة الذهب؟']];
+function gcShort(k){ const g24=gcG24(), H=GCL.js&&GCL.js.H;
+  if(k==='hi') return 'هلا والله 👋 أنا لولوة — تبي تعرف سعر الذهب اليوم؟';
+  if(k==='now') return g24?'غرام 24 الحين '+gcF3(g24)+' د.ك · 21: '+gcF3(g24*0.875):'⏳ ثواني أجيب السعر';
+  if(k==='hist') return H&&H.y?'قبل سنة كان '+gcF3(H.y.g24)+' د.ك · الحين '+gcF3(g24||H.y.g24):'من سنة لين الحين — شوف اللوحة 📈';
+  if(k==='inv') return 'للادخار الطويل · على دفعات · لا تحط كل فلوسك فيه 💡';
+  if(k==='mak') return 'الغرام حسب العيار + المصنعية × الوزن 🧮';
+  if(k==='zak') return 'النصاب 85 غرام عيار 24 · الزكاة 2.5% 🕌'; return ''; }
+//--- 🎙️ v17.74 (جاسم 12:07 «طبق الافضل» — فكرة 3): صوت فجر (Vocla · Vox Prime) من «مكتبة أرقام» media/gcal/lib تتسجل مرة وحدة
+//    الجملة تتركب على السعر اللايف: «سعر غرام الذهب عيار 24 الحين» + «36 دينار» + «و427 فلس» + … ← صفر تكلفة بالشهر
+//    كل قطعة: نقص السكوت من البداية والنهاية + توحيد العلو + fade صغير · فراغات قصيرة بين القطع (Web Audio — نفس acGet المدينة)
+//    الفحص: كل القطع انكتبت بـ gpt-4o-transcribe وانقارنت بالرقم — 179 قطعة غلط انعادت بالكلام بدل الأرقام («وستمية وخمسة فلس») · GCLV = نسخة القطع (تزيد لما تنعاد)
+const GCLB=GCLU+'/storage/v1/object/public/media/gcal/lib/', GCLV='2', GCLREF=0.155, GCLTH=['ألف','ألفين','3 آلاف','4 آلاف','5 آلاف','6 آلاف','7 آلاف','8 آلاف','9 آلاف'];
+function gcKD(v){ const f=Math.round(v*1000), d=Math.floor(f/1000), m=f%1000; if(!(d>=10&&d<=80)) return null; return {t:d+' دينار'+(m?' و'+m+' فلس':''), k:['d'+d].concat(m?['f'+m]:[])}; }
+function gcLine(k){ const g24=gcG24(), H=GCL.js&&GCL.js.H, L=GCL.js&&GCL.js.L, seq=[], add=(x,g)=>x.k.forEach((q,i)=>seq.push([q,i<x.k.length-1?0.05:g]));
+  if(k==='hi'||k==='inv'||k==='mak') return {t:(L&&L[k]&&L[k].t)||'', seq:[[k,0]]};
+  if(k==='now'){ if(!g24) return null; const a=gcKD(g24), b=gcKD(g24*0.875), c=gcKD(g24*0.75); if(!a||!b||!c) return null;
+    const p=GCL.px, pct=p&&p.changePct!=null?+p.changePct:null, dir=gcShut()||pct==null?null:pct>0.05?'c_up':pct<-0.05?'c_dn':'c_flat';
+    seq.push(['c_now',0.1]); add(a,0.22); seq.push(['c_k21',0.08]); add(b,0.22); seq.push(['c_k18',0.08]); add(c,dir?0.32:0); if(dir) seq.push([dir,0]);
+    return {t:'سعر غرام الذهب عيار 24 الحين: '+a.t+'، وعيار 21: '+b.t+'، وعيار 18: '+c.t+'.'+(dir?' والذهب اليوم '+(dir==='c_up'?'صاعد':dir==='c_dn'?'نازل':'ثابت تقريباً')+'.':''), seq}; }
+  if(k==='hist'){ if(!H) return null; let t='';
+    for(const [q,c,tt] of [['w','c_w','قبل أسبوع كان غرام عيار 24: '],['m','c_m','وقبل شهر: '],['y','c_y','وقبل سنة: ']]){ if(!H[q]) continue; const x=gcKD(H[q].g24); if(!x) return null; seq.push([c,0.08]); add(x,0.22); t+=tt+x.t+'، '; }
+    if(!seq.length) return null; t=t.replace(/، $/,'.');
+    if(H.y){ const pp=Math.round(Math.abs(H.y.pct)); seq[seq.length-1][1]=0.35;
+      if(pp<1){ seq.push(['c_yflat',0]); t+=' يعني تقريباً نفس سعره قبل سنة.'; }
+      else if(pp<=120){ seq.push([H.y.pct>0?'c_yup':'c_ydn',0.08],['p'+pp,0]); t+=' يعني من سنة لين الحين '+(H.y.pct>0?'زاد ':'نقص ')+pp+' بالمية تقريباً.'; } else seq[seq.length-1][1]=0; }
+    return {t,seq}; }
+  if(k==='zak'){ if(!g24) return null; const n=Math.round(85*g24/100)*100, th=Math.floor(n/1000), h=Math.round((n%1000)/100); if(th<1||th>9) return null;
+    return {t:'زكاة الذهب تجب إذا وصل النصاب، وهو خمسة وثمانين غرام عيار أربعة وعشرين، يعني اليوم تقريباً '+GCLTH[th-1]+(h?' و'+h*100+' دينار':' دينار')+'. ومقدارها ربع العشر، يعني اثنين ونص بالمية من قيمته إذا حال عليه الحول. وللتأكد اسأل جهة شرعية.',
+      seq:[['c_zak1',0.08],['k'+th,0.05],[h?'h'+h:'c_dinar',0.32],['c_zak2',0]]}; }
+  return null; }
+function gcBuf(k){ let p=GCL.buf.get(k); if(p) return p; const a=acGet(); if(!a) return Promise.resolve(null);
+  p=fetch(GCLB+k+'.mp3?v='+GCLV).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab?new Promise(res=>{ try{ const q=a.decodeAudioData(ab,res,()=>res(null)); if(q&&q.then) q.then(res,()=>res(null)); }catch(_){ res(null); } }):null).then(b=>{ if(!b) return null;
+    const d=b.getChannelData(0), n=d.length, sr=b.sampleRate, thr=0.012; let s=0, e=n-1; while(s<n&&Math.abs(d[s])<thr) s++; while(e>s&&Math.abs(d[e])<thr) e--; if(e<=s) return null;
+    let sum=0, c=0; for(let i=s;i<=e;i+=4){ sum+=d[i]*d[i]; c++; } const rms=Math.sqrt(sum/Math.max(1,c)), st=Math.max(0,s/sr-0.03), en=Math.min(n/sr,e/sr+0.06);
+    return {b, st, du:Math.max(0.06,en-st), g:Math.max(0.8,Math.min(1.25,GCLREF/(rms||GCLREF)))}; }).catch(()=>null);
+  GCL.buf.set(k,p); p.then(x=>{ if(!x) GCL.buf.delete(k); }); return p; }
+function gcStop(){ GCL.seqN++; GCL.srcs.forEach(s=>{ try{ s.stop(); }catch(_){} }); GCL.srcs=[]; try{ if(GCL.out) GCL.out.disconnect(); }catch(_){} GCL.out=null; try{ if(GCL.au){ GCL.au.pause(); GCL.au=null; } }catch(_){} }
+async function gcPlay(seq){ gcStop(); const a=acGet(); if(!a) return false; const tok=GCL.seqN;
+  const B=await Promise.race([Promise.all(seq.map(([k])=>gcBuf(k))), new Promise(r=>setTimeout(()=>r(null),7000))]);
+  if(tok!==GCL.seqN) return true; if(!B||B.some(x=>!x)) return false; try{ if(a.state==='suspended') await a.resume(); }catch(_){}
+  const out=a.createGain(); out.gain.value=1; out.connect(a.destination); GCL.out=out; let t=a.currentTime+0.06;
+  B.forEach((x,i)=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=x.b; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(x.g,t+0.012); g.gain.setValueAtTime(x.g,t+x.du-0.025); g.gain.linearRampToValueAtTime(0,t+x.du);
+    s.connect(g); g.connect(out); s.start(t,x.st,x.du); GCL.srcs.push(s); t+=x.du+(seq[i][1]||0); });
+  GCL.said={n:B.length, sec:+(t-a.currentTime).toFixed(2)}; return true; }
+function gcPre(){ const now=Date.now(); if(now-GCL.preAt<60e3) return; GCL.preAt=now; ['hi','now','hist','inv','mak','zak'].forEach(k=>{ const l=gcLine(k); if(l) l.seq.forEach(([q])=>gcBuf(q)); }); }
+function gcSay(k){ const lu=GCL.lu, ln=gcLine(k); try{ if(lu){ say(lu,gcShort(k),k==='hi'?5:k==='inv'||k==='zak'?10:8); lu.faceT=performance.now()+9000; } }catch(_){}
+  const t=ln?ln.t:''; if(typeof SND!=='undefined'&&SND.off) return t; if(ln) gcPlay(ln.seq).catch(()=>{}); return t; }
+//--- 🧮 الحاسبة (ورقة)
+function gcCss(){ if($('gcCss')) return; const st=document.createElement('style'); st.id='gcCss'; st.textContent=
+  '#shGcal .sbox{max-height:88vh;overflow:auto}#shGcal .gcs{display:grid;gap:10px;direction:rtl;text-align:right}'+
+  '.gc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(242,183,5,.14),rgba(242,183,5,.04));border:1px solid rgba(242,183,5,.4)}'+
+  '.gc-top b{font:800 15px Tj;color:#FFE08A}.gc-top .gc-oz{direction:ltr;font:800 18px Montserrat,Tj;color:#fff}.gc-top .gc-ch{direction:ltr;font:800 13px Montserrat,Tj}.gc-top small{margin-inline-start:auto;color:#9fa6d8;font:600 11px Tj}'+
+  '.gc-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gc-k div{padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);text-align:center}.gc-k div b{display:block;font:800 12px Tj;color:#FFE08A}.gc-k div span{display:block;direction:ltr;font:800 15px Montserrat,Tj;color:#fff}.gc-k div small{font:600 10px Tj;color:#9fa6d8}'+
+  '.gc-cal{display:grid;gap:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.gc-cal h4{margin:0;font:800 14px Tj;color:#fff}'+
+  '.gc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gc-row label{display:grid;gap:4px;font:700 12px Tj;color:#c9cdf2}.gc-row input{width:100%;box-sizing:border-box;height:40px;border-radius:10px;border:1px solid rgba(242,183,5,.4);background:#0b0c28;color:#fff;font:800 16px Montserrat,Tj;padding:0 10px;direction:ltr;text-align:left}'+
+  '.gc-kb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gc-kb button{height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:800 13px Tj}.gc-kb button.on{background:#F2B705;color:#0b0c28;border-color:#F2B705}'+
+  '.gc-res{display:grid;gap:4px;padding:10px;border-radius:12px;background:#0b0c28;border:1px dashed rgba(242,183,5,.5);font:700 13px Tj;color:#c9cdf2}.gc-res b{color:#fff;direction:ltr;unicode-bidi:isolate;font-family:Montserrat,Tj}.gc-res .gc-tot{font:800 16px Tj;color:#FFE08A}.gc-res .gc-tot b{color:#FFE08A;font-size:18px}'+
+  '.gc-h{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gc-h div{padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center;font:700 11px Tj;color:#c9cdf2}.gc-h div span{display:block;direction:ltr;font:800 14px Montserrat,Tj;color:#fff;margin:2px 0}.gc-h .u{color:#3DD68C;direction:ltr}.gc-h .d{color:#ff6b7a;direction:ltr}'+
+  '.gc-q{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gc-q button{min-height:40px;border-radius:12px;border:1px solid rgba(242,183,5,.35);background:rgba(242,183,5,.07);color:#FFE08A;font:800 12.5px Tj;padding:6px}.gc-q button:last-child{grid-column:1/-1}'+
+  '.gc-ans{padding:10px 12px;border-radius:12px;background:rgba(61,214,140,.07);border:1px solid rgba(61,214,140,.35);font:600 13px/1.7 Tj;color:#e8fff2}.gc-ans[hidden]{display:none}'+
+  '.gc-ft{font:600 11px Tj;color:#9fa6d8;text-align:center}';
+  document.head.append(st); }
+function gcOpen(){ try{ closeSheets(); }catch(_){} gcCss(); let S=$('shGcal');
+  if(!S){ S=document.createElement('div'); S.className='sheet'; S.id='shGcal'; S.style.zIndex='60'; S.innerHTML='<div class="sbox"><div class="sh"><div><b>💰 لولوة — حاسبة الذهب</b><small>سعر الغرام الحين · احسب ذهبك · اسألها</small></div><button class="x" type="button">✕</button></div><div class="gcs" id="gcB"></div></div>'; document.body.append(S); S.querySelector('.x').onclick=()=>{ S.classList.remove('on'); gcStop(); }; }
+  S.classList.add('on'); gcPaint(true); gcLoad(true).then(()=>{ GCL.preAt=0; gcPre(); }); if(Date.now()-GCL.hiAt>60e3){ GCL.hiAt=Date.now(); gcSay('hi'); } }
+function gcPaint(full){ const B=$('gcB'); if(!B) return; const p=GCL.px, g24=gcG24(), H=GCL.js&&GCL.js.H, pct=p&&p.changePct!=null?+p.changePct:null;
+  const top='<div class="gc-top"><b>الأونصة</b><span class="gc-oz">'+(p&&p.price>0?'$'+(+p.price).toFixed(2):'—')+'</span>'+(pct!=null?'<span class="gc-ch" style="color:'+(pct>0?'#3DD68C':pct<0?'#ff6b7a':'#c9cdf2')+'">'+(pct>0?'▲ ':pct<0?'▼ ':'')+Math.abs(pct).toFixed(2)+'%</span>':'')+'<small>'+(gcShut()?'⏸ السوق مسكّر — آخر سعر':'● لايف · يتحدث كل 30 ثانية')+'</small></div>';
+  const ks='<div class="gc-k">'+['24','22','21','18'].map(k=>'<div><b>عيار '+k+'</b><span>'+(g24?gcF3(g24*GCLK[k]):'—')+'</span><small>د.ك / غرام</small></div>').join('')+'</div>';
+  const hs=H?'<div class="gc-h">'+[['w','قبل أسبوع'],['m','قبل شهر'],['y','قبل سنة']].filter(([k])=>H[k]).map(([k,n])=>{ const d=H[k]; return '<div>'+n+'<span>'+gcF3(d.g24)+'</span><i class="'+(d.pct>=0?'u':'d')+'">'+(d.pct>=0?'▲ ':'▼ ')+Math.abs(d.pct).toFixed(1)+'%</i></div>'; }).join('')+'</div>':'';
+  if(full||!B.querySelector('.gc-cal')){
+    B.innerHTML='<div id="gcTop"></div><div class="gc-cal"><h4>🧮 احسب ذهبك</h4><div class="gc-kb" id="gcKb">'+['24','22','21','18'].map(k=>'<button type="button" data-k="'+k+'" class="'+(GCL.kar===k?'on':'')+'">عيار '+k+'</button>').join('')+'</div>'+
+      '<div class="gc-row"><label>الوزن (غرام)<input id="gcW" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 10" value="'+GCL.w+'"></label><label>المصنعية للغرام (د.ك)<input id="gcM" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="'+GCL.mk+'"></label></div><div class="gc-res" id="gcR"></div></div>'+
+      '<div id="gcHs"></div><b style="font:800 14px Tj;color:#fff">🙋 اسأل لولوة</b><div class="gc-q">'+GCLQ.map(([k,i,t])=>'<button type="button" data-q="'+k+'">'+i+' '+t+'</button>').join('')+'</div><div class="gc-ans" id="gcA" hidden></div>'+
+      '<div class="gc-ft">الأسعار تقريبية بدون مصنعية المحل · معلومة عامة مو نصيحة مالية · التداول فيه مخاطرة</div>';
+    B.querySelectorAll('#gcKb button').forEach(b=>b.onclick=()=>{ GCL.kar=b.dataset.k; B.querySelectorAll('#gcKb button').forEach(x=>x.classList.toggle('on',x===b)); gcCalc(); });
+    const wI=$('gcW'), mI=$('gcM'); wI.oninput=()=>{ GCL.w=wI.value; gcCalc(); }; mI.oninput=()=>{ GCL.mk=mI.value; gcCalc(); };
+    B.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const k=b.dataset.q, t=gcSay(k), A=$('gcA'); A.hidden=false; A.textContent='💬 '+(t||gcShort(k)); }); }
+  $('gcTop').innerHTML=top+ks; $('gcHs').innerHTML=hs?'<b style="font:800 14px Tj;color:#fff">📅 كم كان قبل (غرام 24)</b>'+hs:''; gcCalc(); }
+function gcCalc(){ const R=$('gcR'); if(!R) return; const g24=gcG24(), w=parseFloat(GCL.w)||0, m=parseFloat(GCL.mk)||0, f=GCLK[GCL.kar]||1;
+  if(!g24){ R.innerHTML='⏳ نجيب السعر…'; return; } if(!w){ R.innerHTML='اكتب الوزن بالغرام — والمصنعية لو تبي (تلقاها بفاتورة المحل)'; return; }
+  const v=w*g24*f, mk=w*m, eq=w*f, nis=85; let z='';
+  if(eq>=nis) z='<span>🕌 وصل النصاب — الزكاة تقريباً <b>'+gcF3(v*0.025)+'</b> د.ك (2.5%)</span>'; else z='<span>🕌 ما وصل النصاب ('+nis+' غرام عيار 24 — عندك '+(+eq.toFixed(2))+')</span>';
+  R.innerHTML='<span>قيمة الذهب: <b>'+gcF3(v)+'</b> د.ك</span>'+(m?'<span>المصنعية: <b>'+gcF3(mk)+'</b> د.ك</span>':'')+'<span class="gc-tot">المجموع: <b>'+gcF3(v+mk)+'</b> د.ك</span>'+z; }
+//--- 🔁 كل فريم: البناء · التنظيف (القطع تنزل متأخر) · لولوة تلتفت لك · الترحيب · تحديث اللوحة
+function gcStep(dt){ if(!GCL.g){ if(T1O.g&&T1O.lux) try{ gcBuild(); }catch(e){ GCL.err='build '+e.message; } return; }
+  const now=Date.now(); if(GCL.cleanN<45&&now-GCL.cleanT>2000){ GCL.cleanT=now; GCL.cleanN++; try{ gcClean(); }catch(_){} }
+  if(!(WK&&!WK.in&&!LOB.on)) return; const p=WK.o.g.position, r=Math.hypot(p.x,p.z); if(r>RT+2) return;
+  if(now-GCL.pxAt>30e3||now-GCL.jsAt>5*60e3) gcLoad(false);
+  const lu=GCL.lu; if(!lu) return; const c=gcW(0,0), d=Math.hypot(p.x-c[0],p.z-c[1]);
+  let tg=GCL.th; if(d<8){ tg=Math.atan2(p.x-lu.g.position.x,p.z-lu.g.position.z); const df0=t1oAD(tg,GCL.th); tg=GCL.th+Math.max(-1.1,Math.min(1.1,df0)); }
+  const df=t1oAD(tg,lu.g.rotation.y); if(Math.abs(df)>0.35) lu.trn=true; else if(Math.abs(df)<0.03) lu.trn=false; if(lu.trn) lu.g.rotation.y+=df*Math.min(1,(dt||0.016)*2.2);
+  if(lu.tag) lu.tag.visible=d<16; if(d<9) gcPre();
+  if(d<4.6&&now-GCL.hiAt>180e3&&now-(T1O.hiAt||0)>7000){ GCL.hiAt=now; gcSay('hi'); } }
+{ const _cs=castStep; castStep=function(dt,cm){ try{ gcStep(dt); }catch(e){ GCL.err=e.message; } return _cs(dt,cm); }; }
+Object.assign(window.__hq,{gc:()=>({g:!!GCL.g,lu:!!GCL.lu,clean:GCL.clean,px:GCL.px&&GCL.px.price,js:GCL.js&&GCL.js.at,wz:!!GCL.wz,err:GCL.err,pos:GCL.lu&&[+GCL.lu.g.position.x.toFixed(2),+GCL.lu.g.position.z.toFixed(2)]}),gcOpen:()=>gcOpen(),gcAsk:k=>gcSay(k),gcLine:k=>gcLine(k),gcSaid:()=>GCL.said,gcBufT:k=>gcBuf(k).then(x=>x&&{du:+x.du.toFixed(3),g:+x.g.toFixed(2),st:+x.st.toFixed(3)}),gcGo:()=>{ const w=gcW(0,3.2); __hq.t1oPut(w[0],w[1],GCL.th+Math.PI); return w; }});
 $('load').style.opacity=0; setTimeout(()=>$('load').remove(),700); frame();
 })();
 </script>
