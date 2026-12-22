@@ -141,8 +141,8 @@
   async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
-    const FX = { dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
-    const segs = []; L.forEach((x, i) => { const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
+    const FX = { esX: "whoosh", esV: "ok", esL: "news", elQ: "whoosh", elA: "ok", elS: "news", emQ: "whoosh", emA: "clap", esE: "clap", dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { esX: "m_smug", esV: "s_smirk", elQ: "m_think", elA: "s_calm", emQ: "m_think", emA: "s_cheer", dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
+    const segs = []; L.forEach((x, i) => { if (x.pause) { segs.push({ who: "", say: "", p: x.p || "prH", d: Math.min(5, +x.pause || 3) }); return; } const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
       if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     segs.push({ who: "", say: "", p: B.end || "prE", d: 2.6 }); if (B.hook1) B.nointro = true;
     const r = build(segs, "promo", B); r.voiced = V.filter(Boolean).length; return r; }
@@ -222,6 +222,32 @@
   function prPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, sp = d.stats || {}, ph = t - st;
     const pill = (s, cx, cy, sz, bg, fg, ap) => { g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s).width + sz * 1.6; rr(g, cx - bw / 2, cy - sz * .95, bw, sz * 1.9, sz * .95); g.fillStyle = bg; g.fill(); g.restore(); g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); txt(g, s, cx, cy + 2, { sz, c: fg, sh: false }); g.restore(); };
     const AI = () => txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false });
+    //--- 🎓 v17.89 (جاسم 22 ديسمبر «طبق ورتب»): فيديوهات القناة التعليمية من «محتوى الأدوات» (جمل مسجلة · ببلاش)
+    //    d = { hdr, hook1, end:"esE", tool:"〰️ المتوسطات", kind:"o"|"l"|"my", stmt, ans:true|false, tm:[أوقات المحاضرة], lines:[{k,t,p,au}|{pause,p}] }
+    //    p = esX الغلطة · esV الصح · esL الدرس · elQ السؤال · elA الجواب · elS الخلاصة · emQ خرافة ولا حقيقة؟ · emT العد · emA الجواب · esE النهاية
+    const qCard = (badge, icon, lab, col, glow, txt0) => { card(g, X, Y, PW, 740, a, glow);
+      const k = back(ph / .45); g.save(); g.translate(W / 2, Y + 150); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 150)); txt(g, icon, W / 2, Y + 150, { sz: 120 }); g.restore();
+      txt(g, lab, W / 2, Y + 285, { sz: 60, c: col, st: 4 });
+      let sz = 50, L2 = wrap(g, "«" + eSafe(txt0 || "") + "»", PW - 110, sz, 800); if (L2.length > 4) { sz = 42; L2 = wrap(g, "«" + eSafe(txt0 || "") + "»", PW - 110, sz, 800); }
+      L2.slice(0, 5).forEach((l, i) => { const ap = ease((ph - .25 - i * .12) / .3); if (ap > 0) { g.save(); g.globalAlpha = a * ap; txt(g, l, W / 2, Y + 400 + i * (sz + 20), { sz, w: 800 }); g.restore(); } }); };
+    if (/^e[sl][XVLQAS]$/.test(seg.p)) { const T = { esX: ["❌", "الغلطة الشايعة", "#FF8A80", "rgba(255,90,90,.45)"], esV: ["✅", "الصح", "#7CF29A", "rgba(37,211,102,.45)"], esL: ["💡", "الدرس", "#FFD54A", "rgba(255,213,74,.4)"],
+        elQ: ["❓", "السؤال", "#9FC3FF", null], elA: ["💬", "الجواب", "#7CF29A", "rgba(37,211,102,.4)"], elS: ["📌", "الخلاصة", "#FFD54A", "rgba(255,213,74,.4)"] }[seg.p];
+      qCard((d.kind === "o" ? "🙅 غلطة شايعة · " : "🎓 درس الدقيقة · ") + (d.tool || ""), T[0], T[1], T[2], T[3], seg.say); AI(); return; }
+    if (seg.p === "emQ" || seg.p === "emT") { card(g, X, Y, PW, 740, a, "rgba(159,195,255,.35)"); txt(g, "🤔 خرافة ولا حقيقة؟", W / 2, Y + 95, { sz: 60, c: "#FFD54A", st: 5 });
+      let sz = 52, L2 = wrap(g, "«" + eSafe(d.stmt || "") + "»", PW - 110, sz, 800); if (L2.length > 4) { sz = 44; L2 = wrap(g, "«" + eSafe(d.stmt || "") + "»", PW - 110, sz, 800); }
+      L2.slice(0, 5).forEach((l, i) => txt(g, l, W / 2, Y + 230 + i * (sz + 18), { sz, w: 800 }));
+      const by = Y + 540; pill("✅ حقيقة", W / 2 + 160, by, 46, "rgba(37,211,102,.22)", "#7CF29A"); pill("❌ خرافة", W / 2 - 160, by, 46, "rgba(255,90,90,.22)", "#FF8A80");
+      if (seg.p === "emT") { const n = Math.max(1, 3 - Math.floor(ph)), pu = 1 + .15 * Math.sin((ph % 1) * Math.PI); g.save(); g.translate(W / 2, Y + 670); g.scale(pu, pu); g.translate(-W / 2, -(Y + 670)); txt(g, "⏳ " + n, W / 2, Y + 670, { sz: 64, c: "#FFD54A", st: 5 }); g.restore(); }
+      else txt(g, "👇 شنو رايك؟ تفاعل بـ 👍 حقيقة أو 👎 خرافة", W / 2, Y + 680, { sz: 32, w: 700, c: "#FFF3C4" }); return; }
+    if (seg.p === "emA") { const ok = d.ans === true; card(g, X, Y, PW, 740, a, ok ? "rgba(37,211,102,.55)" : "rgba(255,90,90,.55)");
+      const k = back(ph / .5); g.save(); g.translate(W / 2, Y + 170); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 170)); txt(g, ok ? "✅ حقيقة!" : "❌ خرافة!", W / 2, Y + 170, { sz: 110, c: ok ? "#7CF29A" : "#FF8A80", st: 6 }); g.restore();
+      let sz = 46, L2 = wrap(g, eSafe(seg.say || ""), PW - 110, sz, 800); if (L2.length > 5) { sz = 40; L2 = wrap(g, eSafe(seg.say || ""), PW - 110, sz, 800); }
+      L2.slice(0, 6).forEach((l, i) => txt(g, l, W / 2, Y + 330 + i * (sz + 18), { sz, w: 800 })); AI(); return; }
+    if (seg.p === "esE") { card(g, X, Y + 20, PW, 720, a, "rgba(37,211,102,.5)"); txt(g, "🎓 المحاضرة كاملة بالمجلس", W / 2, Y + 130, { sz: 62, c: "#FFD54A", st: 5 });
+      (d.tm || []).slice(0, 3).forEach((s2, i) => { const ap = ease((ph - .2 - i * .25) / .3); if (ap > 0) pillC(g, "🕘 " + s2, Y + 240 + i * 82, "rgba(242,183,5,.2)", "#FFE38A", 38, a * ap); });
+      const y2 = Y + 260 + Math.max(1, Math.min(3, (d.tm || []).length)) * 82; txt(g, "👇 الرابط بوصف القناة · كل شي ببلاش", W / 2, y2, { sz: 38, w: 700, c: "#FFF3C4" });
+      pill("📢 شارك القناة مع ربعك", W / 2, y2 + 105 + Math.sin(t * 6) * 6, 44, "#25D366", "#06301a");
+      txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false }); return; }
     //--- ☀️ v17.86 (جاسم 22 ديسمبر «سوي فيديو مردوف وسبيچه علشان بالصوت يجذبون ناس اكثر»): «شنو عندنا اليوم؟» لقناة الواتساب
     //    d = { hdr, date, hook1, end:"dyE", tease:[…], crs:{t, tm:[…]}, ev:[[إيموجي, وقت, اسم]…], lines:[{k,t,p,au}] } · p = dyH البداية · dyC دورة اليوم · dyT جدول اليوم · dyE النهاية
     if (seg.p === "dyH") { card(g, X, Y, PW, 740, a); hookBan(g, X, Y, PW, a, "day", "☀️ صباح الخير" + (d.date ? " · " + d.date : ""), "شنو عندنا اليوم؟");
@@ -577,7 +603,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
-    if (/^(pr|ct|ab|hw|dy)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
+    if (/^(pr|ct|ab|hw|dy|es|el|em)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
     if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
