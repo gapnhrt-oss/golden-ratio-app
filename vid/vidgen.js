@@ -141,7 +141,7 @@
   async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
-    const FX = { esX: "whoosh", esV: "ok", esL: "news", elQ: "whoosh", elA: "ok", elS: "news", emQ: "whoosh", emA: "clap", esE: "clap", dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { esX: "m_smug", esV: "s_smirk", elQ: "m_think", elA: "s_calm", emQ: "m_think", emA: "s_cheer", dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
+    const FX = { tgH: "ok", tgF: "whoosh", tgE: "clap", esX: "whoosh", esV: "ok", esL: "news", elQ: "whoosh", elA: "ok", elS: "news", emQ: "whoosh", emA: "clap", esE: "clap", dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { tgH: "m_laugh", tgF: "s_cheer", tgE: "m_laugh", esX: "m_smug", esV: "s_smirk", elQ: "m_think", elA: "s_calm", emQ: "m_think", emA: "s_cheer", dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
     const segs = []; L.forEach((x, i) => { if (x.pause) { segs.push({ who: "", say: "", p: x.p || "prH", d: Math.min(5, +x.pause || 3) }); return; } const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
       if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     segs.push({ who: "", say: "", p: B.end || "prE", d: 2.6 }); if (B.hook1) B.nointro = true;
@@ -222,6 +222,20 @@
   function prPanel(g, t, seg, si, st, a, X, Y, PW) { const d = S.data, sp = d.stats || {}, ph = t - st;
     const pill = (s, cx, cy, sz, bg, fg, ap) => { g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); g.font = "800 " + sz + "px " + FONT; const bw = g.measureText(s).width + sz * 1.6; rr(g, cx - bw / 2, cy - sz * .95, bw, sz * 1.9, sz * .95); g.fillStyle = bg; g.fill(); g.restore(); g.save(); g.globalAlpha = a * (ap == null ? 1 : ap); txt(g, s, cx, cy + 2, { sz, c: fg, sh: false }); g.restore(); };
     const AI = () => txt(g, "🤖 شخصيات ذكاء اصطناعي · محتوى تعليمي", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false });
+    //--- ✈️ v17.91 (جاسم 22 ديسمبر «بسوي دعايه حق التليجرام… جهز مردوف وسبيچه للدعايه»): إعلان قناة التلغرام المجانية · tgH البداية · tgF شنو فيها · tgE ادخل الحين
+    if (seg.p === "tgH") { card(g, X, Y, PW, 740, a, "rgba(42,171,238,.55)"); const k = back(ph / .5), bob = Math.sin(t * 3) * 10;
+      g.save(); g.translate(W / 2, Y + 200 + bob); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 200)); txt(g, "✈️", W / 2, Y + 200, { sz: 170 }); g.restore();
+      txt(g, "قناتنا بالتلغرام", W / 2, Y + 390, { sz: 78, c: "#7FD3FF", st: 6 });
+      const ap = ease((ph - .5) / .4); if (ap > 0) pill("🎁 ببلاش — كل يوم", W / 2, Y + 520, 54, "rgba(242,183,5,.2)", "#FFE38A", ap);
+      txt(g, "GOLDEN RATIO", W / 2, Y + 650, { sz: 60, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); return; }
+    if (seg.p === "tgF") { card(g, X, Y, PW, 740, a, "rgba(42,171,238,.45)"); txt(g, "✈️ شنو بالقناة؟", W / 2, Y + 95, { sz: 60, c: "#7FD3FF", st: 4 });
+      (d.feat || ["📊 تحليل الذهب كل يوم بالفيديو", "🎓 دروس مع مردوف وسبيچه", "🗳️ تصويت يومي: صاعد ولا هابط؟", "🎁 وكل شي ببلاش"]).slice(0, 4).forEach((s2, i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .6) / .4); if (ap <= 0) return;
+        g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 70, 0); rr(g, X + 40, yy - 52, PW - 80, 104, 30); g.fillStyle = "rgba(42,171,238,.12)"; g.fill(); txt(g, eSafe(s2), W / 2, yy, { sz: 44, w: 800 }); g.restore(); }); AI(); return; }
+    if (seg.p === "tgE") { card(g, X, Y + 20, PW, 720, a, "rgba(42,171,238,.6)"); txt(g, "✈️ ادخل الحين", W / 2, Y + 140, { sz: 84, c: "#7FD3FF", st: 6 });
+      const k = back(ph / .5); g.save(); g.translate(W / 2, Y + 300); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 300)); pill("👇 الرابط تحت الفيديو", W / 2, Y + 300 + Math.sin(t * 6) * 8, 56, "#2AABEE", "#ffffff"); g.restore();
+      txt(g, "ابحث بالتلغرام: GOLDEN RATIO", W / 2, Y + 440, { sz: 42, w: 800, c: "#FFF3C4" });
+      txt(g, "GOLDEN RATIO", W / 2, Y + 560, { sz: 64, lat: 1, ltr: 1, c: "#FFD54A", w: 800 });
+      txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية · التداول فيه مخاطرة", W / 2, Y + 690, { sz: 26, w: 600, c: "#8a8fb8", sh: false }); return; }
     //--- 🎓 v17.89 (جاسم 22 ديسمبر «طبق ورتب»): فيديوهات القناة التعليمية من «محتوى الأدوات» (جمل مسجلة · ببلاش)
     //    d = { hdr, hook1, end:"esE", tool:"〰️ المتوسطات", kind:"o"|"l"|"my", stmt, ans:true|false, tm:[أوقات المحاضرة], lines:[{k,t,p,au}|{pause,p}] }
     //    p = esX الغلطة · esV الصح · esL الدرس · elQ السؤال · elA الجواب · elS الخلاصة · emQ خرافة ولا حقيقة؟ · emT العد · emA الجواب · esE النهاية
@@ -603,7 +617,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
-    if (/^(pr|ct|ab|hw|dy|es|el|em)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
+    if (/^(pr|ct|ab|hw|dy|es|el|em|tg)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
     if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
