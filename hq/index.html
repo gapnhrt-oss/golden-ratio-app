@@ -4032,7 +4032,7 @@ Object.assign(window.__hq,{t1heli:c=>{ T1X.hc=c==null?null:+c; },t1x:()=>({built
 .scrz .scrc.dk #scrCi{order:4;flex:1 1 120px;padding:8px 12px;border-radius:12px;font-size:14px}.scrz .scrc.dk #scrCs{order:4;padding:0 14px;border-radius:12px;font-size:14px}
 @media(max-width:600px){.scrz .scrc.dk .scrtl button{padding:5px 8px;font-size:11.5px}.scrz .scrc.dk .dkb{padding:6px 8px;font-size:12px}.scrz .scrc.dk .cpz b{font-size:11px}.scrz .scrc.dk .cpz small{display:none}.scrz .scrc.dk #scrCi{padding:8px 10px;font-size:13.5px}}`; document.head.append(st);
   addEventListener('resize',()=>{ try{ if(!$('scrZ').hidden) scrZPaint(); }catch(_){} }); setTimeout(()=>{ try{ if(!$('scrZ').hidden) scrZPaint(); }catch(_){} },50); }
-//--- 🎁 v17.60 (جاسم 20 ديسمبر 19:33 «اليوم 20 افتح خل كل شي فاتح» + «افتح الحين وخل كل شي ببلاش لمن اقولك رد الاسعار»):
+//--- 🎁 v17.60 (جاسم 20 ديسمبر 19:33 «اليوم 20 افتح خل كل شي فاتح» + «افتح الحين وخل المجاني لمن اقولك رد الاسعار»):
 //    وقت المجانية (HQFREE من الموقع = FREE_ALL) ← بدون أسعار ولا «المحفظة تفتح 20 ديسمبر» · كل شي ينفتح ببلاش · ترجع الأسعار لما يرجع FREE_ALL=false
 const HQFR=()=>!!window.HQFREE, frx=(paid,free)=>HQFR()?free:paid;
 //=== 🏛️ v17.01 اللوبي الكبير — البرج 2 (جاسم 16 ديسمبر 08:02 «1–19 طبق» · «كلشي على مستوى عالمي» · «ترحيب حار بكل حب»)
@@ -5599,7 +5599,7 @@ function acBoardDraw(){ if(!ACD.brdC) return; const g=ACD.brdC.getContext('2d'),
   const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#16123f'); q.addColorStop(1,'#07061c'); g.fillStyle=q; g.fillRect(0,0,w,h); g.strokeStyle='#d6a640'; g.lineWidth=8; g.strokeRect(10,10,w-20,h-20);
   g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#FFE08A'; g.font='800 66px Tj,system-ui'; g.fillText('🎭 جدول المحاضرات',w/2,80);
   let mins=Math.min(...[13*60,17*60+30,21*60,23*60].map(t=>{ let x=t-(hr*60+mn); return x<0?x+24*60:x; })); const hh=Math.floor(mins/60), mm=mins%60;   // 🎓 v17.49 أقرب وقت من الأربعة
-  const L=[['🎓 محاضرة الأداة — 4 مرات باليوم','1:00 · 5:30 · 9:00 · 11:00 · بالمجلس',mins<=60?('⏳ باقي '+mins+' دقيقة'):('⏳ باقي '+hh+' س '+mm+' د')],['☀️ فطور الذهب 10:30 الصبح','الإثنين – الجمعة',(dw>=1&&dw<=5)?'اليوم ✓':'—'],['🎁 كل شي ببلاش','لازم تسجّل لتستفيد من الكل','مردوف وسبيچه · أدوات + تطبيق على الشارت + نقاش']];
+  const L=[['🎓 محاضرة الأداة — 4 مرات باليوم','1:00 · 5:30 · 9:00 · 11:00 · بالمجلس',mins<=60?('⏳ باقي '+mins+' دقيقة'):('⏳ باقي '+hh+' س '+mm+' د')],['☀️ فطور الذهب 10:30 الصبح','الإثنين – الجمعة',(dw>=1&&dw<=5)?'اليوم ✓':'—'],['📝 سجّل حسابك','وتستفيد من الكل','مردوف وسبيچه · أدوات + تطبيق على الشارت + نقاش']];
   L.forEach(([a,b,c],i)=>{ const y=190+i*150; g.fillStyle='rgba(255,255,255,.06)'; rr(g,40,y-58,w-80,124,22); g.fill(); g.textAlign='right'; g.fillStyle='#fff'; g.font='800 44px Tj,system-ui'; fitFont(g,a,w-420,44,800); g.fillText(a,w-70,y-18); g.fillStyle='#b9a6ff'; g.font='700 30px Tj,system-ui'; fitFont(g,b,w-420,30,700); g.fillText(b,w-70,y+30); g.textAlign='left'; g.fillStyle='#FFE08A'; g.font='800 34px Tj,system-ui'; g.fillText(c,70,y+4); });
   g.textAlign='center'; g.fillStyle='rgba(255,255,255,.55)'; g.font='600 26px Tj,system-ui'; g.fillText('🕐 الكويت '+String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' · المحاضرات تعليمية — مو توصية',w/2,h-46); if(ACD.brdT) ACD.brdT.needsUpdate=true; }
 function acBuild(){ const W=20, D=16, H=14; const B=hlBase({W,D,H,bg:0x05061a,floorT:acFloorT(),floorR:0.12,hemi:0.46,chc:0xffe2b0,chi:1.5,chr:70}); const {add,S,gold,wall,G}=B;
@@ -5658,7 +5658,7 @@ function acNawaf(){ try{ closeSheets(); }catch(_){} const h=LOB.hosts&&LOB.hosts
   const {S,G}=t1oSheet('💎 نواف — مكتب التوصيات','مستشارك للاشتراك'); [['📲','التوصيات توصلك أول بأول','واتساب وتلغرام'],['🌙','محاضرة 9 الليل ببلاش للمشتركين','بالمجلس'],['🏢','مكتبك الخاص بالمدينة','للمشتركين']].forEach(([ic,t,s])=>t1oBtn(G,ic,t,s,null));
   t1oBtn(G,'💎','شوف الباقات','',()=>acSite('#sub'),'g'); S.classList.add('on'); }
 function acLect(){ try{ closeSheets(); }catch(_){} acBoardDraw(); const {S,G}=t1oSheet('🎭 جدول المحاضرات','تعليمية — مو توصية');
-  [['🎓','محاضرة الأداة — 4 مرات باليوم','1:00 · 5:30 · 9:00 · 11:00 · ببلاش'],['☀️','فطور الذهب 10:30 الصبح','الإثنين – الجمعة'],['🎁','كل شي ببلاش','لازم تسجّل لتستفيد من الكل']].forEach(([ic,t,s])=>t1oBtn(G,ic,t,s,null));
+  [['🎓','محاضرة الأداة — 4 مرات باليوم','1:00 · 5:30 · 9:00 · 11:00 · ببلاش'],['☀️','فطور الذهب 10:30 الصبح','الإثنين – الجمعة'],['📝','سجّل حسابك','وتستفيد من الكل']].forEach(([ic,t,s])=>t1oBtn(G,ic,t,s,null));
   t1oBtn(G,'🎭','روح المسرح','الدور 5',()=>{ try{ lbGoHall('op'); }catch(_){} },'g'); t1oBtn(G,'🎟️','التذاكر','',()=>acTix()); S.classList.add('on'); }
 function acDesk(){ try{ closeSheets(); }catch(_){} const h=LOB.hosts&&LOB.hosts[0]; try{ if(h){ say(h,'تفضّل، قلّي شو بدّك 💛',3.5); h.faceT=performance.now()+6000; } }catch(_){} acVoice('menu');
   const {S,G}=t1oSheet('💁 رامي — الاستقبال','شو بدّك؟ أنا بدلّك 🌹'); let lv=null; try{ lv=JSON.parse(localStorage.getItem('gr-ac-lv')||'null'); }catch(_){}
@@ -6174,7 +6174,7 @@ Object.assign(window.__hq,{amk:()=>({err:AMK.err,v:LOB.v,on:LOB.on,hosts:(LOB.ho
 const SBT={V:'1',err:null,buys:null,knock:null,ofm:[],plC:[],plT:[],lamp:[],plAt:0,scrC:null,scrT:null,brd:{},evC:null,evT:null,evAt:0,bl:[],conf:null,mq:[],ofw:0,fl:{}};
 const SBH=[['shp','🛍️','متجر الشخصيات — الدور 2',2],['wal','💳','المحفظة والاشتراكات — الدور 3',3],['ofh','🏢','مكاتب المشتركين — الدور 4',4],['awd','🏆','قاعة الجوائز — الدور 7',7],['evt','🎉','قاعة المناسبات — الدور 8',8]];
 const sbKw=()=>new Date(Date.now()+3*36e5);
-const sbWallet=()=>toast(HQFR()?'🎁 الحين كل شي ببلاش — ما تحتاج تشحن':'💳 المحفظة قريباً — تشحن مرة وتشتري بضغطة 🙏');
+const sbWallet=()=>toast(HQFR()?'🎁 ما تحتاج تشحن الحين':'💳 المحفظة قريباً — تشحن مرة وتشتري بضغطة 🙏');
 function sbPanel(t1,t2,ic,c1,c2){ return tex(1600,600,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,c1||'#1c1850'); q.addColorStop(1,c2||'#0a0a24'); g.fillStyle=q; g.fillRect(0,0,w,h); g.strokeStyle='#d6a640'; g.lineWidth=10; g.strokeRect(14,14,w-28,h-28); g.lineWidth=3; g.strokeRect(34,34,w-68,h-68);
     g.textAlign='center'; g.textBaseline='middle'; g.font='150px system-ui'; g.fillText(ic,w/2,h*0.3); const gg=g.createLinearGradient(0,h*0.5,0,h*0.75); gg.addColorStop(0,'#FFF1BF'); gg.addColorStop(1,'#E0A82E'); g.fillStyle=gg; g.direction='rtl'; fitFont(g,t1,w-140,110,800); g.fillText(t1,w/2,h*0.62); g.fillStyle='#e8e2ff'; fitFont(g,t2,w-180,46,700); g.fillText(t2,w/2,h*0.84); }); }
 // قاعة عامة: الجدران + السقف + شريط نور + الخروج + المصعد (قدّام)
@@ -6250,7 +6250,7 @@ function shpBuild(){ const W=13.5, D=11.5, H=8; const fm=sbMarbleF('#d3c8b2','rg
   const blk=S(0x111114,{roughness:0.25,metalness:0.5}), glass=new THREE.MeshStandardMaterial({color:0xe6f2ff,transparent:true,opacity:0.18,roughness:0.05,metalness:0.6,depthWrite:false,side:THREE.DoubleSide});
   // أعمدة ذهب + لوحة المتجر
   for(let i=-3;i<=3;i++) if(i){ add(new THREE.BoxGeometry(0.18,H,0.24),gold,i*3.6,H/2,-D+0.14); }
-  add(new THREE.PlaneGeometry(9,3.4),new THREE.MeshBasicMaterial({map:sbPanel('متجر الشخصيات',frx('اشترِ بنقاطك · المحفظة قريباً','اشترِ بنقاطك 🪙 · 🎁 كل شي ببلاش الحين'),'🛍️','#123a30','#06140f')}),0,5.6,-D+0.16);
+  add(new THREE.PlaneGeometry(9,3.4),new THREE.MeshBasicMaterial({map:sbPanel('متجر الشخصيات',frx('اشترِ بنقاطك · المحفظة قريباً','اشترِ بنقاطك 🪙'),'🛍️','#123a30','#06140f')}),0,5.6,-D+0.16);
   // منصات العرض (6 مانيكان حقيقية تلف شوي شوي)
   SHPM.forEach(([k,nm,x,z])=>{ add(new THREE.CylinderGeometry(1.0,1.12,0.36,40),blk,x,0.18,z); add(new THREE.TorusGeometry(1.06,0.04,8,48),gold,x,0.36,z).rotation.x=Math.PI/2; const rg=add(new THREE.RingGeometry(1.15,1.35,48),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.55,side:THREE.DoubleSide}),x,0.02,z); rg.rotation.x=-Math.PI/2;
     const cone=new THREE.Mesh(new THREE.ConeGeometry(1.4,H-0.6,24,1,true),new THREE.MeshBasicMaterial({color:0xfff1c8,transparent:true,opacity:0.05,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})); cone.position.set(x,(H-0.6)/2,z); G.add(cone);
@@ -6279,7 +6279,7 @@ function shpTick(dt){ const t=performance.now()/1000; SBT.mq.forEach(q=>{ if(q.s
 function walBoard(){ const C=SBT.scrC; if(!C) return; const g=C.getContext('2d'), w=C.width, h=C.height, d=SBT.buys; const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#0d2a22'); q.addColorStop(1,'#04100c'); g.fillStyle=q; g.fillRect(0,0,w,h); g.strokeStyle='#d6a640'; g.lineWidth=10; g.strokeRect(10,10,w-20,h-20);
   g.direction='rtl'; g.textBaseline='middle'; g.textAlign='center'; g.fillStyle='#FFE08A'; g.font='800 64px Tj,system-ui'; g.fillText('💳 محفظتك واشتراكاتك',w/2,74);
   const subs=(d&&d.subs)||[], act=s=>s&&s.st==='active', sig=subs.find(s=>act(s)&&!s.edu&&s.kind!=='edu'), edu=subs.find(s=>act(s)&&(s.edu||s.kind==='edu')), dt=v=>{ try{ const x=new Date(v); return x.getDate()+' / '+(x.getMonth()+1); }catch(_){ return ''; } };
-  const R=!HQMEM?[['🔐','سجّل دخولك','وتطلع لك اشتراكاتك هني']]:[['💎','اشتراك التوصيات',sig?(sig.nm||'فعّال')+' · لين '+dt(sig.e):(d?'ما عندك اشتراك فعّال':'… يجهز')],['🎓','التعليم',edu?(edu.nm||'فعّال')+(edu.e?' · لين '+dt(edu.e):' · دايم'):'—'],...(HQFR()?[['🎁','الحين','كل شي ببلاش — ما تحتاج تشحن']]:[['💰','رصيد المحفظة','قريباً'],['🎁','العروض','اشحن 5 خذ 6 · اشحن 10 خذ 12']])];   //--- 🎁 v17.60
+  const R=!HQMEM?[['🔐','سجّل دخولك','وتطلع لك اشتراكاتك هني']]:[['💎','اشتراك التوصيات',sig?(sig.nm||'فعّال')+' · لين '+dt(sig.e):(d?'ما عندك اشتراك فعّال':'… يجهز')],['🎓','التعليم',edu?(edu.nm||'فعّال')+(edu.e?' · لين '+dt(edu.e):' · دايم'):'—'],...(HQFR()?[['🎁','الحين','ما تحتاج تشحن']]:[['💰','رصيد المحفظة','قريباً'],['🎁','العروض','اشحن 5 خذ 6 · اشحن 10 خذ 12']])];   //--- 🎁 v17.60
   R.forEach(([ic,a,b],i)=>{ const y=180+i*118; g.fillStyle='rgba(255,255,255,.06)'; rr(g,50,y-48,w-100,96,20); g.fill(); g.textAlign='right'; g.fillStyle='#fff'; g.font='800 44px Tj,system-ui'; g.fillText(ic+' '+a,w-80,y); g.textAlign='left'; g.fillStyle=i===0&&sig?'#9ff5c8':'#FFE08A'; fitFont(g,b,w*0.55,38,800); g.fillText(b,80,y); });
   g.textAlign='center'; g.fillStyle='rgba(255,255,255,.5)'; g.font='600 26px Tj,system-ui'; g.fillText('🔒 هالشاشة تبين بياناتك إنت بس',w/2,h-40); if(SBT.scrT) SBT.scrT.needsUpdate=true; }
 function walBuild(){ const W=13, D=11, H=9; const fm=sbMarbleF('#cfc3aa','rgba(120,92,52,A)',8,4,3); const B=sbShell({W,D,H,fl:3,floorT:fm,floorR:0.12,hemi:0.6,chc:0xfff0d6,chi:1.2,wallC:0x2a1a10,ceil:'#141008',led:0xffe2a8,bg:0x080604}); const {add,S,gold,G}=B;
@@ -6294,7 +6294,7 @@ function walBuild(){ const W=13, D=11, H=9; const fm=sbMarbleF('#cfc3aa','rgba(1
   { const C=sbCanvas(1280,720); SBT.scrC=C.c; SBT.scrT=C.t; add(new THREE.BoxGeometry(8.6,4.9,0.16),blk,0,5.9,-D+0.12); add(new THREE.PlaneGeometry(8.3,4.67),new THREE.MeshBasicMaterial({map:C.t}),0,5.9,-D+0.22); walBoard(); }
   // لوحتين: العروض (يسار) + الباقات (يمين)
   { const of=add(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({map:tex(1200,600,(g,w,h)=>{ g.fillStyle='#0b1a14'; g.fillRect(0,0,w,h); g.strokeStyle='#d6a640'; g.lineWidth=10; g.strokeRect(8,8,w-16,h-16); g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#FFE08A'; g.font='800 64px Tj,system-ui'; g.fillText('🎁 عروض الشحن',w/2,80);
-      (HQFR()?[['🎁 الحين كل شي ببلاش','#9ff5c8'],['ما تحتاج تشحن','#fff'],['المسرح · الخبراء · المحاضرات','#fff'],['المتجر بنقاطك 🪙','#c9ccef']]:[['3 · 5 · 10 د.ك — أو أي مبلغ','#fff'],['اشحن 5 د.ك ← خذ 6','#9ff5c8'],['اشحن 10 د.ك ← خذ 12','#9ff5c8'],['الرصيد ما ينتهي','#c9ccef']]).forEach(([t,c],i)=>{ g.fillStyle=c; fitFont(g,t,w-120,52,800); g.fillText(t,w/2,200+i*100); }); })}),-W+0.1,4.4,-3); of.rotation.y=Math.PI/2;
+      (HQFR()?[['🎁 الحين مفتوح لك','#9ff5c8'],['ما تحتاج تشحن','#fff'],['المسرح · الخبراء · المحاضرات','#fff'],['المتجر بنقاطك 🪙','#c9ccef']]:[['3 · 5 · 10 د.ك — أو أي مبلغ','#fff'],['اشحن 5 د.ك ← خذ 6','#9ff5c8'],['اشحن 10 د.ك ← خذ 12','#9ff5c8'],['الرصيد ما ينتهي','#c9ccef']]).forEach(([t,c],i)=>{ g.fillStyle=c; fitFont(g,t,w-120,52,800); g.fillText(t,w/2,200+i*100); }); })}),-W+0.1,4.4,-3); of.rotation.y=Math.PI/2;
     const pl=add(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({map:tex(1200,600,(g,w,h)=>{ g.fillStyle='#14102e'; g.fillRect(0,0,w,h); g.strokeStyle='#d6a640'; g.lineWidth=10; g.strokeRect(8,8,w-16,h-16); g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#FFE08A'; g.font='800 64px Tj,system-ui'; g.fillText('💎 باقات التوصيات',w/2,80);
       [['أسبوع — 5 د.ك','#fff'],['شهر — 15 د.ك','#fff'],['3 شهور — 39 د.ك','#fff'],['سنة — 140 د.ك','#fff']].forEach(([t,c],i)=>{ g.fillStyle=c; g.font='800 54px Tj,system-ui'; g.fillText(t,w/2,200+i*96); }); })}),W-0.1,4.4,-3); pl.rotation.y=-Math.PI/2; }
   // جهاز الشحن
@@ -6303,7 +6303,7 @@ function walBuild(){ const W=13, D=11, H=9; const fm=sbMarbleF('#cfc3aa','rgba(1
   hlProps([{k:'lb_sofa',pos:[[5.5,0,4.6,-Math.PI/2]],sz:2.6,fit:'w',seat:'sofa',ob:true},{k:'lb_table',pos:[[3.6,0,4.6,0]],sz:1.1,fit:'w',ob:true},{k:'lb_chair',pos:[[2.0,0,3.6,Math.PI/2+0.3],[2.0,0,5.6,Math.PI/2-0.3]],sz:0.9,fit:'w',seat:1,ob:true},{k:'lb_palm',pos:[[-W+1.3,0,-D+1.3,0],[W-1.3,0,-D+1.3,0],[W-1.3,0,D-1.4,0]],sz:3.2,fit:'h',ob:true},{k:'lb_lamp',pos:[[-3.8,1.21,-D+2.7,0]],sz:0.6,fit:'h'}],'wal');
   try{ brAsk('buysGet'); }catch(_){} }
 function walSheet(){ try{ closeSheets(); }catch(_){} const h=LOB.hosts&&LOB.hosts[0]; try{ if(h){ say(h,'أهلاً 🌷 تفضّل',3); h.faceT=performance.now()+6000; } }catch(_){}
-  if(HQFR()){ const {S,G}=t1oSheet('💳 ريم — المحفظة','🎁 الحين كل شي ببلاش'); t1oBtn(G,'🎁','ما تحتاج تشحن','المسرح · الخبراء · المحاضرات — ببلاش الحين',null,'g'); t1oBtn(G,'🪙','المتجر بنقاطك','',()=>{ try{ sbOpenHall('shop'); }catch(_){ toast('🛍️ المتجر بالدور 2'); } }); t1oBtn(G,'💎','اشتراكاتي','',()=>walSubs(),'g'); t1oBtn(G,'💎','التوصيات','🎁 ببلاش — سجّل وتوصلك',()=>acSite('#sub')); S.classList.add('on'); return; }   //--- 🎁 v17.60
+  if(HQFR()){ const {S,G}=t1oSheet('💳 ريم — المحفظة','🎁 الحين مفتوح لك'); t1oBtn(G,'🎁','ما تحتاج تشحن','المسرح · الخبراء · المحاضرات — ببلاش الحين',null,'g'); t1oBtn(G,'🪙','المتجر بنقاطك','',()=>{ try{ sbOpenHall('shop'); }catch(_){ toast('🛍️ المتجر بالدور 2'); } }); t1oBtn(G,'💎','اشتراكاتي','',()=>walSubs(),'g'); t1oBtn(G,'💎','التوصيات','🎁 ببلاش — سجّل وتوصلك',()=>acSite('#sub')); S.classList.add('on'); return; }   //--- 🎁 v17.60
   const {S,G}=t1oSheet('💳 ريم — المحفظة','شحن · اشتراكات · استرجاع'); t1oBtn(G,'💳','اشحن محفظتك','3 · 5 · 10 د.ك أو أي مبلغ',sbWallet,'g'); t1oBtn(G,'🎁','اشحن 5 خذ 6 · اشحن 10 خذ 12','',null); t1oBtn(G,'♾️','الرصيد ما ينتهي','وبعد سنة يوصلك تذكير برصيدك',null);
   t1oBtn(G,'🛒','تصرف منه على','الخبراء · الدورات · التوصيات · المتجر',null); t1oBtn(G,'↩️','الاسترجاع','مسموح — ينخصم بس رسم التحويل',null); t1oBtn(G,'💎','اشتراكاتي','',()=>walSubs(),'g'); t1oBtn(G,'💎','باقات التوصيات','',()=>acSite('#sub')); S.classList.add('on'); }
 function walSubs(){ try{ closeSheets(); }catch(_){} const d=SBT.buys, subs=(d&&d.subs)||[]; const {S,G}=t1oSheet('💎 اشتراكاتي','بياناتك إنت بس 🔒');
@@ -6402,7 +6402,7 @@ Object.assign(LB_CFG,{
     build:()=>shpBuild(),out:hlOut(2),lift:()=>hlLift('✖ ابقَ بالمتجر'),music:sbMus(88,'harp'),go:k=>hlGo(k,{desk:[0,0,7.6,3.6,Math.PI,0.1],p0:[-7.5,0,-3.4,3.6,Math.PI,0.08],v_aura:[-9.5,0,4.2,3.4,-Math.PI/2,0.05],v_pet:[9.5,0,4.2,3.4,Math.PI/2,0.05],lift:[-9.5,0,11.5-4,3.6,0,0.1]}),act:k=>shpAct(k),day:d=>{ LOB.day=d; },tick:shpTick},
   wal:{tw:2,W:13,D:11,H:9,OB:[[-6.1,6.1,-11,-11+3.15],[-13,-13+2.8,3.9,5.1]],AN:[['exit',0,11-1.3,1.4,'🚪 الخروج للدور 3'],['lift',-9,11-1.6,1.3,'🛗 المصعد'],['teller',0,-11+4.2,2.4,'💳 ريم — المحفظة'],['me',0,-11+6.4,1.6,'💎 اشتراكاتي'],['offers',-13+2.2,-3,2.0,'🎁 عروض الشحن'],['plans',13-2.2,-3,2.0,'💎 باقات التوصيات'],['atm',-13+3.6,4.5,1.5,'💳 اشحن محفظتك']],title:'💳 المحفظة والاشتراكات',sub:'💎 برج المشتركين · الدور 3',
     chips:[['teller','💳','ريم'],['me','💎','اشتراكاتي'],['offers','🎁','العروض'],['lift','🛗','المصعد'],['exit','🚪','الطلعة']],hint:'👈 يسار تمشي · يمين تطالع · ريم قدامك 👉',
-    fade:'💳 حيّاك…',w1:nm=>'هلا'+(nm?' '+nm:'')+' 💳',w2:f=>f?(HQFR()?'محفظتك واشتراكاتك بمكان واحد — 🎁 الحين كل شي ببلاش':'محفظتك واشتراكاتك بمكان واحد — الشحن قريباً'):'رجعت للمحفظة',say0:()=>'أهلاً 🌷',say1:'',vp:null,outTxt:'🚪 نطلع للدور 3…',noDoor:true,
+    fade:'💳 حيّاك…',w1:nm=>'هلا'+(nm?' '+nm:'')+' 💳',w2:f=>f?(HQFR()?'محفظتك واشتراكاتك بمكان واحد':'محفظتك واشتراكاتك بمكان واحد — الشحن قريباً'):'رجعت للمحفظة',say0:()=>'أهلاً 🌷',say1:'',vp:null,outTxt:'🚪 نطلع للدور 3…',noDoor:true,
     build:()=>walBuild(),out:hlOut(3),lift:()=>hlLift('✖ ابقَ بالمحفظة'),music:sbMus(66,'piano',0.12),go:k=>hlGo(k,{teller:[0,0,-11+5.4,3.8,Math.PI,0.12],me:[0,0,-11+7.6,5,Math.PI,-0.12],offers:[-13+4.6,0,-3,3.6,-Math.PI/2,0.02],plans:[13-4.6,0,-3,3.6,Math.PI/2,0.02],lift:[-9,0,11-4,3.6,0,0.1]}),act:k=>walAct(k),day:d=>{ LOB.day=d; },tick:()=>{}},
   awd:{tw:2,W:13,D:12,H:11,OB:[[-1.9,1.9,-3.4,0.4],[-13,-13+3.2,12-3.6,12-1.6],[13-3.2,13,12-3.6,12-1.6],[-2.8,2.8,-12,-12+1.3]],AN:[['exit',0,12-1.3,1.4,'🚪 الخروج للدور 7'],['lift',-9,12-1.6,1.3,'🛗 المصعد'],['cup',0,1.4,2.2,'🏆 كأس قولدن ريشيو'],['week',-13+2.6,0,2.4,'🏆 أبطال الأسبوع'],['month',13-2.6,0,2.4,'👑 أبطال الشهر'],['mine',0,-12+2.6,2.2,'🏅 خزانتك'],['cert',-5.4,-12+2.4,1.4,'🎓 الشهادات']],title:'🏆 قاعة الجوائز',sub:'💎 برج المشتركين · الدور 7',
     chips:[['week','🏆','الأسبوع'],['month','👑','الشهر'],['mine','🏅','خزانتك'],['lift','🛗','المصعد'],['exit','🚪','الطلعة']],hint:'👈 يسار تمشي · يمين تطالع 👉',
@@ -6643,7 +6643,7 @@ const thrPos=k=>TRFP[k]||{x:0,z:-18.6,y:2.0,t:-1}, thrTeam=k=>TRFP[k]?TRFP[k].t:
 const thrMM=s=>{ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
 const thrTZ=tz=>{ try{ const o={}; new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value); return {h:(+o.hour)%24,m:+o.minute}; }catch(_){ return {h:0,m:0}; } };
 const thrKW=()=>{ const d=new Date(Date.now()+3*36e5); return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); };
-const thrFreeAll=fu=>Date.parse(fu||'')>Date.parse('2090-01-01');   // 🆓 v17.42 كل شي ببلاش لين ما يقول جاسم (free_until بعيد)
+const thrFreeAll=fu=>Date.parse(fu||'')>Date.parse('2090-01-01');   // 🆓 v17.42 المجاني لين ما يقول جاسم (free_until بعيد)
 const thrSide=d=>d==='buy'||d===1?'شراء ⬆️':d==='sell'||d===-1?'بيع ⬇️':'';
 //--- ⏱️ البرنامج = قصة كل ساعة فريق فريق: 🧭 الاتجاه (2) ← 🧱 المناطق (3) ← 🔷 الإشارة (2) ← ⚡ القوة (2) ← 🛡️ أمين يختم ← ✋ آخر 10 د الأسئلة · كل خبير 5 د (اللي ما طلع هالساعة يطلع الساعة اللي بعدها)
 function thrHourList(hr){ const T=TRFT.map(t=>t[5]), pickN=(L,n,o)=>{ const r=[]; for(let j=0;j<n;j++) r.push(L[((o+j)%L.length+L.length)%L.length]); return r; }; return [...pickN(T[0],2,hr),...pickN(T[1],3,hr+1),...pickN(T[2],1,hr),...pickN(T[3],2,0),'k','risk']; }   // 2+3+1+2 + 🕯️ منير + 🛡️ أمين = 10
@@ -6846,7 +6846,7 @@ function thrClap(){ TRF.clapQ=Math.min(20,TRF.clapQ+3); thrClapFx(4,true); const
 //--- 🎟️ الرصيد (فوق بالشاشة)
 function thrHud(show){ let el=TRF.hud; if(!el){ el=document.createElement('div'); el.id='thrHud'; el.style.cssText='position:fixed;top:calc(72px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:7px 14px;border-radius:999px;background:rgba(8,9,24,.86);border:1px solid #b07cff;color:#fff;font:800 13.5px Tj,system-ui;direction:rtl;white-space:nowrap;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)'; el.onclick=()=>thrTix(); document.body.append(el); TRF.hud=el; }
   const inThr=LOB.on&&LOB.v==='thr'; el.hidden=!inThr; if(!inThr) return; const F=TRF.feed||{}, adm=F.me&&F.me.adm;
-  const fu=F.me&&F.me.fu&&Date.parse(F.me.fu)>Date.now(); el.textContent=!TRF.inited?'🎭 مسرح التداول — نجهّز رصيدك…':fu&&!adm?(thrFreeAll(F.me.fu)?'🎁 كل شي ببلاش الحين — المسرح مفتوح لك':'🎉 أسبوع الافتتاح — المسرح ببلاش لين الجمعة 25 ديسمبر'):adm?'👑 المدير — المسرح مفتوح لك':!TRF.open?'🔁 إعادة الأسبوع — ببلاش':TRF.all?'🎟️ المسرح ببلاش الحين':!TRF.ok?'🎟️ رصيدك خلص — اضغط واشترِ دقايق':TRF.free>0?'🎁 ببلاش اليوم '+thrMM(TRF.free)+(TRF.sec?' · رصيدك '+thrMM(TRF.sec):''):'🎟️ رصيدك '+thrMM(TRF.sec)+' ⏸️ محفوظ لو طلعت';
+  const fu=F.me&&F.me.fu&&Date.parse(F.me.fu)>Date.now(); el.textContent=!TRF.inited?'🎭 مسرح التداول — نجهّز رصيدك…':fu&&!adm?(thrFreeAll(F.me.fu)?'🎁 المسرح مفتوح لك':'🎉 أسبوع الافتتاح — المسرح ببلاش لين الجمعة 25 ديسمبر'):adm?'👑 المدير — المسرح مفتوح لك':!TRF.open?'🔁 إعادة الأسبوع — ببلاش':TRF.all?'🎟️ المسرح ببلاش الحين':!TRF.ok?'🎟️ رصيدك خلص — اضغط واشترِ دقايق':TRF.free>0?'🎁 ببلاش اليوم '+thrMM(TRF.free)+(TRF.sec?' · رصيدك '+thrMM(TRF.sec):''):'🎟️ رصيدك '+thrMM(TRF.sec)+' ⏸️ محفوظ لو طلعت';
   el.style.borderColor=fu?'#F2B705':!TRF.ok?'#ff5a6a':TRF.free>0?'#3DD68C':'#b07cff'; }
 //=== ⏱️ كل فريم
 function thrTick(dt){ const now=performance.now(), F=TRF.feed;
@@ -6884,7 +6884,7 @@ function thrTick(dt){ const now=performance.now(), F=TRF.feed;
   thrDraw(false); }
 //=== 🪟 الأوراق: الشباك · الأسئلة · الخبراء
 function thrTix(){ try{ closeSheets(); }catch(_){} const F=TRF.feed||{}, me=F.me||{}, kd=me.kd||1; const {S,G}=t1oSheet('🎟️ رصيد المسرح','الدقايق محفوظة لك — تطلع وترجع وقت ما تبي ⏸️');
-  if(me.fu&&Date.parse(me.fu)>Date.now()) t1oBtn(G,'🎉',thrFreeAll(me.fu)?'كل شي ببلاش الحين — المسرح مفتوح للكل':'أسبوع الافتتاح — المسرح ببلاش للكل',thrFreeAll(me.fu)?'رصيدك ما ينقص':'لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص',null);
+  if(me.fu&&Date.parse(me.fu)>Date.now()) t1oBtn(G,'🎉',thrFreeAll(me.fu)?'المسرح مفتوح للكل':'أسبوع الافتتاح — المسرح ببلاش للكل',thrFreeAll(me.fu)?'رصيدك ما ينقص':'لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص',null);
   t1oBtn(G,'⏱️',me.adm?'إنت المدير — مفتوح لك دايماً':!TRF.open?'الحين إعادة الأسبوع — ببلاش':'رصيدك: '+thrMM(TRF.sec),TRF.free>0?'🎁 وببلاش اليوم '+thrMM(TRF.free)+' (5 دقايق كل يوم)':'5 دقايق ببلاش كل يوم',null);
   if(!(HQFR()||thrFreeAll(me.fu))){   //--- 🎁 v17.60 وقت المجانية: بدون محفظة ولا أسعار
   t1oBtn(G,'💡','شلون يشتغل؟','① تشحن محفظتك ② تشتري دقايق أو ساعات ③ الرصيد ينقص بس وإنت داخل المسرح',null);
@@ -7050,7 +7050,7 @@ const TVP={ac:2.59,r:15.0,g:null,post:null,postAt:0,bulbs:[],bOn:null,bOff:null,
 const TSE={X:0,Z:4.4,EY:2.05,y:0,p:0.16,z:1,ty:null,tp:null,tz:null,P:new Map(),pz:null,mk:[],scr:null,ray:null,was:false,at:0,help:false,err:null};
 const thrClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function thrW(lx,lz){ const a=TVP.ac, th=a+Math.PI, c=Math.cos(th), s=Math.sin(th); return [Math.sin(a)*TVP.r+lx*c+lz*s, Math.cos(a)*TVP.r-lx*s+lz*c]; }
-const thrFU=()=>{ const D=TRF.gateD&&TRF.gateD.ok?TRF.gateD:TRF.feed, fu=D&&D.me&&D.me.fu; return fu?Date.parse(fu):Date.parse('2099-12-31T00:00:00Z'); };   // 🆓 v17.42 كل شي ببلاش (الزائر بدون حساب)
+const thrFU=()=>{ const D=TRF.gateD&&TRF.gateD.ok?TRF.gateD:TRF.feed, fu=D&&D.me&&D.me.fu; return fu?Date.parse(fu):Date.parse('2099-12-31T00:00:00Z'); };   // 🆓 v17.42 المجاني (الزائر بدون حساب)
 function thrMktClosed(){ const D=TRF.gateD; if(D&&D.ok&&D.open===false) return true; try{ const o={}; new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hour12:false}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value); const d=o.weekday, h=(+o.hour)%24; return d==='Sat'||(d==='Fri'&&h>=17)||(d==='Sun'&&h<18); }catch(_){ return false; } }
 //--- 🎨 خامات: مخمل · فستون · لوحة بلمبات · نطلّة على المسرح · علامة ❗
 function thrVelvetT(){ return tex(256,512,(g,w,h)=>{ for(let x=0;x<w;x++){ const f=0.42+0.58*Math.pow(Math.sin(x/w*Math.PI*5),2); g.fillStyle='rgb('+Math.round(40+118*f)+','+Math.round(6+16*f)+','+Math.round(12+22*f)+')'; g.fillRect(x,0,1,h); }
@@ -7113,7 +7113,7 @@ function thrGatePaint(open){ const S0=$('shT1o'); if(!open&&!(S0&&S0.classList.c
   if(!D) st=['⏳','نشيك رصيدك…','لحظات — وتقدر تدخل على طول'];
   else if(D.login){ st=['🔑','سجّل دخولك أول','المسرح للي عندهم حساب — التسجيل ببلاش']; can=false; }
   else if(me.adm) st=['👑','المدير — مفتوح لك دايماً',''];
-  else if(fu) st=thrFreeAll(me.fu)?['🎁','كل شي ببلاش الحين — المسرح مفتوح للكل','ادخل واقعد وقت ما تبي']:['🎉','أسبوع الافتتاح — ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص'];
+  else if(fu) st=thrFreeAll(me.fu)?['🎁','المسرح مفتوح للكل','ادخل واقعد وقت ما تبي']:['🎉','أسبوع الافتتاح — ببلاش للكل','لين ما يسكّر السوق الجمعة 25 ديسمبر · رصيدك ما ينقص'];
   else if(D.open===false) st=['🔁','السوق مسكّر — إعادة أحلى لحظات الأسبوع','ببلاش السبت والأحد'];
   else if(D.all) st=['🎁','المسرح ببلاش الحين',''];
   else if((+me.free||0)>0||(+me.sec||0)>0) st=['🎟️',[(+me.free>0?'🎁 ببلاش اليوم '+thrMM(+me.free):''),(+me.sec>0?'رصيدك '+thrMM(+me.sec):'')].filter(Boolean).join(' · '),'ينقص بس وإنت قاعد بالمسرح ⏸️'];
@@ -7384,7 +7384,7 @@ setInterval(()=>{ const inOf=typeof OFF!=='undefined'&&OFF.on; if(!inOf&&!OFA.bi
 { const _oo=ofOpen; ofOpen=function(host){ if(!HQMEM&&!host){ ofaBig(true); return; } const r=_oo.apply(this,arguments); try{ OFA.at=Date.now(); brAsk('thrGet'); OFA.fAt=Date.now(); }catch(_){} return r; }; }
 try{ const b=document.querySelector('#ofUI .ofb button[data-k="screen"]'); if(b) b.innerHTML='<i>🤖</i>التحليل'; }catch(_){}
 Object.assign(window.__hq,{ofa:()=>({i:OFA.i,big:OFA.big,feed:ofaHasFeed(),err:OFA.err,tex:!!OFA.t}),ofaBig:p=>ofaBig(!!p),ofaNext:k=>ofaNext(k||1)});
-//=== 🏅 v17.43 (جاسم 19 ديسمبر 14:41 «طبق الكل»): لوحة الشرف بالمدينة · كل شي ببلاش (كلام «للمشتركين» ← «سجّل ببلاش») · الشهادة تنحفظ باسمك الكامل
+//=== 🏅 v17.43 (جاسم 19 ديسمبر 14:41 «طبق الكل»): لوحة الشرف بالمدينة · المجاني (كلام «للمشتركين» ← «سجّل ببلاش») · الشهادة تنحفظ باسمك الكامل
 //    الأسماء المستعارة بس · الجوائز نقاط رمزية بالمدينة (بدون فلوس ولا رهان) · البيانات من الموقع (perks_state)
 const PKS={d:null,at:0,wait:null,err:null};
 addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(!d||d.t!=='perksD') return; PKS.d=d.d; PKS.at=Date.now(); const f=PKS.wait; PKS.wait=null; if(f) try{ f(); }catch(er){ PKS.err=er.message; } });
@@ -7400,7 +7400,7 @@ function pkOpen(tab){ tab=tab||'fd'; if(!PKS.d||Date.now()-PKS.at>60000){ PKS.wa
       (P.ab||[]).forEach((x,i)=>t1oBtn(G,MD[i]||'#'+(i+1),x.n,x.f+' صديق',null)); if(!(P.ab||[]).length) t1oBtn(G,'👑','للحين ما في سفراء — كن أول واحد','',null); t1oBtn(G,'💬','جيب ربعك','رابطك ورسالة جاهزة',()=>{ if(!brAsk('invite')) t1oSite('#sub'); },'g').style.gridColumn='1/-1'; }
     if(!me) t1oBtn(G,'🎁','سجّل ببلاش وصير مؤسس','100 نقطة هدية بالمدينة',()=>{ if(!brAsk('signUp')) t1oSite('#sub'); },'g').style.gridColumn='1/-1';
     S.classList.add('on'); }catch(er){ PKS.err='pk '+er.message; } }
-//--- 🎁 كل شي ببلاش: الزائر يتمشى بالمدينة · الأبواب المقفولة تقول «سجّل ببلاش» بدل «للمشتركين / اشترك»
+//--- 🎁 المجاني: الزائر يتمشى بالمدينة · الأبواب المقفولة تقول «سجّل ببلاش» بدل «للمشتركين / اشترك»
 { const _t=toast; toast=function(t){ try{ if(window.HQFREE&&typeof t==='string'&&!HQMEM) t=t.replace(/💎 ?اشترك(?: الحين)?|👑 ?اشترك/g,'🎁 سجّل ببلاش').replace(/اشترك وادخل/g,'سجّل ببلاش وادخل').replace(/للمشتركين بس/g,'للمسجّلين — ببلاش 🎁').replace(/للمشتركين/g,'للمسجّلين ببلاش'); }catch(_){} return _t.call(this,t); }; }
 { const _ob=ofaBig; ofaBig=function(prev){ const r=_ob.apply(this,arguments); try{ if(window.HQFREE&&!HQMEM){ const b=$('ofaSub'); if(b){ b.textContent='🎁 سجّل ببلاش ويصير لك مكتبك'; b.onclick=e=>{ e.stopPropagation(); if(!brAsk('signUp')) t1oSite('#sub'); }; const tx=b.previousSibling; if(tx&&tx.nodeType===3) tx.textContent='🏢 هذي شاشة المكتب — كل واحد مسجّل عنده مكتبه الخاص وفيه الشاشة هذي تشتغل له بروحها 🎁'; } } }catch(_){} return r; }; }
 //--- 🎓 الشهادة اللي تنحفظ صورة = باسمك الكامل (البرواز والشاشات تظل بالاسم المستعار)

@@ -231,7 +231,7 @@
       const ap = ease((ph - .5) / .4); if (ap > 0) pill("🎁 ببلاش — كل يوم", W / 2, Y + 520, 54, "rgba(242,183,5,.2)", "#FFE38A", ap);
       txt(g, "GOLDEN RATIO", W / 2, Y + 650, { sz: 60, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); return; }
     if (seg.p === "tgF") { card(g, X, Y, PW, 740, a, "rgba(42,171,238,.45)"); txt(g, "✈️ شنو بالقناة؟", W / 2, Y + 95, { sz: 60, c: "#7FD3FF", st: 4 });
-      (d.feat || ["📊 تحليل الذهب كل يوم بالفيديو", "🎓 دروس مع مردوف وسبيچه", "🗳️ تصويت يومي: صاعد ولا هابط؟", "🎁 وكل شي ببلاش"]).slice(0, 4).forEach((s2, i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .6) / .4); if (ap <= 0) return;
+      (d.feat || ["📊 تحليل الذهب كل يوم بالفيديو", "🎓 دروس مع مردوف وسبيچه", "🗳️ تصويت يومي: صاعد ولا هابط؟", "🏙️ مدينة كاملة بالعربي"]).slice(0, 4).forEach((s2, i) => { const yy = Y + 230 + i * 125, ap = ease((ph - .3 - i * .6) / .4); if (ap <= 0) return;
         g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 70, 0); rr(g, X + 40, yy - 52, PW - 80, 104, 30); g.fillStyle = "rgba(42,171,238,.12)"; g.fill(); txt(g, eSafe(s2), W / 2, yy, { sz: 44, w: 800 }); g.restore(); }); AI(); return; }
     if (seg.p === "tgE") { card(g, X, Y + 20, PW, 720, a, "rgba(42,171,238,.6)"); txt(g, "✈️ ادخل الحين", W / 2, Y + 140, { sz: 84, c: "#7FD3FF", st: 6 });
       const k = back(ph / .5); g.save(); g.translate(W / 2, Y + 300); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 300)); pill("👇 الرابط تحت الفيديو", W / 2, Y + 300 + Math.sin(t * 6) * 8, 56, "#2AABEE", "#ffffff"); g.restore();
@@ -261,7 +261,7 @@
       L2.slice(0, 6).forEach((l, i) => txt(g, l, W / 2, Y + 330 + i * (sz + 18), { sz, w: 800 })); AI(); return; }
     if (seg.p === "esE") { card(g, X, Y + 20, PW, 720, a, "rgba(37,211,102,.5)"); txt(g, "🎓 المحاضرة كاملة بالمجلس", W / 2, Y + 130, { sz: 62, c: "#FFD54A", st: 5 });
       (d.tm || []).slice(0, 3).forEach((s2, i) => { const ap = ease((ph - .2 - i * .25) / .3); if (ap > 0) pillC(g, "🕘 " + s2, Y + 240 + i * 82, "rgba(242,183,5,.2)", "#FFE38A", 38, a * ap); });
-      const y2 = Y + 260 + Math.max(1, Math.min(3, (d.tm || []).length)) * 82; txt(g, "👇 الرابط بوصف القناة · كل شي ببلاش", W / 2, y2, { sz: 38, w: 700, c: "#FFF3C4" });
+      const y2 = Y + 260 + Math.max(1, Math.min(3, (d.tm || []).length)) * 82; txt(g, "👇 الرابط بوصف القناة", W / 2, y2, { sz: 38, w: 700, c: "#FFF3C4" });
       pill("📢 شارك القناة مع ربعك", W / 2, y2 + 105 + Math.sin(t * 6) * 6, 44, "#25D366", "#06301a");
       txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false }); return; }
     //--- ☀️ v17.86 (جاسم 22 ديسمبر «سوي فيديو مردوف وسبيچه علشان بالصوت يجذبون ناس اكثر»): «شنو عندنا اليوم؟» لقناة الواتساب
@@ -303,7 +303,7 @@
         txt(g, e, X + PW - 95, yy, { sz: 52 }); txt(g, tm, X + PW - 160, yy - 24, { sz: 34, w: 800, c: "#FFD54A", al: "right" });
         let sz = 40, s3 = eSafe(s2).replace(/\s*\([^)]*\)/g, ""); g.font = "800 " + sz + "px " + FONT; while (sz > 30 && g.measureText(s3).width > PW - 260) { sz -= 2; g.font = "800 " + sz + "px " + FONT; } while (g.measureText(s3).width > PW - 260 && s3.includes(" ")) s3 = s3.replace(/[\s،,]+\S*…?$/, "") + "…"; txt(g, s3, X + PW - 160, yy + 26, { sz, al: "right" }); g.restore(); }); return; }
     if (seg.p === "dyE") { card(g, X, Y + 20, PW, 720, a, "rgba(37,211,102,.55)"); const k = back(ph / .5), bob = Math.sin(t * 6) * 8;
-      txt(g, "🎁 كل شي ببلاش", W / 2, Y + 150, { sz: 80, c: "#FFD54A", st: 6 });
+      txt(g, d.eh || "📲 خلك معانا", W / 2, Y + 150, { sz: 80, c: "#FFD54A", st: 6 });   //--- v18.09 جاسم 24 ديسمبر: العبارة القديمة انمسحت من كل مكان
       g.save(); g.translate(W / 2, Y + 300); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 300)); pill(d.e1 || "📢 تابع قناتنا بالواتساب", W / 2, Y + 300 + bob, 52, d.e1c || "#25D366", d.e1t || "#06301a"); g.restore();
       txt(g, d.e2 || "📝 سجّل بالموقع — الرابط بوصف القناة", W / 2, Y + 440, { sz: 40, w: 700, c: "#FFF3C4" });
       txt(g, "GOLDEN RATIO", W / 2, Y + 555, { sz: 76, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); AI(); return; }
