@@ -278,10 +278,15 @@
       const k0 = Math.max(0, back(Math.min(1, ph / .5))), bob = Math.sin(t * 5) * 6; g.save(); g.translate(W / 2, Y + 175 + bob); g.scale(k0, k0); txt(g, K.e || "😂", 0, 0, { sz: 120 }); g.restore();
       txt(g, eSafe(K.ti || ""), W / 2, Y + 300, { sz: 58, c: "#FFD54A" });
       if (K.why) { let s3 = eSafe(K.why); g.font = "800 32px " + FONT; while (g.measureText(s3).width > PW - 120 && s3.includes(" ")) s3 = s3.replace(/\s+\S*$/, "") + "…"; pill(s3, W / 2, Y + 375, 32, "rgba(255,255,255,.12)", "#FFF3C4"); }
-      const C = K.cd || [], bx = X + 60, bw = PW - 120, by = Y + 425, bh = 225; if (C.length) { const n = C.length, cw = bw / n; C.forEach(([o, h2, l, c], i) => { const ap = ease((ph - .3 - i * .04) / .3); if (ap <= 0) return; const x = bx + i * cw + cw / 2, Yv = v => by + bh - v * bh, up = c >= o;
-        g.save(); g.globalAlpha = a * ap; g.strokeStyle = g.fillStyle = up ? "#3DD68C" : "#FF5A5A"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, Yv(h2)); g.lineTo(x, Yv(l)); g.stroke(); const y1 = Yv(Math.max(o, c)), y2 = Yv(Math.min(o, c)); g.fillRect(x - cw * .32, y1, cw * .64, Math.max(3, y2 - y1)); g.restore(); });
-        txt(g, eSafe(K.cl || "شموع الساعة · آخر 24 ساعة"), W / 2, by + bh + 32, { sz: 24, w: 600, c: "#9aa0d0" }); }   //--- 😂 v18.07 مكتبة المواقف: K.cl = «📐 مثال توضيحي» (رسم ثابت بدل شموع اليوم)
-      if (K.img && IMG.sk && si >= 2) { const im = IMG.sk, ih = 360, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back((ph) / .5))); g.save(); g.globalAlpha = a * ap; g.drawImage(im, X + PW - iw - 30, Y + 330 - (1 - ap) * 60, iw, ih); g.restore(); }
+      const by = Y + 425, bh = 225, two = (K.cd || []).length && (K.pd || []).length;   //--- 😂 v18.08 «ارسم الشموع يدوي وركبها مع التوضيحيه»: K.cd شموع الذهب الحقيقية (يسار) + K.pd المثال التوضيحي (يمين)
+      const drawC = (C, bx, bw, lbl, t0) => { if (!C.length) return; const n = C.length, cw = bw / n; C.forEach(([o, h2, l, c], i) => { const ap = ease((ph - t0 - i * .04) / .3); if (ap <= 0) return; const x = bx + i * cw + cw / 2, Yv = v => by + bh - v * bh, up = c >= o;
+        g.save(); g.globalAlpha = a * ap; g.strokeStyle = g.fillStyle = up ? "#3DD68C" : "#FF5A5A"; g.lineWidth = two ? 2 : 3; g.beginPath(); g.moveTo(x, Yv(h2)); g.lineTo(x, Yv(l)); g.stroke(); const y1 = Yv(Math.max(o, c)), y2 = Yv(Math.min(o, c)); g.fillRect(x - cw * .32, y1, cw * .64, Math.max(3, y2 - y1)); g.restore(); });
+        txt(g, eSafe(lbl), bx + bw / 2, by + bh + 32, { sz: two ? 22 : 24, w: 700, c: "#9aa0d0" }); };
+      if (two) { const bw2 = (PW - 160) / 2; drawC(K.pd, X + 100 + bw2, bw2, K.pl || "📐 مثال توضيحي", .3); drawC(K.cd, X + 60, bw2, K.cl || "📊 شموع الذهب الحقيقية", .3 + 1.2);
+        g.save(); g.globalAlpha = a * .35; g.strokeStyle = "#FFD54A"; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(X + PW / 2, by - 10); g.lineTo(X + PW / 2, by + bh + 10); g.stroke(); g.restore(); }
+      else drawC(K.cd || [], X + 60, PW - 120, K.cl || "شموع الساعة · آخر 24 ساعة", .3);   //--- v18.07 مكتبة المواقف: K.cl = «📐 مثال توضيحي»
+      if (K.img && IMG.sk && si >= 2) { const im = IMG.sk, ih = two ? 250 : 360, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back((ph) / .5))); g.save(); g.globalAlpha = a * ap;
+        if (two) g.drawImage(im, X + 30, Y + 85 - (1 - ap) * 40, iw, ih); else g.drawImage(im, X + PW - iw - 30, Y + 330 - (1 - ap) * 60, iw, ih); g.restore(); }
       txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 712, { sz: 24, w: 600, c: "#9aa0d0" }); return; }
     if (seg.p === "xpC") { const E = d.xp || {}, col = E.c || "#F2B705"; card(g, X, Y, PW, 740, a, col);   //--- 🧑‍🏫 v18.05 خبير اليوم: الصورة + الاسم + اللقب + 3 فوايد
       txt(g, "🧑‍🏫 خبير اليوم", W / 2, Y + 70, { sz: 40, w: 800, c: "#FFF3C4" });
