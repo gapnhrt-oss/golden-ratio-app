@@ -140,9 +140,10 @@
   //    d = { lines:[{k,t,p,au}], stats:{n,w,tot} } · p = prH بداية · prI تعريف · prF شنو بالقناة · prP التصويت · prR النتايج · prV المشتركين · prE الرابط
   async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
+    if (B.xp && B.xp.img) IMG.xp = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + B.xp.img; });   //--- 🧑‍🏫 v18.05 خبير اليوم (سناب): صورة الخبير
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
     const FX = { tgH: "ok", tgF: "whoosh", tgE: "clap", esX: "whoosh", esV: "ok", esL: "news", elQ: "whoosh", elA: "ok", elS: "news", emQ: "whoosh", emA: "clap", esE: "clap", dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { tgH: "m_laugh", tgF: "s_cheer", tgE: "m_laugh", esX: "m_smug", esV: "s_smirk", elQ: "m_think", elA: "s_calm", emQ: "m_think", emA: "s_cheer", dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
-    const segs = []; L.forEach((x, i) => { if (x.pause) { segs.push({ who: "", say: "", p: x.p || "prH", d: Math.min(5, +x.pause || 3) }); return; } const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : "m", say, p: x.p || "prH", force: 1 };
+    const segs = []; L.forEach((x, i) => { if (x.pause) { segs.push({ who: "", say: "", p: x.p || "prH", d: Math.min(5, +x.pause || 3) }); return; } const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : x.k === "x" ? "x" : "m", say, p: x.p || "prH", force: 1 }; if (x.k === "x") { o.nm = x.nm || "الخبير"; o.nc = x.nc; }
       if (FX[o.p]) o.fx = FX[o.p]; if (RX[o.p]) o.rx = RX[o.p]; if (V[i] && V[i].duration) { o.vc = V[i]; o.d = Math.max(1.6, V[i].duration + .45); } segs.push(o); });
     segs.push({ who: "", say: "", p: B.end || "prE", d: 2.6 }); if (B.hook1) B.nointro = true;
     const r = build(segs, "promo", B); r.voiced = V.filter(Boolean).length; return r; }
@@ -264,22 +265,31 @@
       txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 700, { sz: 27, w: 600, c: "#8a8fb8", sh: false }); return; }
     //--- ☀️ v17.86 (جاسم 22 ديسمبر «سوي فيديو مردوف وسبيچه علشان بالصوت يجذبون ناس اكثر»): «شنو عندنا اليوم؟» لقناة الواتساب
     //    d = { hdr, date, hook1, end:"dyE", tease:[…], crs:{t, tm:[…]}, ev:[[إيموجي, وقت, اسم]…], lines:[{k,t,p,au}] } · p = dyH البداية · dyC دورة اليوم · dyT جدول اليوم · dyE النهاية
-    if (seg.p === "dyH") { card(g, X, Y, PW, 740, a); hookBan(g, X, Y, PW, a, "day", "☀️ صباح الخير" + (d.date ? " · " + d.date : ""), "شنو عندنا اليوم؟");
+    if (seg.p === "dyH") { card(g, X, Y, PW, 740, a); hookBan(g, X, Y, PW, a, "day", (d.bn || "☀️ صباح الخير" + (d.date ? " · " + d.date : "")), (d.bs || "شنو عندنا اليوم؟"));   /* 👻 v18.05 bn/bs = عنوان سناب (قهوة الصباح · المحاضرة) */
       (d.tease || ["🎓 دورة اليوم", "☀️ فطور الذهب", "⚡ قبل الأخبار"]).slice(0, 3).forEach((s2, i) => { const ap = back((ph - .35 - i * .3) / .45); if (ap <= 0) return; const cy = Y + 360 + i * 115; g.save(); g.translate(W / 2, cy); g.scale(ap, ap); g.translate(-W / 2, -cy); pill(s2, W / 2, cy, 46, "rgba(242,183,5,.16)", "#FFE38A", Math.min(1, ap)); g.restore(); }); AI(); return; }
     if (seg.p === "dyC") { const C = d.crs || {}; card(g, X, Y, PW, 740, a, "rgba(255,213,74,.4)"); txt(g, "🎓 دورة اليوم", W / 2, Y + 95, { sz: 58, c: "#FFD54A", st: 4 });
       let sz = 62; const ct = eSafe(C.t || ""); let L2 = wrap(g, ct, PW - 120, sz, 900); if (L2.length > 2) { sz = 50; L2 = wrap(g, ct, PW - 120, sz, 900); } L2 = L2.slice(0, 2); L2.forEach((l, i) => txt(g, l, W / 2, Y + 205 + i * (sz + 16), { sz, w: 900 }));
       const y0 = Y + 230 + L2.length * (sz + 16); txt(g, "اختار وقتك (نفس الدورة)", W / 2, y0, { sz: 38, w: 700, c: "#AEB3E0" });
       (C.tm || []).slice(0, 3).forEach((s2, i) => { const ap = ease((ph - .4 - i * .5) / .35); if (ap <= 0) return; pillC(g, "🕘 " + s2, y0 + 82 + i * 82, "rgba(242,183,5,.2)", "#FFE38A", 40, a * ap); });
       txt(g, "🎤 مع مردوف وسبيچه بالمجلس", W / 2, Y + 712, { sz: 30, w: 700, c: "#FFF3C4" }); return; }
-    if (seg.p === "dyT") { card(g, X, Y, PW, 740, a); txt(g, "📅 جدول اليوم", W / 2, Y + 95, { sz: 58, c: "#FFD54A" });
+    if (seg.p === "xpC") { const E = d.xp || {}, col = E.c || "#F2B705"; card(g, X, Y, PW, 740, a, col);   //--- 🧑‍🏫 v18.05 خبير اليوم: الصورة + الاسم + اللقب + 3 فوايد
+      txt(g, "🧑‍🏫 خبير اليوم", W / 2, Y + 70, { sz: 40, w: 800, c: "#FFF3C4" });
+      const im = IMG.xp; if (im) { const ih = 470, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back(ph / .5))); g.save(); g.globalAlpha = a * ap; g.drawImage(im, X + 30, Y + 110 + (1 - ap) * 40, iw, ih); g.restore(); }
+      const RX0 = X + PW - 50, TW = PW - 360; txt(g, (E.i || "") + " " + (E.n || ""), RX0, Y + 160, { sz: 70, al: "right", c: col });
+      txt(g, E.t || "", RX0, Y + 235, { sz: 38, al: "right", c: "#FFF3C4", w: 700 });
+      pill("خبير " + (E.tool || ""), RX0 - 150, Y + 310, 34, col, "#111");
+      (E.b || []).slice(0, 3).forEach((s2, i) => { const ap = ease((ph - .8 - i * .6) / .4); if (ap <= 0) return; let sz = 34, s3 = "✅ " + eSafe(s2); g.font = "700 " + sz + "px " + FONT; while (sz > 24 && g.measureText(s3).width > TW) { sz -= 2; g.font = "700 " + sz + "px " + FONT; }
+        g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 40, 0); txt(g, s3, RX0, Y + 410 + i * 92, { sz, al: "right", w: 700 }); g.restore(); });
+      txt(g, "تعليم عام · مو توصية", W / 2, Y + 700, { sz: 28, w: 600, c: "#9aa0d0" }); return; }
+    if (seg.p === "dyT") { card(g, X, Y, PW, 740, a); txt(g, d.tt || "📅 جدول اليوم", W / 2, Y + 95, { sz: 58, c: "#FFD54A" });
       const R = (d.ev || []).slice(0, 4), gap = R.length > 3 ? 125 : 150; R.forEach(([e, tm, s2], i) => { const yy = Y + 240 + i * gap, ap = ease((ph - .3 - i * .5) / .4); if (ap <= 0) return;
         g.save(); g.globalAlpha = a * ap; g.translate((1 - ap) * 60, 0); rr(g, X + 40, yy - 57, PW - 80, 114, 30); g.fillStyle = "rgba(255,255,255,.07)"; g.fill();
         txt(g, e, X + PW - 95, yy, { sz: 52 }); txt(g, tm, X + PW - 160, yy - 24, { sz: 34, w: 800, c: "#FFD54A", al: "right" });
         let sz = 40, s3 = eSafe(s2).replace(/\s*\([^)]*\)/g, ""); g.font = "800 " + sz + "px " + FONT; while (sz > 30 && g.measureText(s3).width > PW - 260) { sz -= 2; g.font = "800 " + sz + "px " + FONT; } while (g.measureText(s3).width > PW - 260 && s3.includes(" ")) s3 = s3.replace(/[\s،,]+\S*…?$/, "") + "…"; txt(g, s3, X + PW - 160, yy + 26, { sz, al: "right" }); g.restore(); }); return; }
     if (seg.p === "dyE") { card(g, X, Y + 20, PW, 720, a, "rgba(37,211,102,.55)"); const k = back(ph / .5), bob = Math.sin(t * 6) * 8;
       txt(g, "🎁 كل شي ببلاش", W / 2, Y + 150, { sz: 80, c: "#FFD54A", st: 6 });
-      g.save(); g.translate(W / 2, Y + 300); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 300)); pill("📢 تابع قناتنا بالواتساب", W / 2, Y + 300 + bob, 52, "#25D366", "#06301a"); g.restore();
-      txt(g, "📝 سجّل بالموقع — الرابط بوصف القناة", W / 2, Y + 440, { sz: 40, w: 700, c: "#FFF3C4" });
+      g.save(); g.translate(W / 2, Y + 300); g.scale(Math.max(0, k), Math.max(0, k)); g.translate(-W / 2, -(Y + 300)); pill(d.e1 || "📢 تابع قناتنا بالواتساب", W / 2, Y + 300 + bob, 52, d.e1c || "#25D366", d.e1t || "#06301a"); g.restore();
+      txt(g, d.e2 || "📝 سجّل بالموقع — الرابط بوصف القناة", W / 2, Y + 440, { sz: 40, w: 700, c: "#FFF3C4" });
       txt(g, "GOLDEN RATIO", W / 2, Y + 555, { sz: 76, lat: 1, ltr: 1, c: "#FFD54A", w: 800 }); AI(); return; }
     if (seg.p === "prH") { card(g, X, Y + 20, PW, 720, a, "rgba(255,213,74,.4)");
       const k = back((ph - .15) / .5); g.save(); g.translate(W / 2, Y + 200); g.scale(k, k); g.translate(-W / 2, -(Y + 200)); txt(g, "وين رايح الذهب؟", W / 2, Y + 170, { sz: 92, c: "#FFD54A", st: 6 }); txt(g, "👀", W / 2, Y + 290, { sz: 96 }); g.restore();
@@ -566,9 +576,9 @@
     //--- اسم فوق اللي يتكلم
     [["m", MX, "مردوف"], ["s", SX, "سبيچه"]].forEach(([k, x, nm]) => { const on = sp === k; g.save(); g.globalAlpha = on ? 1 : .55; g.font = "800 30px " + FONT; const w = g.measureText(nm).width + 70; const cy = frontReady() ? GY - 568 : GY - 560; rr(g, x - w / 2, cy, w, 50, 25); g.fillStyle = on ? "rgba(124,108,255,.9)" : "rgba(60,60,110,.8)"; g.fill(); txt(g, "🤖 " + nm, x, cy + 25, { sz: 30, sh: false }); g.restore(); }); }
   function subtitle(g, t, seg) { if (!seg || !seg.say || t < seg.t0 || t > seg.t1 + .2) return; const a = ease((t - seg.t0) / .25);
-    const nm = seg.who === "m" ? "مردوف" : "سبيچه", L = wrap(g, seg.say, W - 170, 42, 700), h = 70 + L.length * 56; const y = H - h - 50; g.save(); g.globalAlpha = a;
+    const nm = seg.nm || (seg.who === "m" ? "مردوف" : "سبيچه"), L = wrap(g, seg.say, W - 170, 42, 700), h = 70 + L.length * 56; const y = H - h - 50; g.save(); g.globalAlpha = a;
     rr(g, 40, y, W - 80, h, 30); g.fillStyle = "rgba(10,12,40,.9)"; g.fill(); g.strokeStyle = "#F2B705"; g.lineWidth = 4; g.stroke();
-    txt(g, nm + ":", W - 80, y + 44, { sz: 36, al: "right", c: seg.who === "m" ? "#FFD54A" : "#FF8FB8" });
+    txt(g, nm + ":", W - 80, y + 44, { sz: 36, al: "right", c: seg.nc || (seg.who === "m" ? "#FFD54A" : seg.who === "x" ? "#7CF0C8" : "#FF8FB8") });
     const rel = t - seg.t0 - (seg.vc ? .12 : 0), WT = seg.wt || []; let wi = 0;   //--- 🔤 v14.75 كاريوكي
     g.font = "700 42px " + FONT; const sp2 = g.measureText(" ").width;
     L.forEach((l, i) => { let x = W - 80; l.split(/\s+/).filter(Boolean).forEach(wd => { const e = WT[wi], b = wi ? WT[wi - 1] : 0, now = WT.length && rel >= b && rel < e, done = WT.length && rel >= e;
@@ -617,7 +627,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
-    if (/^(pr|ct|ab|hw|dy|es|el|em|tg)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
+    if (/^(pr|ct|ab|hw|dy|es|el|em|tg|xp)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
     if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
