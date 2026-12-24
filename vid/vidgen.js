@@ -140,7 +140,8 @@
   //    d = { lines:[{k,t,p,au}], stats:{n,w,tot} } · p = prH بداية · prI تعريف · prF شنو بالقناة · prP التصويت · prR النتايج · prV المشتركين · prE الرابط
   async function promo(d) { const B = d || {}, L = (B.lines || []).slice(0, 10);
     const dec = async u => { try { const r = await fetch(u); if (!r.ok) return null; return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch (_) { return null; } };
-    if (B.xp && B.xp.img) IMG.xp = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + B.xp.img; });   //--- 🧑‍🏫 v18.05 خبير اليوم (سناب): صورة الخبير
+    if (B.xp && B.xp.img) IMG.xp = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + B.xp.img; });
+    if (B.sk && B.sk.img) IMG.sk = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + B.sk.img; });   //--- 😂 v18.06 ضيف الموقف (مثل أمين)   //--- 🧑‍🏫 v18.05 خبير اليوم (سناب): صورة الخبير
     const V = await Promise.all(L.map(x => x.au ? dec(BASE + x.au) : null));
     const FX = { tgH: "ok", tgF: "whoosh", tgE: "clap", esX: "whoosh", esV: "ok", esL: "news", elQ: "whoosh", elA: "ok", elS: "news", emQ: "whoosh", emA: "clap", esE: "clap", dyH: "ok", dyC: "whoosh", dyT: "news", dyE: "clap", prH: "ok", prF: "whoosh", prP: "news", prR: "cash", prV: "ok", prE: "clap", ctH: "ok", ctQ: "news", ctP: "cash", ctE: "clap", abE: "clap", hwA: "whoosh", hwD: "ok" }, RX = { tgH: "m_laugh", tgF: "s_cheer", tgE: "m_laugh", esX: "m_smug", esV: "s_smirk", elQ: "m_think", elA: "s_calm", emQ: "m_think", emA: "s_cheer", dyH: "m_laugh", dyC: "s_cheer", dyE: "s_cheer", prI: "s_cheer", prP: "s_smirk", prR: "m_laugh", prE: "m_laugh", ctH: "m_laugh", ctQ: "s_smirk", ctP: "s_cheer", ctE: "m_laugh" };
     const segs = []; L.forEach((x, i) => { if (x.pause) { segs.push({ who: "", say: "", p: x.p || "prH", d: Math.min(5, +x.pause || 3) }); return; } const say = eSafe(x.t).trim(); if (!say) return; const o = { who: x.k === "s" ? "s" : x.k === "x" ? "x" : "m", say, p: x.p || "prH", force: 1 }; if (x.k === "x") { o.nm = x.nm || "الخبير"; o.nc = x.nc; }
@@ -272,6 +273,16 @@
       const y0 = Y + 230 + L2.length * (sz + 16); txt(g, "اختار وقتك (نفس الدورة)", W / 2, y0, { sz: 38, w: 700, c: "#AEB3E0" });
       (C.tm || []).slice(0, 3).forEach((s2, i) => { const ap = ease((ph - .4 - i * .5) / .35); if (ap <= 0) return; pillC(g, "🕘 " + s2, y0 + 82 + i * 82, "rgba(242,183,5,.2)", "#FFE38A", 40, a * ap); });
       txt(g, "🎤 مع مردوف وسبيچه بالمجلس", W / 2, Y + 712, { sz: 30, w: 700, c: "#FFF3C4" }); return; }
+    if (seg.p === "skC") { const K = d.sk || {}; card(g, X, Y, PW, 740, a, "rgba(255,213,74,.5)");   //--- 😂 v18.06 مواقف مردوف وسبيچه: الإيموجي + العنوان + سبب اليوم + شموع الساعة الحقيقية (نسب بس — بدون أسعار)
+      txt(g, "😂 مواقف مردوف وسبيچه", W / 2, Y + 70, { sz: 40, w: 800, c: "#FFF3C4" });
+      const k0 = Math.max(0, back(Math.min(1, ph / .5))), bob = Math.sin(t * 5) * 6; g.save(); g.translate(W / 2, Y + 175 + bob); g.scale(k0, k0); txt(g, K.e || "😂", 0, 0, { sz: 120 }); g.restore();
+      txt(g, eSafe(K.ti || ""), W / 2, Y + 300, { sz: 58, c: "#FFD54A" });
+      if (K.why) { let s3 = eSafe(K.why); g.font = "800 32px " + FONT; while (g.measureText(s3).width > PW - 120 && s3.includes(" ")) s3 = s3.replace(/\s+\S*$/, "") + "…"; pill(s3, W / 2, Y + 375, 32, "rgba(255,255,255,.12)", "#FFF3C4"); }
+      const C = K.cd || [], bx = X + 60, bw = PW - 120, by = Y + 425, bh = 225; if (C.length) { const n = C.length, cw = bw / n; C.forEach(([o, h2, l, c], i) => { const ap = ease((ph - .3 - i * .04) / .3); if (ap <= 0) return; const x = bx + i * cw + cw / 2, Yv = v => by + bh - v * bh, up = c >= o;
+        g.save(); g.globalAlpha = a * ap; g.strokeStyle = g.fillStyle = up ? "#3DD68C" : "#FF5A5A"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, Yv(h2)); g.lineTo(x, Yv(l)); g.stroke(); const y1 = Yv(Math.max(o, c)), y2 = Yv(Math.min(o, c)); g.fillRect(x - cw * .32, y1, cw * .64, Math.max(3, y2 - y1)); g.restore(); });
+        txt(g, "شموع الساعة · آخر 24 ساعة", W / 2, by + bh + 32, { sz: 24, w: 600, c: "#9aa0d0" }); }
+      if (K.img && IMG.sk && si >= 2) { const im = IMG.sk, ih = 360, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back((ph) / .5))); g.save(); g.globalAlpha = a * ap; g.drawImage(im, X + PW - iw - 30, Y + 330 - (1 - ap) * 60, iw, ih); g.restore(); }
+      txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 712, { sz: 24, w: 600, c: "#9aa0d0" }); return; }
     if (seg.p === "xpC") { const E = d.xp || {}, col = E.c || "#F2B705"; card(g, X, Y, PW, 740, a, col);   //--- 🧑‍🏫 v18.05 خبير اليوم: الصورة + الاسم + اللقب + 3 فوايد
       txt(g, "🧑‍🏫 خبير اليوم", W / 2, Y + 70, { sz: 40, w: 800, c: "#FFF3C4" });
       const im = IMG.xp; if (im) { const ih = 470, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back(ph / .5))); g.save(); g.globalAlpha = a * ap; g.drawImage(im, X + 30, Y + 110 + (1 - ap) * 40, iw, ih); g.restore(); }
@@ -627,7 +638,7 @@
       txt(g, "النتائج السابقة ما تضمن المستقبل", W / 2, Y + 660, { sz: 28, w: 500, c: "#8a8fb8", sh: false }); coins(g, t - st - .3, W / 2, Y + 420); }
     if (/^ep/.test(seg.p)) epPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (/^ana/.test(seg.p)) anaPanel(g, t, seg, segIdx, st, a, X, Y, PW);
-    if (/^(pr|ct|ab|hw|dy|es|el|em|tg|xp)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
+    if (/^(pr|ct|ab|hw|dy|es|el|em|tg|xp|sk)[A-Z]$/.test(seg.p)) prPanel(g, t, seg, segIdx, st, a, X, Y, PW);   // 🏆 v16.04: ct = مسابقة
     if (/^ba[A-Z]$/.test(seg.p)) baPanel(g, t, seg, segIdx, st, a, X, Y, PW);
     if (seg.p === "out") { card(g, X, Y + 40, PW, 640, a); txt(g, "💎", W / 2, Y + 170, { sz: 110 }); txt(g, "التوصيات الكاملة", W / 2, Y + 300, { sz: 70, c: "#FFD54A", st: 5 }); txt(g, "توصل المشتركين لايف", W / 2, Y + 385, { sz: 48, w: 700 });
       g.save(); g.font = "800 46px " + FONT; const bw = g.measureText("🔗 الرابط بالبايو").width + 90; rr(g, W / 2 - bw / 2, Y + 440, bw, 90, 45); g.fillStyle = "#F2B705"; g.fill(); g.restore(); txt(g, "🔗 الرابط بالبايو", W / 2, Y + 486, { sz: 46, c: "#10131f", sh: false });
