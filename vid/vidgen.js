@@ -280,7 +280,7 @@
       if (K.why) { let s3 = eSafe(K.why); g.font = "800 32px " + FONT; while (g.measureText(s3).width > PW - 120 && s3.includes(" ")) s3 = s3.replace(/\s+\S*$/, "") + "…"; pill(s3, W / 2, Y + 375, 32, "rgba(255,255,255,.12)", "#FFF3C4"); }
       const C = K.cd || [], bx = X + 60, bw = PW - 120, by = Y + 425, bh = 225; if (C.length) { const n = C.length, cw = bw / n; C.forEach(([o, h2, l, c], i) => { const ap = ease((ph - .3 - i * .04) / .3); if (ap <= 0) return; const x = bx + i * cw + cw / 2, Yv = v => by + bh - v * bh, up = c >= o;
         g.save(); g.globalAlpha = a * ap; g.strokeStyle = g.fillStyle = up ? "#3DD68C" : "#FF5A5A"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, Yv(h2)); g.lineTo(x, Yv(l)); g.stroke(); const y1 = Yv(Math.max(o, c)), y2 = Yv(Math.min(o, c)); g.fillRect(x - cw * .32, y1, cw * .64, Math.max(3, y2 - y1)); g.restore(); });
-        txt(g, "شموع الساعة · آخر 24 ساعة", W / 2, by + bh + 32, { sz: 24, w: 600, c: "#9aa0d0" }); }
+        txt(g, eSafe(K.cl || "شموع الساعة · آخر 24 ساعة"), W / 2, by + bh + 32, { sz: 24, w: 600, c: "#9aa0d0" }); }   //--- 😂 v18.07 مكتبة المواقف: K.cl = «📐 مثال توضيحي» (رسم ثابت بدل شموع اليوم)
       if (K.img && IMG.sk && si >= 2) { const im = IMG.sk, ih = 360, iw = im.width * ih / im.height, ap = Math.max(0, Math.min(1, back((ph) / .5))); g.save(); g.globalAlpha = a * ap; g.drawImage(im, X + PW - iw - 30, Y + 330 - (1 - ap) * 60, iw, ih); g.restore(); }
       txt(g, "🤖 شخصيات ذكاء اصطناعي · تعليم مو توصية", W / 2, Y + 712, { sz: 24, w: 600, c: "#9aa0d0" }); return; }
     if (seg.p === "xpC") { const E = d.xp || {}, col = E.c || "#F2B705"; card(g, X, Y, PW, 740, a, col);   //--- 🧑‍🏫 v18.05 خبير اليوم: الصورة + الاسم + اللقب + 3 فوايد
