@@ -309,7 +309,7 @@ body.wk.wksit #wkChat,body.wk.wkchat #wkChat{display:block}
   <div class="grid2"><div><span id="kL1">الدور</span><b id="kRm">—</b></div><div><span id="kL2">شغلته القادمة</span><b id="kNx">—</b></div></div>
 </div></div>
 <div id="joy"><div id="joyK"></div></div>
-<div id="wkSide"><button id="wkX" title="خلّص المشي">✖</button><button id="wkLook" title="غيّر شكلك">🎭</button><button id="wkHi" title="سلّم">👋</button><button id="wkTalk" title="سولف">💬</button><button id="wkVox" title="صوت الردود">🔊</button></div>
+<div id="wkSide"><button id="wkX" title="خلّص المشي">✖</button><button id="wkLook" title="غيّر شكلك">🎭</button><button id="wkHi" title="سلّم">👋</button><button id="wkTalk" title="سولف">💬</button><button id="wkVox" title="صوت الردود" hidden>🔊</button></div>
 <button id="wkAct"></button>
 <div id="wkChat"><div id="wkLog"></div><div class="send"><input id="wkMsg" maxlength="80" placeholder="سولف مع اللي حولك… (الكلام ينحفظ علشان نطور)"><button id="wkMic" title="تكلم بصوتك">🎙️</button><button class="g" id="wkSnd">أرسل</button></div></div>
 <div class="sheet" id="shAn"><div class="sbox">
@@ -2012,7 +2012,7 @@ function talkTo(m,t){ const id=++talkSeq, nm=m.nm||m.nick||'زائر', me=WK.o.g
   if(m.walker){ m.wait=Math.max(m.wait||0,7); m.tg=null; } if(!m.seated&&!m.path?.length) m.g.rotation.y=Math.atan2(me.x-w.x,me.z-w.z);
   m.hist=(m.hist||[]).slice(-6); m.hist.push({u:t.slice(0,160)}); say(m,'…',1.2);
   const done=r=>{ const fb=!r; if(fb) r=WKR[Math.floor(Math.random()*WKR.length)]; m.hist.push({a:r}); say(m,r.length>70?r.slice(0,68)+'…':r,4.5); wkLog(nm,r); if(WK&&WK.sit&&WK.sit.kind==='diw') chatAdd(nm,m.lv>=0?m.lv:0,r); };
-  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm:String(nm).slice(0,30),role:String(m.tt||m.title||'').slice(0,60),look:String(m.kind||m.castK||''),place:WK.in?('داخل البرج '+WK.in):'الساحة',fem:/hijab|suitw|wom|anw|crw|staffw|sbc/.test(String(m.kind||'')+String(m.castK||''))},hist:m.hist.slice(-6)});
+  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:false,who:{nm:String(nm).slice(0,30),role:String(m.tt||m.title||'').slice(0,60),look:String(m.kind||m.castK||''),place:WK.in?('داخل البرج '+WK.in):'الساحة',fem:/hijab|suitw|wom|anw|crw|staffw|sbc/.test(String(m.kind||'')+String(m.castK||''))},hist:m.hist.slice(-6)});
   if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(8,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
 function talkBack(d){ try{ if(d&&d.au&&!SND.off&&/^data:audio\/(mpeg|mp3|wav|ogg);base64,/.test(d.au)){ const a=new Audio(d.au); a.volume=0.9; a.play().catch(()=>{}); } }catch(_){} const w=talkW[d.id]; if(!w) return; delete talkW[d.id]; const r=String(d.txt||'').trim(); w.done(d.err||!r?null:r,d.err); }
 //=== 🚶 v16.38l مشي طبيعي (جاسم 12:46 «خلهم يمشون جنهم اشخاص عاديه والكامره تلحقهم»)
@@ -4613,7 +4613,7 @@ function lgSay(){ const i=$('wkMsg'), t=i.value.trim(), H=LOB.hosts; if(!t||H.le
   const fem=h===H[1], nm=fem?'سبيچه':'مردوف', now=performance.now(); h.faceT=now+15000; T1H.talkAt=Math.max(T1H.talkAt,now+30000);
   h.hist=(h.hist||[]).slice(-6); h.hist.push({u:t.slice(0,160)}); try{ say(h,'…',1.4); }catch(_){}
   const id=++talkSeq, done=(r,err)=>{ if(!r) r=err==='limit'?'نكمل السالفة بعد شوي 🙏 كثرت الأسئلة هالساعة':LGR[Math.floor(Math.random()*LGR.length)]; h.hist.push({a:r}); h.faceT=performance.now()+9000; try{ say(h,r.length>70?r.slice(0,68)+'…':r,5.5); h.m3t=4; }catch(_){} wkLog('🎙️ '+nm,r); };
-  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:VOX.on&&!SND.off,who:{nm,role:(fem?'مذيعة':'مذيع')+' قولدن ريشيو، يسولف مع المتميزين بالروف',look:fem?'hijab':'ghutra',place:'الروف',fem},hist:h.hist.slice(-6)});
+  talkW[id]={done}; const ok=brAsk('talk',{id,msg:t.slice(0,200),voice:false,who:{nm,role:(fem?'مذيعة':'مذيع')+' قولدن ريشيو، يسولف مع المتميزين بالروف',look:fem?'hijab':'ghutra',place:'الروف',fem},hist:h.hist.slice(-6)});
   if(!ok){ delete talkW[id]; later(1.2,()=>done(null)); return; } later(9,()=>{ if(talkW[id]){ delete talkW[id]; done(null); } }); }
 //--- 📺 v17.18 (جاسم 18 ديسمبر «ابي لمن اضغط على الشاشه تفتح الشاشه كامله الي بالروف»): ضغطة على أي شاشة بالروف ← الشاشة كاملة
 { let T0=null; addEventListener('pointerdown',e=>{ T0=(LOB.on&&LOB.v==='t1'&&LOB.room==='lounge'&&e.target&&e.target.tagName==='CANVAS')?{x:e.clientX,y:e.clientY,t:performance.now()}:null; },true);
