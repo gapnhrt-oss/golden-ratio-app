@@ -3427,27 +3427,32 @@ function m3Get(k){ if(M3D.c[k]) return M3D.c[k]; const e=M3D.c[k]={ready:false,b
   return e; }
 //--- 🧍 v17.16 (جاسم 19:47 «ليش الشخصيات تلف يمين يسار خلهم ثابتين شوي واقفين ناس كشخه يكونون واقفين بثقه»): وقفة Meshy (idle) كانت تلف الجسم والراس ±50° كل 4 ث
 //    ← وقفة ثابتة عدلة (أول فريم) + تنفّس خفيف جداً (أقل من 3° بالراس) كل 5 ث — نفس الشي بالمدينة وكل القاعات
-//--- 🧍 v18.41 (جاسم 27 ديسمبر 12:47 «عدل الوقفه حق كل الشخصيات… مبطلين ايدهم… خلهم واقفين بشكل طبيعي مستقيم ورزين»): الذراع تنزل جنب الجسم + الراس قدّام
+//--- 🧍 v18.41b (جاسم 27 ديسمبر 12:47 «عدل الوقفه… مبطلين ايدهم… مستقيم ورزين» + 12:59 «خل الرأس فوق مرتفع… والجسم بشكل مستقيم حق الكل»): الجسم والرجول على وقفة الأساس (مستقيم) · الإيدين جنب الجسم · الراس مرفوع شوي
 function m3Stand(THREE, scene, clip){ try{
-  const rest={}; ['neck','Neck','Head'].forEach(n=>{ const b=scene.getObjectByName(n); if(b) rest[n]=b.quaternion.clone(); });   // الراس قدّام (وقفة الأساس)
-  const mx=new THREE.AnimationMixer(scene); const act=mx.clipAction(clip); act.play(); mx.update(0); scene.updateMatrixWorld(true);
+  const BODY=['Hips','Spine','Spine01','Spine02','neck','Neck','Head','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase'];
+  const rest={}, restP={}; BODY.forEach(n=>{ const b=scene.getObjectByName(n); if(b){ rest[n]=b.quaternion.clone(); if(n==='Hips') restP[n]=b.position.clone(); } });
+  const mx=new THREE.AnimationMixer(scene); const act=mx.clipAction(clip); act.play(); mx.update(0);
+  for(const n in rest){ const b=scene.getObjectByName(n); b.quaternion.copy(rest[n]); if(restP[n]) b.position.copy(restP[n]); }   // الجسم مستقيم
+  scene.updateMatrixWorld(true);
   const V=()=>new THREE.Vector3(), Q=()=>new THREE.Quaternion(), get=n=>scene.getObjectByName(n);
   const hips=get('Hips'); if(!hips) return clip; const hp=hips.getWorldPosition(V());
   const spine=get('Spine02')||get('Spine01')||get('Spine'); const up=spine?spine.getWorldPosition(V()).sub(hp).normalize():new THREE.Vector3(0,1,0);
   const L=get('LeftArm'), R=get('RightArm'); if(!L||!R) return clip;
-  const side=L.getWorldPosition(V()).sub(R.getWorldPosition(V())).normalize();   // من اليمين لليسار
-  const fwd=V().crossVectors(side,up).normalize();   // قدّام الشخص
-  const out={}; const setW=(b,qW)=>{ const pq=b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(pq.multiply(qW)); b.updateMatrixWorld(true); out[b.name]=b.quaternion.clone(); };
+  const side=L.getWorldPosition(V()).sub(R.getWorldPosition(V())).normalize();
+  const fwd=V().crossVectors(side,up).normalize();
+  const out={}; for(const n in rest) out[n]=rest[n].clone();
+  const setW=(b,qW)=>{ const pq=b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(pq.multiply(qW)); b.updateMatrixWorld(true); out[b.name]=b.quaternion.clone(); };
   const align=(b,child,target)=>{ const p=b.getWorldPosition(V()), c=child.getWorldPosition(V()); const d=c.sub(p).normalize(); const dq=Q().setFromUnitVectors(d,target); setW(b, dq.multiply(b.getWorldQuaternion(Q()))); };
   for(const s of ['Left','Right']){ const arm=get(s+'Arm'), fore=get(s+'ForeArm'), hand=get(s+'Hand'); if(!arm||!fore||!hand) continue;
     const o=side.clone().multiplyScalar(s==='Left'?1:-1);
-    const tA=up.clone().multiplyScalar(-Math.cos(0.17)).add(o.clone().multiplyScalar(Math.sin(0.17))).add(fwd.clone().multiplyScalar(0.03)).normalize();   // ~10° برا
-    align(arm,fore,tA);
-    const tF=up.clone().multiplyScalar(-Math.cos(0.12)).add(o.clone().multiplyScalar(Math.sin(0.07))).add(fwd.clone().multiplyScalar(Math.sin(0.12))).normalize();   // كوع منحني شوي لقدّام
-    align(fore,hand,tF); }
-  for(const n in rest) out[n]=rest[n];
+    align(arm,fore,up.clone().multiplyScalar(-Math.cos(0.17)).add(o.clone().multiplyScalar(Math.sin(0.17))).add(fwd.clone().multiplyScalar(0.03)).normalize());
+    align(fore,hand,up.clone().multiplyScalar(-Math.cos(0.12)).add(o.clone().multiplyScalar(Math.sin(0.07))).add(fwd.clone().multiplyScalar(Math.sin(0.12))).normalize()); }
+  const head=get('Head'), hf=get('headfront');   // الراس مرفوع ~8°
+  if(head&&hf){ const d=hf.getWorldPosition(V()).sub(head.getWorldPosition(V())); const e=Math.asin(Math.max(-1,Math.min(1,d.clone().normalize().dot(up)))); const h=d.clone().sub(up.clone().multiplyScalar(d.dot(up))).normalize(); const a=e+0.14;
+    align(head,hf,h.multiplyScalar(Math.cos(a)).add(up.clone().multiplyScalar(Math.sin(a))).normalize()); }
   act.stop(); mx.uncacheRoot(scene);
-  const tr=clip.tracks.map(t=>{ const m=t.name.match(/^(.+)\.quaternion$/); if(!m||!out[m[1]]) return t; const q=out[m[1]], n=t.times.length, v=new Float32Array(n*4); for(let i=0;i<n;i++) v.set([q.x,q.y,q.z,q.w],i*4); return new THREE.QuaternionKeyframeTrack(t.name, t.times.slice(), v); });
+  const tr=clip.tracks.map(t=>{ let m=t.name.match(/^(.+)\.quaternion$/); if(m&&out[m[1]]){ const q=out[m[1]], n=t.times.length, v=new Float32Array(n*4); for(let i=0;i<n;i++) v.set([q.x,q.y,q.z,q.w],i*4); return new THREE.QuaternionKeyframeTrack(t.name, t.times.slice(), v); }
+    m=t.name.match(/^(.+)\.position$/); if(m&&restP[m[1]]){ const p=restP[m[1]], n=t.times.length, v=new Float32Array(n*3); for(let i=0;i<n;i++) v.set([p.x,p.y,p.z],i*3); return new THREE.VectorKeyframeTrack(t.name, t.times.slice(), v); } return t; });
   return new THREE.AnimationClip(clip.name, clip.duration, tr);
 }catch(e){ console.log('m3Stand',e&&e.message); return clip; } }
 function m3Calm(c){ const D=5.2, tr=c.tracks.map(t=>{ const I=t.createInterpolant(), n=t.getValueSize(), a=Array.from(I.evaluate(0)).slice(0,n), b=Array.from(I.evaluate(0.12)).slice(0,n); return new t.constructor(t.name,[0,D/2,D],a.concat(b,a)); }); return new THREE.AnimationClip('idle',D,tr); }
