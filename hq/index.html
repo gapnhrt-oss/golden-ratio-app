@@ -3421,12 +3421,35 @@ function m3Shrink(root){ const seen=new Set(), K=['map','emissiveMap','normalMap
   root.traverse(o=>{ const M=o.material; if(!M) return; (Array.isArray(M)?M:[M]).forEach(m=>K.forEach(k=>{ const t=m[k]; if(!t||seen.has(t)) return; seen.add(t); const im=t.image, w=im&&(im.width||im.naturalWidth), h=im&&(im.height||im.naturalHeight); if(!w||!h||Math.max(w,h)<=512) return;
     const sc=512/Math.max(w,h), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc)); try{ c.getContext('2d').drawImage(im,0,0,c.width,c.height); try{ if(im.close) im.close(); }catch(_){} t.image=c; t.needsUpdate=true; }catch(_){} })); }); }
 function m3Get(k){ if(M3D.c[k]) return M3D.c[k]; const e=M3D.c[k]={ready:false,bad:false};
-  m3Lib().then(()=>new THREE.GLTFLoader().load('m3d/'+k+'.glb?v='+M3V, g=>{ e.scene=g.scene; e.clips={}; g.animations.forEach(a=>{ e.clips[a.name]=a; }); try{ if(e.clips.idle) e.clips.idle=m3Calm(e.clips.idle); }catch(_){}
+  m3Lib().then(()=>new THREE.GLTFLoader().load('m3d/'+k+'.glb?v='+M3V, g=>{ e.scene=g.scene; e.clips={}; g.animations.forEach(a=>{ e.clips[a.name]=a; }); try{ if(e.clips.idle) e.clips.idle=m3Calm(m3Stand(THREE,g.scene,e.clips.idle)); }catch(_){}
     g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; o.frustumCulled=false; if(o.material){ o.material.metalness=Math.min(o.material.metalness||0,0.25); o.material.roughness=Math.max(o.material.roughness||0.6,0.55); } } });
     g.scene.updateMatrixWorld(true); let y0=1e9,y1=-1e9; g.scene.traverse(o=>{ if(o.isBone){ o.getWorldPosition(_m3v); y0=Math.min(y0,_m3v.y); y1=Math.max(y1,_m3v.y); } }); e.h=Math.max(0.3,(y1-y0)*1.12); e.ready=true;   /* الطول من العظام (الـ Box3 حق المجسم المربوط بالهيكل يطلع غلط) */ }, undefined, ()=>{ e.bad=true; })).catch(()=>{ e.bad=true; });
   return e; }
 //--- 🧍 v17.16 (جاسم 19:47 «ليش الشخصيات تلف يمين يسار خلهم ثابتين شوي واقفين ناس كشخه يكونون واقفين بثقه»): وقفة Meshy (idle) كانت تلف الجسم والراس ±50° كل 4 ث
 //    ← وقفة ثابتة عدلة (أول فريم) + تنفّس خفيف جداً (أقل من 3° بالراس) كل 5 ث — نفس الشي بالمدينة وكل القاعات
+//--- 🧍 v18.41 (جاسم 27 ديسمبر 12:47 «عدل الوقفه حق كل الشخصيات… مبطلين ايدهم… خلهم واقفين بشكل طبيعي مستقيم ورزين»): الذراع تنزل جنب الجسم + الراس قدّام
+function m3Stand(THREE, scene, clip){ try{
+  const rest={}; ['neck','Neck','Head'].forEach(n=>{ const b=scene.getObjectByName(n); if(b) rest[n]=b.quaternion.clone(); });   // الراس قدّام (وقفة الأساس)
+  const mx=new THREE.AnimationMixer(scene); const act=mx.clipAction(clip); act.play(); mx.update(0); scene.updateMatrixWorld(true);
+  const V=()=>new THREE.Vector3(), Q=()=>new THREE.Quaternion(), get=n=>scene.getObjectByName(n);
+  const hips=get('Hips'); if(!hips) return clip; const hp=hips.getWorldPosition(V());
+  const spine=get('Spine02')||get('Spine01')||get('Spine'); const up=spine?spine.getWorldPosition(V()).sub(hp).normalize():new THREE.Vector3(0,1,0);
+  const L=get('LeftArm'), R=get('RightArm'); if(!L||!R) return clip;
+  const side=L.getWorldPosition(V()).sub(R.getWorldPosition(V())).normalize();   // من اليمين لليسار
+  const fwd=V().crossVectors(side,up).normalize();   // قدّام الشخص
+  const out={}; const setW=(b,qW)=>{ const pq=b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(pq.multiply(qW)); b.updateMatrixWorld(true); out[b.name]=b.quaternion.clone(); };
+  const align=(b,child,target)=>{ const p=b.getWorldPosition(V()), c=child.getWorldPosition(V()); const d=c.sub(p).normalize(); const dq=Q().setFromUnitVectors(d,target); setW(b, dq.multiply(b.getWorldQuaternion(Q()))); };
+  for(const s of ['Left','Right']){ const arm=get(s+'Arm'), fore=get(s+'ForeArm'), hand=get(s+'Hand'); if(!arm||!fore||!hand) continue;
+    const o=side.clone().multiplyScalar(s==='Left'?1:-1);
+    const tA=up.clone().multiplyScalar(-Math.cos(0.17)).add(o.clone().multiplyScalar(Math.sin(0.17))).add(fwd.clone().multiplyScalar(0.03)).normalize();   // ~10° برا
+    align(arm,fore,tA);
+    const tF=up.clone().multiplyScalar(-Math.cos(0.12)).add(o.clone().multiplyScalar(Math.sin(0.07))).add(fwd.clone().multiplyScalar(Math.sin(0.12))).normalize();   // كوع منحني شوي لقدّام
+    align(fore,hand,tF); }
+  for(const n in rest) out[n]=rest[n];
+  act.stop(); mx.uncacheRoot(scene);
+  const tr=clip.tracks.map(t=>{ const m=t.name.match(/^(.+)\.quaternion$/); if(!m||!out[m[1]]) return t; const q=out[m[1]], n=t.times.length, v=new Float32Array(n*4); for(let i=0;i<n;i++) v.set([q.x,q.y,q.z,q.w],i*4); return new THREE.QuaternionKeyframeTrack(t.name, t.times.slice(), v); });
+  return new THREE.AnimationClip(clip.name, clip.duration, tr);
+}catch(e){ console.log('m3Stand',e&&e.message); return clip; } }
 function m3Calm(c){ const D=5.2, tr=c.tracks.map(t=>{ const I=t.createInterpolant(), n=t.getValueSize(), a=Array.from(I.evaluate(0)).slice(0,n), b=Array.from(I.evaluate(0.12)).slice(0,n); return new t.constructor(t.name,[0,D/2,D],a.concat(b,a)); }); return new THREE.AnimationClip('idle',D,tr); }
 function m3On(o){ const c=o.cast, e=m3Get(c.k); if(!e.ready||c.m3) return false; const root=THREE.SkeletonUtils.clone(e.scene); root.scale.setScalar(c.H/e.h); o.g.add(root);
   const mx=new THREE.AnimationMixer(root), A={}; for(const k in e.clips) A[k]=mx.clipAction(e.clips[k]); c.m3={root,mx,A,cur:null}; c.ms.visible=false; return true; }
