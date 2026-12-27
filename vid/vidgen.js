@@ -921,6 +921,61 @@
       if (d.chip !== false && v.nm) chip(g, "👄 " + v.nm, flip ? x0 + pw - 150 : x0 + 150, y0 + 50); }); }
   //--- رسم لحظة
   let CV = null, G = null;
+  //--- 🎯 v18.46 (27 ديسمبر 2026 · جاسم «افضل صح بدون شخصيات» ← «طبق»): VG.spot(d) = فيديو «الأضواء» بسناب — الشارت الحقيقي بس
+  //    بدون شخصيات ولا أصوات AI ولا أرقام أسعار · d = { bars:[[o,h,l,c],…] (شموع الساعة لتحدي ثابت اليوم), lv:[3 مستويات من فوق لتحت] }
+  //    ⏸️ وقف! (أول فريم = الغلاف) ← الشموع تطلع وحدة وحدة ← زوم + المستويات 1·2·3 ← «اكتب رقمك» ← «الجواب الليلة 10:30 بديوانيتنا بالتلغرام»
+  async function spot(d) { const B = d || {}, P = [["spH", 2.0, "whoosh"], ["spC", 4.0, "whoosh"], ["spL", 1.0, "news"], ["spL", 1.0, "news"], ["spL", 1.4, "news"], ["spQ", 2.4, "ok"], ["spE", 3.6, "clap"]];
+    let t = 0; const segs = P.map(([p, dd, fx]) => { const o = { p, fx, force: p === "spL", t0: t, t1: t + dd }; t += dd; return o; });
+    S = { kind: "spot", data: B, segs, dur: t, intro: null }; return S; }
+  const SPC = ["#8fd3ff", "#ff9fb0", "#c5e1a5"];
+  function spotDraw(g, t) { const D = S.data || {}, Bs = (D.bars || []).map(b => ({ o: +b[0], h: +b[1], l: +b[2], c: +b[3] })), LV = (D.lv || []).map(Number).slice(0, 3), N = Math.max(1, Bs.length);
+    const sg = S.segs, tC = sg.find(x => x.p === "spC").t0, tLs = sg.filter(x => x.p === "spL").map(x => x.t0), tL = tLs[0], tQ = sg.find(x => x.p === "spQ").t0, tE = sg.find(x => x.p === "spE").t0;
+    //--- الخلفية (بدون المجلس)
+    const gr = g.createRadialGradient(W / 2, H * .4, 80, W / 2, H * .45, H * .8); gr.addColorStop(0, "#1b2266"); gr.addColorStop(.6, "#0b0f38"); gr.addColorStop(1, "#04051a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = .05; if (IMG.logo) { const s = 820; g.drawImage(IMG.logo, W / 2 - s / 2, H * .42 - s / 2, s, s); } g.restore();
+    for (let i = 0; i < 30; i++) { const x = (i * 197.3) % W, y = (H - ((t * (16 + (i % 7) * 6) + i * 211) % H)), r = 1.5 + (i % 3); g.fillStyle = "rgba(255,213,74," + (.16 + .1 * Math.sin(t * 2 + i)) + ")"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    txt(g, "GOLDEN RATIO", W / 2, 112, { sz: 54, lat: 1, ltr: 1, c: "#FFD54A" });
+    //--- الشارت (بدون محور أسعار)
+    const bx = { x: 70, y: 420, w: 940, h: 800 }, L0 = bx.x + 150, L1 = bx.x + bx.w - 40, sl = (L1 - L0) / (N + 3);
+    let lo = Math.min(...Bs.map(b => b.l), ...LV), hi = Math.max(...Bs.map(b => b.h), ...LV); const pd = (hi - lo) * .07 || 1; lo -= pd; hi += pd;
+    const X = i => L0 + (i + .5) * sl, Y = p => bx.y + 30 + (hi - p) / (hi - lo) * (bx.h - 60), cw = Math.max(5, sl * .64);
+    const aC = t < tC - .3 ? .55 : .55 + .45 * ease((t - tC + .3) / .6), rv = Math.min(1, t / (tL - .35)), nS = (.32 + .68 * rv) * N;
+    //--- 🎥 زوم الكاميرا على منطقة المستويات (المنطقة R ← تعبّي البوكس) · الخطوط والأرقام تنرسم برا الزوم (ما تنقص)
+    const zA = ease((t - tL + .35) / 1.3) * (1 - ease((t - tE) / .5)), bcx = bx.x + bx.w / 2, bcy = bx.y + bx.h / 2;
+    const ly = LV.map(Y), ry0 = (ly.length ? Math.min(...ly) : bx.y) - 90, ry1 = (ly.length ? Math.max(...ly) : bx.y + bx.h) + 330, rx1 = L1 + 20;
+    const atS = (() => { const tr = Bs.map((b, i) => i ? Math.max(b.h, Bs[i - 1].c) - Math.min(b.l, Bs[i - 1].c) : b.h - b.l).slice(-14); return tr.reduce((a, v) => a + v, 0) / (tr.length || 1); })(), tch = Bs.map((b, i) => LV.some(p => Math.abs(b.h - p) < .45 * atS || Math.abs(b.l - p) < .45 * atS) ? i : -1).filter(i => i >= 0), rx0 = X(Math.max(0, Math.min(N * .42, (tch.length ? tch[0] : N) - 3)));   /* الزوم يشمل كل لمسات المستويات */
+    const zt = Math.max(1, Math.min(1.6, bx.w / (rx1 - rx0), bx.h / (ry1 - ry0))), zs = 1 + (zt - 1) * zA, ccx = bcx + ((rx0 + rx1) / 2 - bcx) * zA, ccy = bcy + ((ry0 + ry1) / 2 - bcy) * zA;
+    const TY = y => bcy + (y - ccy) * zs;
+    g.save(); rr(g, bx.x, bx.y, bx.w, bx.h, 34); g.fillStyle = "rgba(6,9,34,.78)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.38)"; g.lineWidth = 3; g.stroke(); g.clip();
+    g.strokeStyle = "rgba(160,175,255,.08)"; g.lineWidth = 2; for (let k = 1; k < 6; k++) { const y = bx.y + bx.h * k / 6; g.beginPath(); g.moveTo(bx.x, y); g.lineTo(bx.x + bx.w, y); g.stroke(); }
+    g.save(); g.translate(bcx, bcy); g.scale(zs, zs); g.translate(-ccx, -ccy);
+    g.globalAlpha = aC; for (let i = 0; i < N && i < nS; i++) { const b = Bs[i], up = b.c >= b.o, col = up ? "#26d07c" : "#ff4d6a", fr = Math.min(1, nS - i), x = X(i), m = (b.o + b.c) / 2;
+      const sy = v => Y(m) + (Y(v) - Y(m)) * ease(fr); g.strokeStyle = col; g.lineWidth = 3 / zs; g.beginPath(); g.moveTo(x, sy(b.h)); g.lineTo(x, sy(b.l)); g.stroke();
+      const y1 = sy(Math.max(b.o, b.c)), y2 = sy(Math.min(b.o, b.c)); g.fillStyle = col; g.fillRect(x - cw / 2, y1, cw, Math.max(3 / zs, y2 - y1)); }
+    g.globalAlpha = 1; g.restore();
+    const anyL = LV.some((p, k) => t > (tLs[k] != null ? tLs[k] : tL)); if (anyL) { const sh = g.createLinearGradient(bx.x, 0, bx.x + 130, 0); sh.addColorStop(0, "rgba(6,9,34,.92)"); sh.addColorStop(1, "rgba(6,9,34,0)"); g.fillStyle = sh; g.fillRect(bx.x, bx.y, 130, bx.h); }
+    LV.forEach((p, k) => { const tk = tLs[k] != null ? tLs[k] : tL, pr = ease((t - tk) / .5); if (pr <= 0) return; const y = TY(Y(p)), col = SPC[k], qp = t > tQ ? 1 + .1 * Math.max(0, Math.sin((t - tQ) * 7 - k * .9)) : 1;
+      g.save(); g.setLineDash([22, 13]); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.moveTo(bx.x + 104, y); g.lineTo(bx.x + 104 + (bx.w - 120) * pr, y); g.stroke(); g.restore();
+      const r = 40 * back((t - tk) / .4) * qp; if (r > 2) { g.save(); g.beginPath(); g.arc(bx.x + 56, y, r, 0, 7); g.fillStyle = col; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 14; g.fill(); g.lineWidth = 4; g.strokeStyle = "#0b0f38"; g.stroke(); g.restore(); txt(g, String(k + 1), bx.x + 56, y + 3, { sz: 54 * r / 40, lat: 1, ltr: 1, c: "#0b0f38", sh: false }); } });
+    g.restore();
+    //--- العنوان فوق الشارت
+    const aT = ease((t - tC + .2) / .5); if (aT > 0) { g.save(); g.globalAlpha = aT; txt(g, "وين بيوقف الذهب؟", W / 2, 238, { sz: 78, c: "#FFD54A", st: 7 });
+      const sub = "📊 شارت الذهب الحقيقي · الساعة"; g.font = "700 36px " + FONT; const w = g.measureText(sub).width + 64; rr(g, W / 2 - w / 2, 300, w, 64, 32); g.fillStyle = "rgba(255,213,74,.13)"; g.fill(); g.strokeStyle = "rgba(255,213,74,.55)"; g.lineWidth = 2; g.stroke(); txt(g, sub, W / 2, 333, { sz: 36, w: 700, c: "#FFF3C4" }); g.restore(); }
+    //--- تحت الشارت: السؤال ← اكتب رقمك + التلميح
+    const aQ = ease((t - tL - .2) / .4) * (1 - ease((t - tQ) / .25)); if (aQ > 0) { g.save(); g.globalAlpha = aQ; txt(g, "1 ولا 2 ولا 3؟", W / 2, 1320, { sz: 100, c: "#fff", st: 8 }); g.restore(); }
+    const aW = ease((t - tQ) / .35) * (1 - ease((t - tE) / .3)); if (aW > 0) { const pu = 1 + .05 * Math.sin((t - tQ) * 8); g.save(); g.globalAlpha = aW; g.translate(W / 2, 1320); g.scale(pu, pu); txt(g, "اكتب رقمك بالتعليقات 👇", 0, 0, { sz: 80, c: "#FFD54A", st: 7 }); g.restore(); }
+    const aH = ease((t - tLs[tLs.length - 1] - .3) / .5) * (1 - ease((t - tE) / .3)); if (aH > 0) { g.save(); g.globalAlpha = aH; txt(g, "💡 المستوى القوي هو المكان", W / 2, 1418, { sz: 44, w: 700, c: "#d9deff" }); txt(g, "اللي السوق رجع منه أكثر من مرة", W / 2, 1474, { sz: 44, w: 700, c: "#d9deff" }); g.restore(); }
+    //--- ⏸️ وقف! (أول فريم = الغلاف)
+    const hO = 1 - ease((t - tC + .25) / .5); if (hO > 0) { g.save(); g.fillStyle = "rgba(4,5,26," + (.5 * hO) + ")"; g.fillRect(0, 0, W, H); g.globalAlpha = hO; const s1 = .86 + .14 * back(t / .35);
+      g.save(); g.translate(W / 2, 760); g.scale(s1, s1); txt(g, "⏸️ وقف!", 0, 0, { sz: 180, c: "#FFD54A", st: 12 }); g.restore();
+      txt(g, "وين بيوقف الذهب؟", W / 2, 960, { sz: 96, c: "#fff", st: 9 }); txt(g, "📊 شارت حقيقي", W / 2, 1080, { sz: 50, w: 700, c: "#cfd6ff" }); g.restore(); }
+    //--- النهاية: الجواب الليلة بالديوانية
+    const aE = ease((t - tE) / .45); if (aE > 0) { g.save(); g.fillStyle = "rgba(4,5,26," + (.84 * aE) + ")"; g.fillRect(0, 0, W, H); g.globalAlpha = aE; const k = back((t - tE) / .5), y0 = 560 + 40 * (1 - k);
+      if (IMG.logoL) { const s = 150; g.drawImage(IMG.logoL, W / 2 - s / 2, y0 - 120, s, s); }
+      txt(g, "🔒 الجواب الليلة 10:30", W / 2, y0 + 110, { sz: 84, c: "#FFD54A", st: 7 }); txt(g, "بديوانيتنا بالتلغرام ☕", W / 2, y0 + 222, { sz: 72, c: "#fff", st: 6 });
+      const pl = "✈️ ابحث بالتلغرام: GOLDEN RATIO"; g.font = "800 50px " + FONT; const pw = g.measureText(pl).width + 90, pp = 1 + .035 * Math.sin((t - tE) * 6); g.save(); g.translate(W / 2, y0 + 360); g.scale(pp, pp); rr(g, -pw / 2, -50, pw, 100, 50); g.fillStyle = "#2AABEE"; g.shadowColor = "rgba(42,171,238,.6)"; g.shadowBlur = 30; g.fill(); g.restore();
+      g.save(); g.translate(W / 2, y0 + 362); g.scale(pp, pp); txt(g, pl, 0, 0, { sz: 50, c: "#fff", sh: false }); g.restore();
+      txt(g, "📊 شرح الشارت الحقيقي كل يوم", W / 2, y0 + 500, { sz: 46, w: 700, c: "#d9deff" }); txt(g, "محتوى تعليمي — مو توصية", W / 2, y0 + 580, { sz: 34, w: 600, c: "#9aa3d6" }); g.restore(); } }
   function canvas() { if (!CV) { CV = document.getElementById("vgc") || Object.assign(document.createElement("canvas"), { id: "vgc" }); CV.width = W; CV.height = H; G = CV.getContext("2d"); } return CV; }
   function segAt(t) { let i = S.segs.findIndex(s => t >= s.t0 && t <= s.t1 + .25); if (i < 0) { i = S.segs.findIndex(s => t < s.t0); i = i < 0 ? S.segs.length - 1 : Math.max(0, i - 1); } return i; }
   //--- 📩 v13.79 الغلاف (من صورة جاسم: الدلة والظرف وسبيچه) — زووم بطيء + عنوان
@@ -945,6 +1000,7 @@
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); const gr = g.createRadialGradient(cx, cy - R * .3, 10, cx, cy, R); gr.addColorStop(0, "#2a3290"); gr.addColorStop(1, "#0b0d2e"); g.fillStyle = gr; g.fill(); g.clip();
     const s2 = (R * 2.15) / Math.max(im.width, im.height * .8), w = im.width * s2, h = im.height * s2; g.drawImage(im, cx - w / 2, cy - R * .95, w, h); g.restore(); }
   function draw(t, o) { canvas(); const g = G, i = segAt(t), seg = S.segs[i]; g.clearRect(0, 0, W, H);
+    if (S.kind === "spot") { spotDraw(g, t); return CV; }   /* 🎯 v18.46 الأضواء */
     if (S.kind === "lipt") { lipDraw(g, t, seg); if (!(o && o.nosub)) subtitle(g, t, seg); const fo = t > S.dur - .5 ? ease((t - (S.dur - .5)) / .5) : t < .3 ? 1 - ease(t / .3) : 0; if (fo > 0) { g.fillStyle = "rgba(0,0,0," + fo + ")"; g.fillRect(0, 0, W, H); } return CV; }
     bg(g, t); header(g, t); if (seg && seg.p === "cover") cover(g, t, seg); else { if (!(S.intro && t < S.intro.end - .1)) panel(g, t, seg, i); const zH = seg && seg.p === "anaH" ? .06 * ease((t - seg.t0) / 2.2) * (1 - ease((t - seg.t1 + .2) / .45)) : 0;   //--- 🎬 v14.75 زووم البداية على المجلس
       const zk = seg && seg.who && GAZE_ON && !FRONT_ON && !angReady() && gzAmt(seg.who, t) > .5 ? .02 * ease((t - seg.t0 - .1) / .6) * (1 - ease((t - seg.t1 + .4) / .4)) : 0, zx = seg && seg.who === "s" ? SX : MX;   //--- 🎬 v15.62 (5) زوم خفيف على اللي يكلم المتابعين
@@ -985,5 +1041,5 @@
     draw(0); rec.start(250); src.start(); const tStart = performance.now();
     await new Promise(res => { const step = () => { const t = (performance.now() - tStart) / 1000; draw(Math.min(t, S.dur)); if (onProg) onProg(t / S.dur); if (t >= S.dur) { res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); const b = await done; try { ac.close(); } catch (_) {} return b; }
-  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, promo, ba, lipt, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
+  window.VG = { W, H, FPS, load, week, tp, photo, ep, epa, ana, promo, ba, lipt, spot, visAt, eSafe, draw, audio, record, get S() { return S; }, frames: () => Math.ceil(S.dur * FPS) };
 })();
