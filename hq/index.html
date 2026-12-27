@@ -740,7 +740,7 @@ if(!CAST.mrd) CAST.mrd={w:{n:6,w:267,h:406,ph:406,idle:0,u:'../h3/m_walkv2.webp'
 // مردوف وسبيچه (جاسم 12:14 «خلهم افضل بالحركة ناس طبيعيه») ← _w مشي جديد + _i وقفة يسولفون ويأشرون (بدل الوقفة الجامدة)
 const CASTK={ghutra:'man1',ghutra2:'man4',shemagh:'man2',bisht:'man3',suit:'suitm1',suit2:'suitm2',hijab:'wom1',hijab2:'wom2',suitw:'suitw1',suitw2:'suitw2',cap:'youth1',hoodie:'youth2'};
 if(CAST.man4&&!CAST.man4.s&&CAST.man1&&CAST.man1.s) CAST.man4.s=Object.assign({},CAST.man1.s,{u:'cast/man1_s.webp?v='+CASTV});   // قعدة الغترة بدون لحية = نفس قعدة الغترة
-const CASTH={rob1:2.05,rob2:2.05,wom1:2.0,wom2:2.0,staffw:2.0,suitw1:2.0,suitw2:2.0,anw1:2.0,crw1:2.0,sbc:2.0};   // طول الوقفة بالمتر (الرجال 2.15 مثل المجسم القديم)
+const CASTH={sahw:2.0,rob1:2.05,rob2:2.05,wom1:2.0,wom2:2.0,staffw:2.0,suitw1:2.0,suitw2:2.0,anw1:2.0,crw1:2.0,sbc:2.0};   // طول الوقفة بالمتر (الرجال 2.15 مثل المجسم القديم)
 const castTx={}, castL=[];
 function castTex(k,m){ const d=CAST[k]&&CAST[k][m]; if(!d) return null; const id=k+'_'+m; if(castTx[id]) return castTx[id];
   const r={d,ready:false,mat:null,wait:[]}; castTx[id]=r;
@@ -758,7 +758,7 @@ function castStaff(id,fn,fem){ if(id==='bot') return null; if(id==='mrd'||id==='
   if(fn===-1) return fem?'anw1':pk(['dvm1','dvm1','anm1']);
   if(fn===8) return fem?'suitw2':pk(['suitm1','anm2','man3']);
   return fem?pk(['staffw','suitw1','suitw2']):pk(['suitm1','suitm2','man1','man4','anm2']); }
-const CASTF={anm1:'suitm1',anm2:'man1',anw1:'staffw',crm1:'suitm2',crw1:'suitw1',stm1:'suitm2',dvm1:'suitm2'};   // لو صورة القسم ما وصلت ← أقرب شكل
+const CASTF={sahw:'wom1',anm1:'suitm1',anm2:'man1',anw1:'staffw',crm1:'suitm2',crw1:'suitw1',stm1:'suitm2',dvm1:'suitm2'};   // لو صورة القسم ما وصلت ← أقرب شكل
 function castKind(o){ if(o.castK!==undefined) return o.castK&&!CAST[o.castK]?(CASTF[o.castK]||null):o.castK; if(o.kind==='robot') return null; if(o.stand&&(o.kind==='hijab'||o.kind==='hijab2')) return 'staffw'; return CASTK[o.kind]||null; }
 // الصور تنزل بس لما الشخص يبين أول مرة (موظفين الأدوار المسكرة ما ياخذون ذاكرة) — ~120MB لو كلها مرة وحدة
 const castWait=[]; let castWT=0, castPx=0;
@@ -5642,7 +5642,7 @@ function acBuild(){ const W=20, D=16, H=14; const B=hlBase({W,D,H,bg:0x05061a,fl
 //--- 🧭 اختبار المستوى (5 أسئلة تعليمية عامة)
 const ACQ=[['الشمعة الخضرا معناها؟',['السعر سكّر أعلى من الافتتاح','السعر سكّر أقل من الافتتاح','السعر ما تحرك'],0],['منطقة الدعم هي؟',['منطقة عادة السعر يرتد منها لفوق','منطقة عادة السعر يرتد منها لتحت','أعلى سعر باليوم'],0],['فايدة وقف الخسارة؟',['يحدد أكبر خسارة تقبلها بالصفقة','يزيد الربح','يفتح صفقة جديدة'],0],['لوت 0.01 على الذهب يعني؟',['حجم صغير ومخاطرته أقل','أكبر حجم ممكن','ما له علاقة بالمخاطرة'],0],['مؤشر RSI فوق 70 عادة يعني؟',['تشبّع شراء','تشبّع بيع','السوق مسكّر'],0]];
 function acTest(i,sc){ i=i||0; sc=sc||0; try{ closeCard(); }catch(_){} try{ closeSheets(); }catch(_){}
-  if(i>=ACQ.length){ const lv=sc<=2?0:sc<=4?1:2, LV=[['🌱 مبتدئ','ابدأ بـ 🕯️ الشموع و 🛡️ إدارة المخاطر — وأول درس ببلاش'],['📈 متوسط','كمّل بـ 🧱 الدعم والمقاومة و 🌀 الفيبوناتشي'],['🏆 محترف','جاهز لـ 🧠 SMC و ☁️ السحابة (إيشيموكو) مع سحاب']][lv];
+  if(i>=ACQ.length){ const lv=sc<=2?0:sc<=4?1:2, LV=[['🌱 مبتدئ','ابدأ بـ 🕯️ الشموع و 🛡️ إدارة المخاطر — وأول درس ببلاش'],['📈 متوسط','كمّل بـ 🧱 الدعم والمقاومة و 🌀 الفيبوناتشي'],['🏆 محترف','جاهز لـ 🧠 SMC و ☁️ السحابة (إيشيموكو) مع سحابة']][lv];
     try{ localStorage.setItem('gr-ac-lv',JSON.stringify({lv,sc,at:Date.now()})); }catch(_){}
     const {S,G}=t1oSheet('🧭 نتيجتك: '+LV[0],'جاوبت '+sc+' من '+ACQ.length+' صح'); t1oBtn(G,'🎓','دورتك المناسبة',LV[1],null);
     t1oBtn(G,'📚','المكتبة — دروس مجانية','الدور 2',()=>{ try{ if(LOB.on) lbGoHall('lib'); else lbOpen('quick','lib'); }catch(_){} },'g'); t1oBtn(G,'🎭','المحاضرات','الدور 5 — المسرح',()=>{ try{ if(LOB.on) lbGoHall('op'); else lbOpen('quick','op'); }catch(_){} });
@@ -5865,10 +5865,10 @@ addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e
 try{ const bar=document.querySelector('#ofUI .ofb'); if(bar){ const b=document.createElement('button'); b.type='button'; b.dataset.k='buys'; b.innerHTML='<i>📦</i>مشترياتي'; b.onclick=()=>ofAct('buys'); bar.insertBefore(b,bar.children[2]||null); } }catch(_){}
 Object.assign(window.__hq,{ofo:()=>{ try{ ofOpen(); }catch(e){ return 'ERR '+e.message; } return !!OFF.on; },ofr:()=>({b:OFR.b,on:OFF.on,buys:OFR.buys,err:OFR.err,hot:OFF.hot.filter(h=>h.userData.of==='buys').length}),ofrFake:d=>{ OFR.buys=d; ofrPaint(); return ofrSort().G; },ofrSheet:()=>ofrBuysSheet(),ofrMv:(x,z,r,h)=>{ const g=OFF.me&&OFF.me.g; if(!g) return 0; g.position.set(x,0,z); g.rotation.y=r; if(h) g.visible=false; return 1; }});
 //=== 🛠️ v17.26 برج الأكاديمية — المرحلة 4 (جاسم 18 ديسمبر 12:32 «ابدأ»)
-//    الدور 1 «سوق الأدوات»: 12 خبير + ☁️ سحاب · كل ركن له شاشة بالشارت الحي (CHX) وأداة الخبير مرسومة عليه · تعريف بصوته + «اسأله» (3 باليوم) + الجلسة/الدورة (المحفظة 20 ديسمبر)
+//    الدور 1 «سوق الأدوات»: 12 خبير + ☁️ سحابة · كل ركن له شاشة بالشارت الحي (CHX) وأداة الخبير مرسومة عليه · تعريف بصوته + «اسأله» (3 باليوم) + الجلسة/الدورة (المحفظة 20 ديسمبر)
 //    الدور 3 «الصفوف»: 4 صفوف = أوقات المحاضرة اليومية (1:00 · 5:30 · 8:00 · 11:00) · السبورة فيها محاضرة اليوم والعد التنازلي · مردوف وسبيچه
 //    الدور 4 «قاعة التدريب»: طلال (رفيق المبتدئ) · تمارين قصيرة (الشموع · الدعم والمقاومة · المخاطر) · نقاط وشارات بالجهاز · مكاتب بشاشات الشارت الحي
-const AMK={V:'3',scr:[],scrI:0,scrAt:0,cl:[],clAt:0,wk:null,trC:null,trT:null,trM:null,trMT:null,trAt:0,cloud:null,au:null,heard:{},hist:{},err:null};
+const AMK={V:'4',scr:[],scrI:0,scrAt:0,cl:[],clAt:0,wk:null,trC:null,trT:null,trM:null,trMT:null,trAt:0,cloud:null,au:null,heard:{},hist:{},err:null};
 //                 0     1     2      3               4        5         6                           7                                         8 (3 فوايد)                                                                                       9
 const XPS=[['risk','🛡️','أمين','صمّام الأمان','man3','bisht','إدارة المخاطر','تحمي حسابك قبل لا تفكر بالربح',['حجم الصفقة المناسب لحسابك','وين تحط الوقف وليش','العائد لازم يكون أكبر من المخاطرة'],'#3DD68C'],
   ['k','🕯️','منير','قارئ الشموع','man1','ghutra','الشموع','كل شمعة تحكي قصة — تتعلم تقراها',['الابتلاعية والمطرقة والدوجي','متى الشمعة إشارة ومتى فخ','مكان الشمعة أهم من شكلها'],'#FF8A65'],
@@ -5882,7 +5882,7 @@ const XPS=[['risk','🛡️','أمين','صمّام الأمان','man3','bisht'
   ['pt','🔷','رنا','عين الأشكال','crw1','hijab2','الأشكال الفنية','القمة المزدوجة والرأس والكتفين',['تشوف الشكل بدري','وين التأكيد','الهدف المتوقع من الشكل'],'#7986CB'],
   ['tm','🕐','سحر','ساعة السوق','wom2','hijab','الجلسات والفريمات','متى تتداول ومتى ترتاح',['آسيا ولندن ونيويورك','أفضل أوقات الحركة بالذهب','تربط الفريم الكبير بالصغير'],'#FFB74D'],
   ['dx','💵','بشير','مراسل الذهب','suitm2','suit2','الدولار والأخبار','علاقة الذهب بالدولار والأخبار القوية',['ليش الذهب يتحرك عكس الدولار عادة','الأخبار القوية: قبل وبعد','متى تبتعد عن السوق'],'#81C784'],
-  ['ich','☁️','سحاب','سيد السحابة','stm1','suit2','السحابة (إيشيموكو)','الاتجاه والزخم والمناطق بنظرة وحدة',['السعر فوق السحابة ولا تحتها','التنكن والكيجن — متى يتقاطعون','السحابة القادمة تعطيك فكرة عن بكرة'],'#B39DDB']];
+  ['ich','☁️','سحابة','سيدة السحابة','sahw','hijab','السحابة (إيشيموكو)','الاتجاه والزخم والمناطق بنظرة وحدة',['السعر فوق السحابة ولا تحتها','التنكن والكيجن — متى يتقاطعون','السحابة القادمة تعطيك فكرة عن بكرة'],'#B39DDB']];
 const MKW=22, MKD=17, MKH=9;
 const MKS=(()=>{ const s=[]; [10.5,3.5,-3.5,-10.5].forEach(z=>s.push({x:-MKW,z,ry:Math.PI/2})); [-13.2,-4.4,4.4,13.2].forEach(x=>s.push({x,z:-MKD,ry:0})); [-10.5,-3.5,3.5,10.5].forEach(z=>s.push({x:MKW,z,ry:-Math.PI/2})); s.push({x:0,z:-3,ry:0,c:1}); return s; })();
 const mkW=(o,lx,lz)=>[o.x+lx*Math.cos(o.ry)+lz*Math.sin(o.ry), o.z-lx*Math.sin(o.ry)+lz*Math.cos(o.ry)];
@@ -5963,7 +5963,7 @@ function mkBooth(B,i){ const {add,S,gold,G}=B, e=XPS[i], o=MKS[i], acc=new THREE
   if(o.c){ // ☁️ ركن سحاب بالنص: منصة دايرية + شاشة + سحابة طايرة
     const dz=-0.3; add(new THREE.CylinderGeometry(3.4,3.6,0.26,48),S(0xffffff,{map:lbMarble('#ece6f7','rgba(120,100,170,A)',5,0),roughness:0.2}),0,0.13,dz,false,P); add(new THREE.TorusGeometry(3.5,0.05,8,64),gold,0,0.26,dz,false,P).rotation.x=Math.PI/2;
     add(new THREE.BoxGeometry(5.4,3.2,0.24),dark,0,2.6,-2.75,false,P); AMK.scrM[i]=add(new THREE.PlaneGeometry(5.0,2.81),new THREE.MeshBasicMaterial({map:t}),0,2.7,-2.62,false,P); [[-2.8],[2.8]].forEach(([x])=>add(new THREE.BoxGeometry(0.12,3.4,0.3),gold,x,2.6,-2.75,false,P)); add(new THREE.BoxGeometry(5.7,0.12,0.3),gold,0,4.25,-2.75,false,P);
-    add(new THREE.PlaneGeometry(5.2,1.04),new THREE.MeshBasicMaterial({map:lbSign('☁️ سحاب · سيد السحابة','الإيشيموكو — جديد بالأكاديمية ✨','#B39DDB'),transparent:true}),0,4.95,-2.6,false,P);
+    add(new THREE.PlaneGeometry(5.2,1.04),new THREE.MeshBasicMaterial({map:lbSign('☁️ سحابة · سيدة السحابة','الإيشيموكو — جديد بالأكاديمية ✨','#B39DDB'),transparent:true}),0,4.95,-2.6,false,P);
     add(new THREE.BoxGeometry(3.6,1.0,0.8),S(0x1d1640,{roughness:0.4,metalness:0.3}),0,0.76,1.4,false,P); add(new THREE.BoxGeometry(3.8,0.07,1.0),gold,0,1.29,1.4,false,P); add(new THREE.BoxGeometry(3.6,0.05,0.02),accM,0,1.1,1.81,false,P); add(new THREE.PlaneGeometry(0.7,0.7),new THREE.MeshBasicMaterial({map:mkIconT(e[1],e[9]),transparent:true}),0,0.72,1.81,false,P);
     const C=new THREE.Group(); C.position.set(0,6.4,dz); P.add(C); const cm=new THREE.MeshStandardMaterial({color:0xf3eeff,emissive:0x5b4a9a,emissiveIntensity:0.35,roughness:0.9}); [[0,0,0,1.1],[1.1,-0.15,0.2,0.85],[-1.1,-0.1,0.1,0.9],[0.5,0.45,-0.2,0.8],[-0.55,0.4,0.15,0.75],[1.9,-0.3,0,0.55],[-1.9,-0.25,0,0.6]].forEach(([x,y,z,r])=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),cm); s.position.set(x,y,z); s.scale.y=0.72; C.add(s); }); AMK.cloud=C;
     const cone=new THREE.Mesh(new THREE.ConeGeometry(3.2,MKH-1,32,1,true),new THREE.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:0.05,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})); cone.position.set(0,(MKH-1)/2,dz); P.add(cone);
@@ -6147,7 +6147,7 @@ function trTick(){ const now=performance.now(); if(now-AMK.trAt>20000){ AMK.trAt
 //--- ⚙️ الإعدادات + المصعد + الاستقبال + الدليل
 const acMus=(bpm,lead)=>on=>hlMusic(on,{bpm,ch:[[50,53,57],[46,50,53],[48,52,55],[45,48,52]],sc:[62,64,65,67,69,70,72,74],lead,leadV:0.045,padT:'triangle',padV:0.015,cut:1300,dens:0.45,vol:0.15});
 Object.assign(LB_CFG,{
-  mk:{tw:4,W:MKW,D:MKD,H:MKH,OB:mkOB(),AN:mkAN(),title:'🛠️ سوق الأدوات',sub:'🎓 برج الأكاديمية · الدور 1 · 13 خبير',chips:[['dir','🧭','الدليل'],['ich','☁️','سحاب'],['risk','🛡️','أمين'],['k','🕯️','منير'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · قرّب من أي ركن 👉',
+  mk:{tw:4,W:MKW,D:MKD,H:MKH,OB:mkOB(),AN:mkAN(),title:'🛠️ سوق الأدوات',sub:'🎓 برج الأكاديمية · الدور 1 · 13 خبير',chips:[['dir','🧭','الدليل'],['ich','☁️','سحابة'],['risk','🛡️','أمين'],['k','🕯️','منير'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · قرّب من أي ركن 👉',
     fade:'🛠️ حيّاك… الخبراء ينتظرونك',w1:nm=>'هلا'+(nm?' '+nm:'')+' بسوق الأدوات 🛠️',w2:f=>f?'كل ركن خبير — يشرح أداته على الشارت الحي · اسأله ببلاش':'رجعت للسوق… مين تبي اليوم؟',say0:f=>'حيّاك بسوق الأدوات 🛠️',say1:'تعال أعلّمك 👋',vp:null,outTxt:'🌴 نطلع للساحة…',noDoor:true,
     build:()=>mkBuild(),out:()=>acOut(),lift:()=>acLift(),music:acMus(84,'harp'),go:k=>hlGo(k,mkGoP()),act:k=>mkAct(k),day:d=>{ LOB.day=d; },tick:mkTick},
   cls:{tw:4,W:CLW,D:CLD,H:CLH,OB:clOB(),AN:clAN(),title:'🎓 الصفوف',sub:'🎓 برج الأكاديمية · الدور 3 · 4 محاضرات باليوم',chips:[['A','🕐','1:00'],['B','🕠','5:30'],['C','🌙','9:00'],['D','🕚','11:00'],['week','📅','الأسبوع'],['lift','🛗','المصعد'],['exit','🚪','الساحة']],hint:'👈 يسار تمشي · يمين تطالع · ادخل أي صف 👉',
@@ -6626,7 +6626,7 @@ acLift=function(){ $('lbLift').querySelector('h3').textContent='🛗 برج ال
 try{ const F=TWD.an.fl; F[7]=['7','🎙️','الاستوديو — شلون ننتج الدروس','ac:std']; F[8]=['8','🎓','الشهادات — استلم شهاداتك باسمك المستعار','ac:crt']; F[9]=['9','🌇','سطح الدروس الخاصة — درسك لك بروحك','ac:pvt']; }catch(e){ ACX.err='twd '+e.message; }
 { const _d=acDesk; acDesk=function(){ _d.apply(this,arguments); try{ const G=$('t1oG'); if(!G) return; const ref=G.children[4]||null; [['🎙️','الاستوديو','الدور 7','std'],['🎓','الشهادات','الدور 8','crt'],['🌇','الدروس الخاصة','الدور 9 · السطح','pvt']].forEach(([ic,t,s,v])=>{ const b=t1oBtn(G,ic,t,s,()=>{ try{ lbGoHall(v); }catch(_){} }); G.insertBefore(b,ref); }); }catch(_){} }; }
 { const _lv=lbVoice; lbVoice=function(k){ if(LOB.v==='crt'&&k==='bye') return null; return _lv.apply(this,arguments); }; }
-Object.assign(window.__hq,{acx:()=>({err:ACX.err,v:LOB.v,on:LOB.on,hosts:(LOB.hosts||[]).length,props:LOB.props,certs:acCerts().map(c=>c.k),tw:TWD.an.fl.map(f=>f[3]).join(','),chairs:ACX.chairs}),acxOpen:v=>lbOpen('quick',v||'crt'),crtDesk:()=>crtDesk(),crtMine:()=>crtMine(),crtOne:i=>crtOne(i),crtCer:i=>crtCeremony(i),crtCourses:()=>crtCourses(),stdSheet:()=>stdSheet(),stdAir:o=>stdAir(o),pvDesk:()=>pvDesk(),pvBook:s=>pvBook(s||1,{}),pvFake:()=>{ const r={pn:'🌆 الروف',pr:20,tn:'☁️ السحابة (إيشيموكو)',w:'🧑‍🏫 سحاب',d:'بكرة',h:'7:00 المسا'}; r.sum=r.pn+' · '+r.tn+' · '+r.d+' '+r.h; pvSum(r); }});
+Object.assign(window.__hq,{acx:()=>({err:ACX.err,v:LOB.v,on:LOB.on,hosts:(LOB.hosts||[]).length,props:LOB.props,certs:acCerts().map(c=>c.k),tw:TWD.an.fl.map(f=>f[3]).join(','),chairs:ACX.chairs}),acxOpen:v=>lbOpen('quick',v||'crt'),crtDesk:()=>crtDesk(),crtMine:()=>crtMine(),crtOne:i=>crtOne(i),crtCer:i=>crtCeremony(i),crtCourses:()=>crtCourses(),stdSheet:()=>stdSheet(),stdAir:o=>stdAir(o),pvDesk:()=>pvDesk(),pvBook:s=>pvBook(s||1,{}),pvFake:()=>{ const r={pn:'🌆 الروف',pr:20,tn:'☁️ السحابة (إيشيموكو)',w:'🧑‍🏫 سحابة',d:'بكرة',h:'7:00 المسا'}; r.sum=r.pn+' · '+r.tn+' · '+r.d+' '+r.h; pvSum(r); }});
 //=== 🎭 v17.30–32 مسرح التداول VIP — برج الأكاديمية · الدور 6 (جاسم 18 ديسمبر 14:56 «طبق» + 15:06 «الرصيد محفوظ» + 15:38 «اللمبات» + 15:48 «طبق ورتب» — الفرق)
 //    13 خبير على المنصة قدّام شاشة ضخمة (الشارت الحي + أداة الخبير) · كل 5 دقايق خبير يراجع أداته · آخر 10 دقايق من الساعة ✋ وقت الأسئلة
 //    إذا أداة لقطت شي (team_kv · الرادار · الشموع · السحابة · الخبر) ← الخبير يقول اللي شافه «ننتظر التأكيد» بصوته · ⏳ التوصية تتكوّن ← ✅ تأكدت / ❌ انلغت (أمين)
@@ -7510,7 +7510,7 @@ function tlAcademy(v){ try{ $('shT1o').classList.remove('on'); }catch(_){} v=v||
 //--- 🧰 القاعة نفسها (LB_CFG.mk) صارت تابعة للبرج الرئيسي
 try{ const C=LB_CFG.mk, _act=C.act, _w2=C.w2;
   Object.assign(C,{tw:1,title:'🧰 قاعة الأدوات',sub:'🏛️ البرج الرئيسي · جنب مسرح VIP · 13 خبير',outTxt:'🏛️ نطلع للاستقبال…',fade:'🧰 حيّاك… الخبراء ينتظرونك',w1:nm=>'هلا'+(nm?' '+nm:'')+' بقاعة الأدوات 🧰',
-    chips:[['dir','🧭','الدليل'],['ich','☁️','سحاب'],['risk','🛡️','أمين'],['k','🕯️','منير'],['thr','🎭','المسرح'],['ap','🎓','صير محلل'],['exit','🚪','الاستقبال']],
+    chips:[['dir','🧭','الدليل'],['ich','☁️','سحابة'],['risk','🛡️','أمين'],['k','🕯️','منير'],['thr','🎭','المسرح'],['ap','🎓','صير محلل'],['exit','🚪','الاستقبال']],
     out:()=>tlBackLobby(),lift:()=>tlAcademy('ap'),
     act:k=>{ if(k==='lift'||k==='ap'){ tlAcademy('ap'); return true; } if(k==='thr'){ thrGate('tl'); return true; } return _act(k); },
     go:(_g=>k=>{ if(k==='ap'||k==='thr'){ C.act(k); return; } return _g(k); })(C.go)});
