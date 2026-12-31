@@ -3736,6 +3736,7 @@ function drcDx(x){ if(!x||typeof x!=='object') return null; const num=v=>isFinit
   if(x.st&&typeof x.st==='object') Object.keys(x.st).slice(0,30).forEach(k=>{ const a=x.st[k]; if(/^[A-Za-z0-9_]{2,12}$/.test(k)&&Array.isArray(a)&&num(a[0])!=null&&num(a[1])!=null) o.st[k]=[+a[0],+a[1]]; });
   ['D1','H4','H1'].forEach(k=>{ const v=x.tr&&num(x.tr[k]); if(v===1||v===-1) o.tr[k]=v; });
   ['H1','H4','D1','W1','W1p'].forEach(k=>{ const v=x.hl&&hl(x.hl[k]); if(v) o.hl[k]=v; });
+  if(x.xp&&typeof x.xp==='object'&&num(x.xp.n)){ const q=x.xp, u=Date.parse(q.until); if(u) o.xp={n:+q.n|0,up:num(q.up)|0,dn:num(q.dn)|0,pu:num(q.pu)|0,pd:num(q.pd)|0,until:u,open:!!q.open}; }   //--- 🎙️ v18.79 جولة التوقعات
   if(Array.isArray(x.hot)) o.hot=x.hot.slice(0,12).filter(e=>e&&/^(M15|H1|H4|D1)$/.test(e.tf)&&num(e.t)&&(e.k==='door'||e.k==='band')).map(e=>({tf:e.tf,t:+e.t,k:e.k,d:+e.d>0?1:-1,liq:!!e.liq,st:+e.st?1:0}));
   return o; }
 function drcSmc(B, Lp) {
@@ -3961,7 +3962,13 @@ function drcDraw(g,L){ const R=drcRun(); if(!R) return; const {C,s0,X,Yv,cx0,cx1
 const drcTxt=t=>chClean(String(t||'')).replace(/[<>]/g,'').slice(0,26);
 function drcBandTxt(B){ const q=drcLb('band_'+DRC.tf), nb=drcF('num')&&q; return B.st==='wait'?'🪢 سير مع الاتجاه عند '+drcTxt(B.nm)+' — ننتظر الشمعة الثانية':B.st==='ok'?'🪢 السير تأكد'+(nb?' — بالعادة '+drcN10(q.w)+' من 10 تكمّل الرجعة':''):'🪢 السير ما تأكد — الشمعة الثانية ما مشت معاه'; }
 //--- 🎥 الضو: حدث بدوره 8.5 ث · 14 ث بين كل واحد · بالكثير 4 بالدور · وقت المحاضرة لا
-function drcSpot(g,L){ const Q=DRC.sp, now=Date.now(); if(CHX.lec||drcOff()||!drcF('lfoc')){ Q.c=null; return; } Q.q=Q.q.filter(x=>now-x.at0<90e3);
+//--- 🎙️ v18.79 جولة توقعات الخبراء: حبة تحت يسار الشارت (الخبراء + الناس + الباقي) · تختفي وقت المحاضرة
+function drcXp(g,L){ const X=CHX.dx&&CHX.dx.xp, now=Date.now(); if(!X||!X.n||now>=X.until||CHX.lec) return; const {cx0,cy1,S}=L, mm=Math.max(0,Math.round((X.until-now)/60e3)), tl=mm>=60?Math.floor(mm/60)+' س '+(mm%60)+' د':mm+' د';
+  const T1='🎙️ جولة التوقعات '+X.n+' · الخبراء ⬆️ '+X.up+' · ⬇️ '+X.dn, T2=(X.pu+X.pd?'👥 الناس ⬆️ '+X.pu+' · ⬇️ '+X.pd+' · ':'')+(X.open?'صوّتوا بالديوانية · ':'')+'النتيجة بعد '+tl, f1=Math.round(16*S), f2=Math.round(13*S);
+  g.save(); g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.font='800 '+f1+'px Tj'; const w1=g.measureText(T1).width; g.font='700 '+f2+'px Tj'; const w2=g.measureText(T2).width, tw=Math.max(w1,w2)+24*S, th=f1+f2+18*S, x0=cx0+8*S, y0=cy1+8*S, cx=x0+tw/2;   //--- تحت منطقة السعر (فوق الفوليوم) علشان ما تغطي المستويات ولا شرح الخبير
+  g.fillStyle='rgba(6,9,32,.9)'; rr(g,x0,y0,tw,th,12*S); g.fill(); g.lineWidth=1.4*S; g.strokeStyle='rgba(245,192,74,.75)'; g.stroke();
+  g.fillStyle='#FFE7A3'; g.font='800 '+f1+'px Tj'; g.fillText(T1,cx,y0+7*S+f1/2+1); g.fillStyle='#CFD6FF'; g.font='700 '+f2+'px Tj'; g.fillText(T2,cx,y0+th-7*S-f2/2); g.restore(); }
+function drcSpot(g,L){ try{ drcXp(g,L); }catch(_){} const Q=DRC.sp, now=Date.now(); if(CHX.lec||drcOff()||!drcF('lfoc')){ Q.c=null; return; } Q.q=Q.q.filter(x=>now-x.at0<90e3);
   if(Q.c&&now-Q.c.at>8500) Q.c=null; if(!Q.c&&Q.q.length&&now-Q.last>14000){ Q.c=Object.assign(Q.q.shift(),{at:now}); Q.last=now; } const c=Q.c; if(!c) return;
   const {C,X,Yv,cx0,cx1,cy0,cy1,S}=L; let i=C.findIndex(k=>+k[0]===c.t); if(i<0&&C.length&&c.t>+C[C.length-1][0]) i=C.length-1; if(i<0) return; const x=X(i), y=Yv(c.v); if(!(y>=cy0-20*S&&y<=cy1+20*S)) return;
   const k=(now-c.at)/8500, env=Math.max(0,Math.min(1,k*6,(1-k)*5)); DRC.spD=[i,Math.round(x),Math.round(y),+env.toFixed(2)]; const Rr=Math.max(46*S,Math.min(90*S,(cx1-cx0)*.085));
@@ -3984,6 +3991,8 @@ if(!LVSEQ.some(s=>s[1]==='door')) LVSEQ.splice(7,0,['H1','door']);
     return {d:0,t:'🔒 الأبواب مقفولة — ننتظر شمعة تسكّر ورا السقف أو الأرضية'}; }; }
 setTimeout(()=>{ try{ Object.assign(window.__hq||(window.__hq={}),{drc:()=>{ const R=drcRun(true); return R?{tf:R.tf,tr:R.tr,D:R.D.map(d=>({k:d.k,lab:d.lab,v:+d.f(R.lE).toFixed(2),g:d._q?d._q.g:null,op:d.E.op,cr:+d.E.cr.toFixed(2),top:d.E.top})),band:R.Bd?R.Bd.st:null,mg:R.MG.length,mv:R.MV.length,pt:R.PT.length,q:DRC.sp.q.map(x=>x.lab),c:DRC.sp.c?DRC.sp.c.lab:null,err:DRC.err||null,spD:DRC.spD||null,pl:DRC.pl||null}:{off:true,err:DRC.err||null}; },drcSpotT:(lab)=>{ DRC.sp.last=0; DRC.sp.c=null; const R=drcRun(true); if(!R) return 0; const d=R.D[0]; drcSpotQ('t:'+Date.now(),R.B[R.lE].time,d?d.f(R.lE):R.B[R.lE].close,lab||'⭐ باب قوي انفتح — اختراق',3); return 1; },drcHot:()=>drcHot(),mkImg:k=>{ const i=XPS.findIndex(e=>e[0]===k); if(i<0) return null; const c=document.createElement('canvas'); c.width=768; c.height=432; const old=AMK.scr[i]; AMK.scr[i]={c,t:{},b:1}; try{ mkDraw(i); }finally{ AMK.scr[i]=old; } return c.toDataURL('image/png'); }}); }catch(_){} },0);
 //@@DRC_END
+
+
 
 
 
